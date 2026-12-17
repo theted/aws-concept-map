@@ -4,6 +4,8 @@ An interactive guide to the core AWS services **and how they fit together**. Bui
 
 Live: https://aws-concept-map.sundbergsolutions.se
 
+![The AWS Services Map with Lambda selected: its typed links to API Gateway, SQS, DynamoDB, IAM and CloudWatch drawn across the map, and each relationship listed in the side panel](docs/screenshot.png)
+
 ## How it works
 
 The map is laid out like a real architecture, so a tile's position already tells you something:
