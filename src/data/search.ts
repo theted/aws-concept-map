@@ -2,16 +2,16 @@ import type { Service, ServiceMap } from '../types';
 
 const normalize = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-const haystack = (id: string, service: Service): string =>
-  normalize([id, service.name, service.fullName, service.tagline].join(' '));
+const haystack = (id: string, { name, fullName, tagline, summary, pickWhen }: Service): string =>
+  normalize([id, name, fullName, tagline, summary, pickWhen].join(' '));
 
-/** Name matches rank above matches buried in the full name or tagline. */
+/** Name matches rank above matches in the full name or tagline, and those above body text. */
 const score = (id: string, service: Service, needle: string): number => {
   const name = normalize(service.name);
   if (name === needle || id === needle) return 0;
   if (name.startsWith(needle)) return 1;
   if (name.includes(needle)) return 2;
-  return 3;
+  return normalize(`${service.fullName} ${service.tagline}`).includes(needle) ? 3 : 4;
 };
 
 /**

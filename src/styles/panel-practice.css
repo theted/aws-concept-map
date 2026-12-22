@@ -1,0 +1,39 @@
+.quiz-goal {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.quiz-prompt {
+    margin-top: 2px;
+    font-size: 18px;
+    font-weight: 560;
+    font-stretch: 94%;
+    line-height: 1.4;
+    text-wrap: pretty;
+}
+
+.quiz-cue {
+    margin-top: 12px;
+}
+
+.verdict {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 12px 14px 14px;
+    border: 1px solid var(--verdict);
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.verdict--right { --verdict: var(--right); }
+.verdict--wrong { --verdict: var(--wrong); }
+
+.verdict-title {
+    font-size: 16px;
+    font-weight: 680;
+    color: var(--verdict);
+}

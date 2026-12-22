@@ -20,7 +20,8 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    overflow: hidden;
+    /* `hidden` would still let scrollIntoView push the header off screen */
+    overflow: clip;
 }
 
 button,
@@ -57,13 +58,25 @@ svg {
     outline-offset: 2px;
 }
 
+[hidden] {
+    display: none !important;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-stretch: 94%;
+    text-wrap: balance;
+}
+
 kbd {
     font-family: inherit;
     font-size: 11px;
     font-weight: 600;
     line-height: 1;
     padding: 3px 6px;
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-strong);
     border-bottom-width: 2px;
     color: var(--text-muted);
@@ -126,7 +139,7 @@ kbd {
     padding: 0 14px;
     font-size: 13px;
     font-weight: 600;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
 }
 
 .btn:disabled {
@@ -143,6 +156,31 @@ kbd {
     background: var(--accent);
     color: var(--accent-contrast);
     opacity: 0.9;
+}
+
+.btn {
+    text-decoration: none;
+}
+
+/* AWS service icons are square in the official set; keep the corners. */
+.icon {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+
+.text-btn {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+}
+
+.text-btn:hover {
+    color: var(--text);
+    text-decoration-color: currentColor;
 }
 
 .swatch {

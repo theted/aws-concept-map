@@ -1,0 +1,222 @@
+{
+  "sqs": {
+    "name": "SQS",
+    "fullName": "Amazon Simple Queue Service",
+    "tagline": "Message queue",
+    "category": "integration",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "A producer and a consumer should work at their own pace, with no messages lost.",
+    "summary": "SQS is a fully managed message queuing service for decoupling application components.",
+    "keyPoints": [
+      "Asynchronous message processing",
+      "Standard (best-effort ordering) or FIFO (guaranteed order)",
+      "Messages retained up to 14 days",
+      "Pull-based (consumers poll for messages)",
+      "Scales automatically"
+    ],
+    "extendedDescription": "Standard queues: unlimited throughput, at-least-once delivery, best-effort ordering. FIFO queues: 300 API calls per second by default (3,000 messages with batching), more in high-throughput mode, exactly-once processing, strict ordering within message groups. Visibility timeout (default 30s) prevents other consumers from processing a message being handled. Dead-letter queues (DLQ) capture messages that fail processing. Long polling (up to 20s) reduces empty responses and cost. Message size: up to 1 MiB (store larger payloads in S3 and send a reference). Older exam material still says 256 KB. Delay queues postpone delivery up to 15 minutes. Server-side encryption with KMS. SQS triggers Lambda directly. Cost: per request, with first 1M requests/month free.",
+    "resources": [
+      {
+        "title": "SQS Documentation",
+        "url": "https://docs.aws.amazon.com/sqs/"
+      },
+      {
+        "title": "Standard vs FIFO Queues",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html"
+      },
+      {
+        "title": "SQS Best Practices",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-best-practices.html"
+      },
+      {
+        "title": "Decouple and Scale Applications Using Amazon SQS and Amazon SNS - 2017 AWS Online Tech Talks",
+        "url": "https://www.youtube.com/watch?v=UesxWuZMZqI"
+      },
+      {
+        "title": "Tutorials Dojo - SQS Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-sqs/"
+      }
+    ]
+  },
+  "sns": {
+    "name": "SNS",
+    "fullName": "Amazon Simple Notification Service",
+    "tagline": "Pub/sub fan-out",
+    "category": "integration",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "One message must reach many subscribers at once.",
+    "summary": "SNS is a pub/sub messaging service for sending notifications to subscribers.",
+    "keyPoints": [
+      "Push-based notifications",
+      "One message to many subscribers",
+      "Supports email, SMS, HTTP, Lambda, SQS",
+      "Topic-based publish/subscribe",
+      "Real-time message delivery"
+    ],
+    "extendedDescription": "SNS topics receive messages that are pushed to all subscribers. Subscriber types: SQS (fan-out pattern), Lambda, HTTP/HTTPS endpoints, email, SMS, and mobile push. Message filtering allows subscribers to receive only relevant messages using filter policies. FIFO topics (with SQS FIFO) guarantee ordering and deduplication. Message attributes add metadata. Dead-letter queues capture failed deliveries. Server-side encryption with KMS. SNS can trigger cross-region delivery. Mobile push supports APNS, FCM, and more. SMS can be promotional or transactional. Pricing: per publish, per delivery, per SMS. Free tier: 1M publishes, 100K HTTP deliveries.",
+    "resources": [
+      {
+        "title": "SNS Documentation",
+        "url": "https://docs.aws.amazon.com/sns/"
+      },
+      {
+        "title": "SNS Message Filtering",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html"
+      },
+      {
+        "title": "SNS + SQS Fan-out",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
+      },
+      {
+        "title": "AWS re:Invent 2020: Scalable serverless event-driven architectures with SNS, SQS & Lambda",
+        "url": "https://www.youtube.com/watch?v=8zysQqxgj0I"
+      },
+      {
+        "title": "Tutorials Dojo - SNS Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-sns/"
+      }
+    ]
+  },
+  "eventbridge": {
+    "name": "EventBridge",
+    "fullName": "Amazon EventBridge",
+    "tagline": "Event bus",
+    "category": "integration",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You route events by content between AWS services, SaaS products and your own apps.",
+    "summary": "EventBridge is a serverless event bus that connects applications using events. Formerly CloudWatch Events.",
+    "keyPoints": [
+      "Event-driven architecture",
+      "Filter events with rules and patterns",
+      "Connect AWS services, SaaS apps, custom apps",
+      "Schema registry for event discovery",
+      "Archive and replay events",
+      "Schedule-based triggers"
+    ],
+    "extendedDescription": "EventBridge receives events from sources and routes them to targets based on rules. Event buses: default (AWS services), custom (your apps), and partner (SaaS integrations). Rules match events using patterns (JSON-based filtering on any event field). Targets include Lambda, Step Functions, SQS, SNS, Kinesis, ECS tasks, API Gateway, and 20+ more. Input transformers modify events before delivery. Dead-letter queues handle failed deliveries. Archive stores events for replay (useful for debugging, testing). Scheduler creates scheduled events (cron or rate expressions). Schema Registry discovers and stores event schemas. Pipes connect sources to targets with optional transformation. Global endpoints provide cross-region failover.",
+    "resources": [
+      {
+        "title": "EventBridge Documentation",
+        "url": "https://docs.aws.amazon.com/eventbridge/"
+      },
+      {
+        "title": "Event Patterns",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html"
+      },
+      {
+        "title": "EventBridge Scheduler",
+        "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html"
+      },
+      {
+        "title": "Tutorials Dojo - EventBridge Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-eventbridge/"
+      }
+    ]
+  },
+  "stepfunctions": {
+    "name": "Step Functions",
+    "fullName": "AWS Step Functions",
+    "tagline": "Workflows",
+    "category": "integration",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "A process has several steps with retries, branches or waiting.",
+    "summary": "Step Functions coordinates distributed applications using visual workflows. Integrates with Lambda and other AWS services.",
+    "keyPoints": [
+      "Visual workflow designer",
+      "Standard (long-running) and Express (high-volume) workflows",
+      "Built-in error handling and retries",
+      "Integrates with 200+ AWS services",
+      "State machine based on JSON definition",
+      "Pay per state transition"
+    ],
+    "extendedDescription": "Workflows are defined in Amazon States Language (ASL), a JSON-based spec. State types: Task (do work), Choice (branching), Parallel (concurrent execution), Wait (delay), Pass (pass data), Map (iterate over arrays), and Succeed/Fail (terminal states). Standard workflows: up to 1 year duration, exactly-once execution, priced per state transition. Express workflows: up to 5 minutes, at-least-once execution, priced per request and duration (high-volume use cases). Service integrations: optimized (SDK integration), AWS SDK (.request pattern), and Activity tasks (workers pull tasks). Error handling: Catch and Retry at state level. Execution history retained 90 days (Standard).",
+    "resources": [
+      {
+        "title": "Step Functions Documentation",
+        "url": "https://docs.aws.amazon.com/step-functions/"
+      },
+      {
+        "title": "Amazon States Language",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-amazon-states-language.html"
+      },
+      {
+        "title": "Step Functions Best Practices",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/sfn-best-practices.html"
+      },
+      {
+        "title": "Introduction to AWS Step Functions - Coordination of Microservices & Serverless Applications on AWS",
+        "url": "https://www.youtube.com/watch?v=Dh7h3lkpeP4"
+      },
+      {
+        "title": "Tutorials Dojo - Step Functions Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-step-functions/"
+      }
+    ]
+  },
+  "mq": {
+    "name": "Amazon MQ",
+    "fullName": "Amazon MQ",
+    "tagline": "Managed brokers",
+    "category": "integration",
+    "scope": "vpc",
+    "management": "managed",
+    "pickWhen": "An existing app depends on ActiveMQ, RabbitMQ or JMS and you cannot rewrite it.",
+    "summary": "Amazon MQ runs managed ActiveMQ and RabbitMQ brokers for applications that already use standard messaging protocols.",
+    "keyPoints": [
+      "Choose it to migrate an existing broker without rewriting code",
+      "Supports AMQP, MQTT, STOMP, OpenWire and JMS",
+      "Runs in your VPC on broker instances that you size",
+      "Active/standby or cluster deployments across Availability Zones"
+    ],
+    "extendedDescription": "The exam clue is an existing application that depends on ActiveMQ, RabbitMQ, JMS or a protocol such as AMQP. Moving it to Amazon MQ keeps the code unchanged. New cloud applications are usually better served by SQS and SNS, which scale almost without limit and have no brokers to size. ActiveMQ uses an active/standby pair for high availability; RabbitMQ uses a three-node cluster.",
+    "resources": [
+      {
+        "title": "Amazon MQ Developer Guide",
+        "url": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html"
+      },
+      {
+        "title": "Amazon MQ FAQs",
+        "url": "https://aws.amazon.com/amazon-mq/faqs/"
+      },
+      {
+        "title": "Amazon MQ product page",
+        "url": "https://aws.amazon.com/amazon-mq/"
+      }
+    ]
+  },
+  "appflow": {
+    "name": "AppFlow",
+    "fullName": "Amazon AppFlow",
+    "tagline": "SaaS data sync",
+    "category": "integration",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Data must move regularly between a SaaS product and AWS without code.",
+    "summary": "AppFlow moves data between SaaS applications such as Salesforce and AWS services, without custom integration code.",
+    "keyPoints": [
+      "Connects Salesforce, SAP, Slack, ServiceNow and others to S3 or Redshift",
+      "Runs on a schedule, on an event or on demand",
+      "Can filter, mask and validate data on the way",
+      "Private transfer over PrivateLink where the SaaS supports it"
+    ],
+    "extendedDescription": "A flow defines a source, a destination, field mappings and a trigger. AppFlow handles authentication, API paging and encryption. The exam clue is regular data transfer from a named SaaS product into AWS with the least operational effort. For reacting to SaaS events in real time, look at EventBridge partner event sources.",
+    "resources": [
+      {
+        "title": "What is AppFlow?",
+        "url": "https://docs.aws.amazon.com/appflow/latest/userguide/what-is-appflow.html"
+      },
+      {
+        "title": "Supported applications",
+        "url": "https://docs.aws.amazon.com/appflow/latest/userguide/app-specific.html"
+      },
+      {
+        "title": "AppFlow FAQs",
+        "url": "https://aws.amazon.com/appflow/faqs/"
+      }
+    ]
+  }
+}

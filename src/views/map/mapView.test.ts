@@ -6,8 +6,9 @@ import { createMapView, type MapCallbacks } from './mapView';
 const setup = () => {
   const root = document.createElement('div');
   document.body.replaceChildren(root);
-  const callbacks: MapCallbacks = { onActivate: vi.fn(), onHover: vi.fn() };
+  const callbacks: MapCallbacks = { onActivate: vi.fn(), onHover: vi.fn(), onRegrouped: vi.fn() };
   const view = createMapView(root, ctx, callbacks);
+  view.render(deriveMapView(baseState(), ctx));
   const tile = (id: string) => root.querySelector<HTMLButtonElement>(`.tile[data-id="${id}"]`)!;
   return { root, view, callbacks, tile };
 };
@@ -20,8 +21,26 @@ describe('createMapView', () => {
 
   it('renders one tile per service inside its zone', () => {
     expect(env.root.querySelectorAll('.tile')).toHaveLength(Object.keys(ctx.services).length);
-    expect(env.tile('lambda').closest('.zone')?.getAttribute('data-category')).toBe('compute');
+    expect(env.tile('lambda').closest('.zone')?.getAttribute('data-zone')).toBe('compute');
     expect(env.tile('iam').closest('.map-column')?.getAttribute('data-column')).toBe('left');
+  });
+
+  it('moves the same tiles to new zones when the grouping changes', () => {
+    const lambda = env.tile('lambda');
+    env.view.render(deriveMapView(baseState({ grouping: 'scope' }), ctx));
+    expect(env.tile('lambda')).toBe(lambda);
+    expect(lambda.closest('.zone')?.getAttribute('data-zone')).toBe('regional');
+    expect(env.root.querySelector('[data-zone="regional"] [data-zone="vpc"] [data-zone="zonal"]')).not.toBeNull();
+    expect(env.root.querySelectorAll('.tile')).toHaveLength(Object.keys(ctx.services).length);
+  });
+
+  it('hides tiles outside the exam and zones left empty', () => {
+    env.view.render(deriveMapView(baseState({ exam: 'clf' }), ctx));
+    expect(env.tile('s3').parentElement?.hidden).toBe(true);
+    expect(env.root.querySelector<HTMLElement>('[data-zone="storage"]')?.hidden).toBe(true);
+    expect(env.root.querySelector<HTMLElement>('[data-zone="compute"]')?.hidden).toBe(false);
+    env.view.render(deriveMapView(baseState(), ctx));
+    expect(env.tile('s3').parentElement?.hidden).toBe(false);
   });
 
   it('shows names and taglines', () => {

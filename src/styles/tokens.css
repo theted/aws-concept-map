@@ -1,17 +1,15 @@
 /*
  * Design tokens. Color has two jobs and nothing else:
- *  - categories tint zones and tiles (subtle),
- *  - relationship types color the lines (vivid).
- * The two palettes share hue families (network = violet, data = blue, security = rose,
- * operate = green, triggers = amber) so a line's color hints at the kind of service it touches.
+ *  - category colors are the official AWS ones, so tiles match the diagrams in AWS documentation,
+ *  - relationship types color the lines.
+ * Interface chrome stays neutral ("squid ink" blues) so neither has to compete with it.
  */
 :root {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-sans: 'Mona Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-    --radius-sm: 8px;
-    --radius: 11px;
-    --radius-lg: 16px;
-    --panel-w: clamp(330px, 25vw, 420px);
+    --radius-sm: 3px;
+    --radius: 6px;
+    --panel-w: clamp(340px, 26vw, 430px);
 
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     --dur-fast: 120ms;
@@ -19,24 +17,25 @@
     --dur-slow: 480ms;
 
     color-scheme: dark;
-    --bg: #0a0e1a;
-    --bg-glow-a: rgba(124, 58, 237, 0.08);
-    --bg-glow-b: rgba(14, 165, 233, 0.06);
-    --surface: #10162a;
-    --surface-2: #151c32;
-    --surface-3: #1c2440;
-    --tile: #131a2e;
-    --tile-hover: #19223a;
-    --border: rgba(148, 163, 184, 0.13);
-    --border-strong: rgba(148, 163, 184, 0.3);
-    --text: #e8ecf4;
-    --text-muted: #9ba7bd;
-    --text-faint: #6c7891;
-    --accent: #f1f4fa;
-    --accent-contrast: #0a0e1a;
-    --focus: #93c5fd;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px -8px rgba(0, 0, 0, 0.45);
-    --dim: 0.26;
+    --bg: #101826;
+    --surface: #172132;
+    --surface-2: #1e2a3d;
+    --surface-3: #283650;
+    --tile: #1b2638;
+    --border: #2a374d;
+    --border-strong: #46566f;
+    --text: #e9eef6;
+    --text-muted: #a9b6ca;
+    --text-faint: #8896ad;
+    --accent: #e9eef6;
+    --accent-contrast: #101826;
+    --focus: #7cc0ff;
+    --right: #5fd38d;
+    --wrong: #ff8a8a;
+    --shadow: 0 2px 4px rgba(4, 8, 16, 0.4), 0 12px 32px -8px rgba(4, 8, 16, 0.6);
+    --dim: 0.28;
+    /* How far category colors are pulled toward the text color where they carry words */
+    --ink-mix: 48%;
 
     --rel-network: #a78bfa;
     --rel-invoke: #fbbf24;
@@ -44,59 +43,56 @@
     --rel-security: #fb7185;
     --rel-ops: #34d399;
 
-    --cat-edge: #c084fc;
-    --cat-networking: #a78bfa;
-    --cat-compute: #fb923c;
-    --cat-integration: #fbbf24;
-    --cat-storage: #38bdf8;
-    --cat-database: #60a5fa;
-    --cat-analytics: #22d3ee;
-    --cat-security: #fb7185;
-    --cat-governance: #f472b6;
-    --cat-management: #34d399;
-    --cat-devtools: #2dd4bf;
-    --cat-migration: #a3e635;
+    --cat-edge: #8c4fff;
+    --cat-networking: #8c4fff;
+    --cat-compute: #ed7100;
+    --cat-integration: #e7157b;
+    --cat-storage: #7aa116;
+    --cat-database: #c925d1;
+    --cat-analytics: #8c4fff;
+    --cat-ai: #01a88d;
+    --cat-security: #dd344c;
+    --cat-governance: #e7157b;
+    --cat-management: #e7157b;
+    --cat-devtools: #c925d1;
+    --cat-migration: #01a88d;
+    --cat-enduser: #01a88d;
+
+    /* Group boxes in AWS diagrams */
+    --frame-cloud: #8ea0bb;
+    --frame-region: #00a4a6;
+    --frame-vpc: #8c4fff;
+    --frame-site: #7d8998;
 }
 
 :root[data-theme='light'] {
     color-scheme: light;
-    --bg: #f5f6fa;
-    --bg-glow-a: rgba(124, 58, 237, 0.05);
-    --bg-glow-b: rgba(14, 165, 233, 0.05);
+    --bg: #eef2f6;
     --surface: #ffffff;
-    --surface-2: #f6f7fb;
-    --surface-3: #ffffff;
+    --surface-2: #f1f4f8;
+    --surface-3: #e2e8f0;
     --tile: #ffffff;
-    --tile-hover: #f8f9fc;
-    --border: rgba(15, 23, 42, 0.1);
-    --border-strong: rgba(15, 23, 42, 0.22);
-    --text: #0f172a;
-    --text-muted: #4a5568;
-    --text-faint: #7a8599;
-    --accent: #0f172a;
+    --border: #d5dce6;
+    --border-strong: #a3afc0;
+    --text: #16202e;
+    --text-muted: #4b5a6d;
+    --text-faint: #5f6e82;
+    --accent: #16202e;
     --accent-contrast: #ffffff;
-    --focus: #2563eb;
-    --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 10px 30px -10px rgba(15, 23, 42, 0.18);
-    --dim: 0.32;
+    --focus: #0b63ce;
+    --right: #12733c;
+    --wrong: #b3202c;
+    --shadow: 0 1px 3px rgba(22, 32, 46, 0.12), 0 12px 28px -10px rgba(22, 32, 46, 0.28);
+    --dim: 0.34;
+    --ink-mix: 62%;
 
     --rel-network: #7c3aed;
-    --rel-invoke: #d97706;
+    --rel-invoke: #c46a04;
     --rel-data: #0284c7;
     --rel-security: #e11d48;
     --rel-ops: #059669;
 
-    --cat-edge: #9333ea;
-    --cat-networking: #7c3aed;
-    --cat-compute: #ea580c;
-    --cat-integration: #d97706;
-    --cat-storage: #0284c7;
-    --cat-database: #2563eb;
-    --cat-analytics: #0891b2;
-    --cat-security: #e11d48;
-    --cat-governance: #db2777;
-    --cat-management: #059669;
-    --cat-devtools: #0d9488;
-    --cat-migration: #65a30d;
+    --frame-cloud: #232f3e;
 }
 
 /* One custom property per relationship type keeps the per-type rules to a single line each. */

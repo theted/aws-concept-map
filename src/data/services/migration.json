@@ -1,0 +1,272 @@
+{
+  "dms": {
+    "name": "DMS",
+    "fullName": "AWS Database Migration Service",
+    "tagline": "Database migration",
+    "category": "migration",
+    "scope": "vpc",
+    "management": "managed",
+    "pickWhen": "You move a database with minimal downtime, even to a different engine.",
+    "summary": "AWS Database Migration Service helps you migrate databases to AWS quickly and securely with minimal downtime.",
+    "keyPoints": [
+      "Supports homogeneous and heterogeneous migrations",
+      "Continuous replication for minimal downtime",
+      "Schema Conversion Tool for heterogeneous migrations",
+      "Supports all major database engines",
+      "Source database remains operational during migration",
+      "Pay only for compute resources used"
+    ],
+    "extendedDescription": "DMS supports migrations between: on-premises to AWS, AWS to AWS, and AWS to on-premises. Homogeneous migrations (same engine, e.g., Oracle to Oracle) are straightforward. Heterogeneous migrations (different engines, e.g., Oracle to Aurora PostgreSQL) need DMS Schema Conversion or the Schema Conversion Tool (SCT) to convert schema and code objects. Replication instances run in VPC and connect to source/target databases. Migration types: Full Load (initial bulk copy), CDC (Change Data Capture for ongoing replication), or Full Load + CDC. Supports: Oracle, SQL Server, MySQL, PostgreSQL, MariaDB, MongoDB, SAP, Amazon S3, and more. Serverless option auto-scales capacity. Validation compares source and target data. Premigration assessment identifies potential issues.",
+    "resources": [
+      {
+        "title": "DMS Documentation",
+        "url": "https://docs.aws.amazon.com/dms/"
+      },
+      {
+        "title": "Schema Conversion Tool",
+        "url": "https://docs.aws.amazon.com/SchemaConversionTool/"
+      },
+      {
+        "title": "DMS Pricing",
+        "url": "https://aws.amazon.com/dms/pricing/"
+      },
+      {
+        "title": "AWS re:Invent 2019: Dive deep into AWS SCT and AWS DMS (DAT362-R1)",
+        "url": "https://www.youtube.com/watch?v=kJs9U4ys5FE"
+      },
+      {
+        "title": "Tutorials Dojo - DMS Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-database-migration-service/"
+      }
+    ]
+  },
+  "snowfamily": {
+    "name": "Snow Family",
+    "fullName": "AWS Snow Family",
+    "tagline": "Offline data transfer",
+    "category": "migration",
+    "scope": "hybrid",
+    "management": "managed",
+    "pickWhen": "You already use it. New projects should look at DataSync or Data Transfer Terminal.",
+    "status": {
+      "label": "Closed to new customers",
+      "note": "Snowball Edge stopped accepting new customers on November 7, 2025. AWS suggests DataSync for online transfers, Data Transfer Terminal for in-person uploads and Outposts for edge computing.",
+      "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"
+    },
+    "summary": "The Snow Family moves large data sets into AWS on physical devices. It is now limited to existing customers.",
+    "keyPoints": [
+      "Snowball Edge devices move data by courier when the network is too slow",
+      "Up to 210 TB per storage-optimized device",
+      "Data is encrypted with keys from KMS",
+      "Can also run EC2 instances at remote sites",
+      "Snowcone and Snowmobile have been retired"
+    ],
+    "extendedDescription": "You order a device, copy data to it on site and ship it back, and AWS loads the data into S3. The old rule of thumb still helps in the exam: if uploading over the network would take more than about a week, look at offline transfer. SAA-C03 still lists the Snow Family, but SAP-C03 has replaced it with DataSync and Data Transfer Terminal. New customers can no longer order devices.",
+    "resources": [
+      {
+        "title": "Snow Family Documentation",
+        "url": "https://docs.aws.amazon.com/snowball/"
+      },
+      {
+        "title": "Choosing Snow Device",
+        "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/device-differences.html"
+      },
+      {
+        "title": "What is Snowball Edge?",
+        "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html"
+      }
+    ]
+  },
+  "storagegateway": {
+    "name": "Storage Gateway",
+    "fullName": "AWS Storage Gateway",
+    "tagline": "Hybrid storage",
+    "category": "migration",
+    "scope": "hybrid",
+    "management": "managed",
+    "pickWhen": "On-premises apps need ongoing access to storage in AWS.",
+    "summary": "Storage Gateway connects on-premises software appliances with cloud storage, providing seamless integration between on-premises IT and AWS.",
+    "keyPoints": [
+      "File Gateway: NFS/SMB interface to S3",
+      "Volume Gateway: iSCSI block storage backed by S3",
+      "Tape Gateway: virtual tape library to S3/Glacier",
+      "Data cached locally for low-latency access",
+      "Integrates with S3, EBS snapshots, Glacier",
+      "Good for backup, disaster recovery, migration"
+    ],
+    "extendedDescription": "Storage Gateway deploys as VM on-premises (VMware, Hyper-V, KVM) or as EC2 instance. S3 File Gateway: NFS/SMB access to S3 objects, local cache for low latency, integrates with AD for SMB. FSx File Gateway is closed to new customers. Volume Gateway: Stored (full data on-premises, async backup to S3) or Cached (primary data in S3, cache on-premises). Volume snapshots create EBS snapshots for EC2 migration. Tape Gateway: virtual tape library for backup applications, tapes archived to S3 Glacier. Hardware appliance available for locations without virtualization. CloudWatch monitoring included. Bandwidth throttling controls upload speed. Refresh cache synchronizes with S3 changes.",
+    "resources": [
+      {
+        "title": "Storage Gateway Documentation",
+        "url": "https://docs.aws.amazon.com/storagegateway/"
+      },
+      {
+        "title": "File Gateway",
+        "url": "https://docs.aws.amazon.com/storagegateway/latest/userguide/WhatIsStorageGateway.html#file-gateway-concepts"
+      },
+      {
+        "title": "Storage Gateway Pricing",
+        "url": "https://aws.amazon.com/storagegateway/pricing/"
+      },
+      {
+        "title": "Tutorials Dojo - Storage Gateway Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-storage-gateway/"
+      }
+    ]
+  },
+  "mgn": {
+    "name": "Transform MGN",
+    "fullName": "AWS Transform MGN",
+    "tagline": "Lift-and-shift servers",
+    "category": "migration",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You move whole servers to AWS as they are.",
+    "summary": "Transform MGN, formerly Application Migration Service, moves servers to AWS largely unchanged.",
+    "keyPoints": [
+      "The main service for rehosting (lift and shift)",
+      "Continuous block-level replication from physical, virtual or cloud servers",
+      "Test launches without touching the source",
+      "Short cutover window, usually minutes"
+    ],
+    "extendedDescription": "You install a replication agent on each source server, and MGN keeps a copy in a low-cost staging area. Launch test instances as often as you like, then cut over once. After the move you can modernize at your own pace. For protection against outages rather than a one-time move, use Elastic Disaster Recovery, which shares the same approach. Exam questions may still use the older name.",
+    "resources": [
+      {
+        "title": "What is Transform MGN?",
+        "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-mgn.html"
+      },
+      {
+        "title": "Migration strategies (the 7 Rs)",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html"
+      },
+      {
+        "title": "MGN product page",
+        "url": "https://aws.amazon.com/application-migration-service/"
+      }
+    ]
+  },
+  "transform": {
+    "name": "Transform",
+    "fullName": "AWS Transform",
+    "tagline": "AI-led modernization",
+    "category": "migration",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "A large VMware, mainframe or .NET estate needs moving and modernizing.",
+    "summary": "AWS Transform uses AI agents to plan and carry out large migration and modernization projects.",
+    "keyPoints": [
+      "Covers VMware, mainframe, Windows and .NET, and custom code changes",
+      "Automates discovery, planning and network conversion",
+      "People review and approve at key steps",
+      "Uses Transform MGN to move servers"
+    ],
+    "extendedDescription": "Migration Hub and Application Discovery Service are closed to new customers, and discovery and planning now start in Transform. It groups servers into waves by dependency, converts network settings to VPC designs and coordinates rehosting. For code, it can analyze mainframe applications and port .NET Framework projects to modern .NET.",
+    "resources": [
+      {
+        "title": "What is AWS Transform?",
+        "url": "https://docs.aws.amazon.com/transform/latest/userguide/what-is-service.html"
+      },
+      {
+        "title": "Transform FAQs",
+        "url": "https://aws.amazon.com/transform/faq/"
+      },
+      {
+        "title": "Transform product page",
+        "url": "https://aws.amazon.com/transform/"
+      }
+    ]
+  },
+  "datasync": {
+    "name": "DataSync",
+    "fullName": "AWS DataSync",
+    "tagline": "Online file transfer",
+    "category": "migration",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You copy many files over the network, once or on a schedule.",
+    "summary": "DataSync copies large sets of files between on-premises storage and AWS over the network.",
+    "keyPoints": [
+      "Moves NFS, SMB, HDFS and object data to S3, EFS and FSx",
+      "Encrypts, validates and retries on its own",
+      "Schedules and bandwidth limits",
+      "Also copies between AWS storage services and other clouds"
+    ],
+    "extendedDescription": "An agent on premises reads the source and sends only what changed. Use DataSync to move data once or on a schedule. Use Storage Gateway when on-premises applications need ongoing access to files stored in AWS. If the network is too slow for the volume, use Data Transfer Terminal.",
+    "resources": [
+      {
+        "title": "What is DataSync?",
+        "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+      },
+      {
+        "title": "How DataSync works",
+        "url": "https://docs.aws.amazon.com/datasync/latest/userguide/how-datasync-transfer-works.html"
+      },
+      {
+        "title": "DataSync FAQs",
+        "url": "https://aws.amazon.com/datasync/faqs/"
+      }
+    ]
+  },
+  "transferfamily": {
+    "name": "Transfer Family",
+    "fullName": "AWS Transfer Family",
+    "tagline": "Managed SFTP",
+    "category": "migration",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Partners send files by SFTP and you want them in S3.",
+    "summary": "Transfer Family receives and sends files over SFTP, FTPS, FTP and AS2, and stores them in S3 or EFS.",
+    "keyPoints": [
+      "Partners keep their existing SFTP clients and workflows",
+      "No file servers to run",
+      "Signs users in with its own directory, Active Directory or a custom provider",
+      "Managed workflows process files on arrival"
+    ],
+    "extendedDescription": "You create a server endpoint, map users to an S3 prefix or EFS directory and keep your existing hostname through Route 53. AS2 supports business document exchange. The exam clue is external partners uploading by SFTP with the files landing in S3.",
+    "resources": [
+      {
+        "title": "What is Transfer Family?",
+        "url": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html"
+      },
+      {
+        "title": "Managed workflows",
+        "url": "https://docs.aws.amazon.com/transfer/latest/userguide/transfer-workflows.html"
+      },
+      {
+        "title": "Transfer Family FAQs",
+        "url": "https://aws.amazon.com/aws-transfer-family/faqs/"
+      }
+    ]
+  },
+  "dataterminal": {
+    "name": "Data Transfer Terminal",
+    "fullName": "AWS Data Transfer Terminal",
+    "tagline": "Upload in person",
+    "category": "migration",
+    "scope": "hybrid",
+    "management": "control",
+    "pickWhen": "The data is too big for your connection and you can bring the drives.",
+    "summary": "Data Transfer Terminal is a physical site where you bring your own storage devices and upload over a very fast connection.",
+    "keyPoints": [
+      "Reserve a time slot in the console",
+      "Use your own drives, with no device to order and ship back",
+      "For data sets too large to upload from your own site",
+      "Available to AWS Enterprise Support customers"
+    ],
+    "extendedDescription": "With Snowball Edge closed to new customers, this is one of the options AWS recommends for large offline transfers, next to DataSync for online ones and partner solutions. Data can go to S3, EFS or any other AWS endpoint. It appears in the SAP-C03 exam guide.",
+    "resources": [
+      {
+        "title": "What is Data Transfer Terminal?",
+        "url": "https://docs.aws.amazon.com/datatransferterminal/latest/userguide/what-is-dtt.html"
+      },
+      {
+        "title": "Product page",
+        "url": "https://aws.amazon.com/data-transfer-terminal/"
+      },
+      {
+        "title": "Snowball Edge availability",
+        "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"
+      }
+    ]
+  }
+}

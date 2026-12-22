@@ -18,20 +18,22 @@ export const CATEGORIES: Readonly<Record<CategoryId, CategoryMeta>> = {
   networking: { label: 'Networking', blurb: 'Your private network and how traffic moves', column: 'center' },
   compute: { label: 'Compute', blurb: 'Where your code runs', column: 'center' },
   integration: { label: 'App integration', blurb: 'Decouple services with events and messages', column: 'center' },
-  storage: { label: 'Storage', blurb: 'Objects, disks and files', column: 'center' },
-  database: { label: 'Databases', blurb: 'Managed SQL, NoSQL and caching', column: 'center' },
+  storage: { label: 'Storage', blurb: 'Objects, disks, files and backups', column: 'center' },
+  database: { label: 'Databases', blurb: 'SQL, NoSQL, graphs and caching', column: 'center' },
   analytics: { label: 'Analytics', blurb: 'Stream, transform and query data', column: 'center' },
+  ai: { label: 'AI and machine learning', blurb: 'Ready-made AI, or your own models', column: 'center' },
   security: { label: 'Security', blurb: 'Identity, encryption and threat protection', column: 'left' },
-  governance: { label: 'Governance', blurb: 'Accounts, compliance and cost', column: 'left' },
-  management: { label: 'Operations', blurb: 'Monitor, audit and manage resources', column: 'right' },
+  governance: { label: 'Governance and cost', blurb: 'Accounts, compliance and spending', column: 'left' },
+  management: { label: 'Operations', blurb: 'Monitor, audit and test resources', column: 'right' },
   devtools: { label: 'Developer tools', blurb: 'Build, test and ship', column: 'right' },
-  migration: { label: 'Migration & hybrid', blurb: 'Move data and systems into AWS', column: 'right' },
+  migration: { label: 'Migration and hybrid', blurb: 'Move data and systems into AWS', column: 'right' },
+  enduser: { label: 'Business apps', blurb: 'Desktops, contact centers and email', column: 'right' },
 };
 
 export const COLUMN_CAPTIONS: Readonly<Record<MapColumn, string>> = {
-  left: 'Secure & govern',
-  center: 'Users & internet',
-  right: 'Operate & deliver',
+  left: 'Protect and govern',
+  center: 'Users and internet',
+  right: 'Operate and deliver',
 };
 
 export const COLUMN_ORDER: readonly MapColumn[] = ['left', 'center', 'right'];

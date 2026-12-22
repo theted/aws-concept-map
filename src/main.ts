@@ -1,37 +1,38 @@
 import './styles/index.css';
 
-import { DOCKED_PANEL_MIN_WIDTH, SEARCH_SHORTCUT } from './config/constants';
-import { connections, services, tours } from './data';
+import { DOCKED_PANEL_MIN_WIDTH, QUIZ_LENGTH, SEARCH_SHORTCUT } from './config/constants';
+import * as content from './data';
 import { searchServices } from './data/search';
 import { currentStepService } from './data/tours';
-import {
-  activateTile,
-  goToStep,
-  selectService,
-  startTour,
-  stepBy,
-  toggleRelationType,
-} from './state/actions';
+import * as actions from './state/actions';
 import { createContext } from './state/context';
 import { deriveMapView } from './state/derive';
+import { activeQuestion, firstOfCategory, questionPool, shuffle } from './state/quiz';
 import { connectRouter } from './state/router';
 import { createStore } from './state/store';
 import { applyTheme, initialTheme } from './state/theme';
-import type { AppState } from './types';
+import type { AppState, Mode } from './types';
 import { isTypingTarget, qs } from './utils/dom';
 import { createHeaderView } from './views/header';
+import { createLegendView } from './views/legend';
 import { createMapView } from './views/map/mapView';
 import { createPanelView, panelMode } from './views/panel/panelView';
+import { createSearchView } from './views/search';
 import { createToolbarView } from './views/toolbar';
 
-const ctx = createContext(services, connections, tours);
+const ctx = createContext(content);
 
 const store = createStore<AppState>({
+  mode: 'explore',
+  grouping: 'architecture',
+  exam: null,
   selected: null,
   hovered: null,
   focusedEdge: null,
   query: '',
   tour: null,
+  comparison: null,
+  quiz: null,
   hiddenTypes: [],
   showAllEdges: false,
   guideOpen: false,
@@ -40,65 +41,105 @@ const store = createStore<AppState>({
 
 const isDocked = (): boolean => window.matchMedia(`(min-width: ${DOCKED_PANEL_MIN_WIDTH}px)`).matches;
 
-/** The tile the user is "on": current tour step, else the selected service. */
-const anchorTile = (state: AppState): string | null => currentStepService(ctx.tours, state.tour) ?? state.selected;
+/** The tile to keep in view: the open service, story step, first compared service or revealed quiz answer. */
+const anchorTile = (state: AppState): string | null => {
+  if (state.selected) return state.selected;
+  if (state.tour) return currentStepService(ctx.tours, state.tour);
+  const comparison = ctx.comparisons.find(({ id }) => id === state.comparison);
+  if (comparison) return comparison.services[0].service;
+  const question = activeQuestion(state, ctx);
+  if (!question) return null;
+  if (state.quiz?.picked !== null) return question.service;
+  return state.quiz.hint ? firstOfCategory(ctx, state.exam, question.service) : null;
+};
 
-const header = createHeaderView(qs(document, '.app-header'), {
+/** On small screens the panel covers the lower part of the map, so bring the tile to the top. */
+const revealAnchor = (): void => {
+  const anchor = anchorTile(store.get());
+  if (anchor) map.reveal(anchor, isDocked() ? 'nearest' : 'start');
+};
+
+const startRound = (): void => {
+  const pool = shuffle(questionPool(ctx, store.get().exam));
+  store.set(actions.startQuiz(pool.slice(0, QUIZ_LENGTH)));
+};
+
+/** On small screens the panel is a sheet, so pressing its open tab again closes it. */
+const switchMode = (mode: Mode): void => {
+  const state = store.get();
+  const isShowing = state.mode === mode && state.guideOpen && panelMode(state) === 'browse';
+  store.set(isShowing && !isDocked() ? { guideOpen: false } : actions.setMode(mode));
+};
+
+const search = createSearchView(qs(document, '.search'), ctx.services, {
   onQuery: (query) => store.set({ query }),
-  onSubmitQuery: () => {
-    const [first] = searchServices(ctx.services, store.get().query);
-    if (first) store.set({ ...selectService(first), query: '' });
-  },
-  onToggleTheme: () => store.set(({ theme }) => ({ theme: theme === 'dark' ? 'light' : 'dark' })),
-  onToggleGuide: () => store.set(({ guideOpen }) => ({ ...selectService(null), guideOpen: !guideOpen })),
+  onPick: (id) => store.set({ ...actions.selectService(id), query: '' }),
 });
 
-const toolbar = createToolbarView(qs(document, '.map-toolbar'), {
-  onToggleType: (type) => store.set(toggleRelationType(type)),
+const header = createHeaderView(qs(document, '.app-header'), {
+  onMode: switchMode,
+  onToggleTheme: () => store.set(({ theme }) => ({ theme: theme === 'dark' ? 'light' : 'dark' })),
+});
+
+const toolbar = createToolbarView(qs(document, '.map-toolbar'), ctx.exams, {
+  onGrouping: (id) => store.set(actions.setGrouping(id)),
+  onExam: (id) => store.set(actions.setExam(id)),
+});
+
+const legend = createLegendView(qs(document, '.legend-bar'), {
+  onToggleType: (type) => store.set(actions.toggleRelationType(type)),
   onToggleAll: () => store.set(({ showAllEdges }) => ({ showAllEdges: !showAllEdges })),
 });
 
 const map = createMapView(qs(document, '#map-root'), ctx, {
-  onActivate: (id) => store.set(activateTile(ctx.tours, id)),
+  onActivate: (id) => store.set(actions.activateTile(ctx, id)),
   onHover: (hovered) => store.set({ hovered }),
+  onRegrouped: () => revealAnchor(),
 });
 
 const panel = createPanelView(qs(document, '#panel'), ctx, {
-  onSelect: (id) => store.set(selectService(id)),
-  onTour: (id, step) => store.set(startTour(id, step)),
-  onStep: (step) => store.set(goToStep(ctx.tours, step)),
-  onNext: () => store.set(stepBy(ctx.tours, 1)),
-  onPrev: () => store.set(stepBy(ctx.tours, -1)),
-  onClose: () => store.set(selectService(null)),
+  onSelect: (id) => store.set(actions.selectService(id)),
+  onTour: (id, step) => store.set(actions.startTour(id, step)),
+  onComparison: (id) => store.set(actions.openComparison(id)),
+  onExam: (id) => store.set(actions.setExam(id)),
+  onStep: (step) => store.set(actions.goToStep(ctx.tours, step)),
+  onNext: () => store.set(actions.stepBy(ctx.tours, 1)),
+  onPrev: () => store.set(actions.stepBy(ctx.tours, -1)),
+  onClose: () => store.set(actions.closeTop),
+  onPractice: () => store.set(actions.setMode('practice')),
+  onStartQuiz: startRound,
+  onHint: () => store.set(actions.showHint),
+  onReveal: () => store.set(actions.answerQuiz(ctx, '')),
+  onNextQuestion: () => store.set(actions.advanceQuiz),
   onFocusEdge: (focusedEdge) => store.set({ focusedEdge }),
 });
 
 const render = (state: AppState, prev?: AppState): void => {
   map.render(deriveMapView(state, ctx));
   panel.render(state);
-  header.render(state, searchServices(ctx.services, state.query).length);
+  header.render(state);
+  search.render(state.query, searchServices(ctx.services, state.query));
   toolbar.render(state);
-  document.body.classList.toggle('panel-open', panelMode(state) !== 'intro' || state.guideOpen);
+  legend.render(state);
+  document.body.classList.toggle('panel-open', panelMode(state) !== 'browse' || state.guideOpen);
 
   if (state.theme !== prev?.theme) applyTheme(state.theme, !!prev);
 
-  // On small screens the panel covers the lower part of the map, so bring the tile to the top.
-  const anchor = anchorTile(state);
-  if (anchor && anchor !== (prev && anchorTile(prev))) map.reveal(anchor, isDocked() ? 'nearest' : 'start');
+  if (anchorTile(state) !== (prev && anchorTile(prev))) revealAnchor();
 };
 
 document.addEventListener('keydown', (event) => {
   if (isTypingTarget(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
-  const { tour } = store.get();
+  const { tour, selected } = store.get();
 
   if (event.key === SEARCH_SHORTCUT) {
     event.preventDefault();
-    header.focusSearch();
+    search.focus();
   } else if (event.key === 'Escape') {
-    store.set(selectService(null));
-  } else if (tour && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+    store.set(actions.closeTop);
+  } else if (tour && !selected && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
     event.preventDefault();
-    store.set(stepBy(ctx.tours, event.key === 'ArrowRight' ? 1 : -1));
+    store.set(actions.stepBy(ctx.tours, event.key === 'ArrowRight' ? 1 : -1));
   }
 });
 
@@ -106,5 +147,8 @@ store.subscribe(render);
 connectRouter(store, ctx);
 render(store.get());
 
-// Tile sizes change once the web font arrives; re-measure edge anchors then.
-document.fonts?.ready.then(map.relayout);
+// Tile sizes change once the web font arrives: re-measure edge anchors, and find a linked tile again.
+document.fonts?.ready.then(() => {
+  map.relayout();
+  revealAnchor();
+});

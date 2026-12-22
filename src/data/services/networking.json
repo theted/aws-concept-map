@@ -1,0 +1,581 @@
+{
+  "vpc": {
+    "name": "VPC",
+    "fullName": "Amazon Virtual Private Cloud",
+    "tagline": "Private network",
+    "category": "networking",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "Anything needs a private network. Most architectures start here.",
+    "summary": "VPC is your isolated network in AWS. All EC2, RDS, and many other services run inside a VPC.",
+    "keyPoints": [
+      "Logically isolated network in one Region",
+      "Define IP address range (CIDR block)",
+      "Contains subnets (public & private)",
+      "Up to 5 VPCs per Region by default; the quota can be raised",
+      "Foundation for network security"
+    ],
+    "extendedDescription": "VPCs span all Availability Zones in a region. Key components include: Subnets (public with route to Internet Gateway, private without), Route Tables (control traffic routing), Internet Gateway (enable internet access), NAT Gateway (allow private subnets outbound internet), VPC Peering (connect VPCs), Transit Gateway (hub for multiple VPCs), VPC Endpoints (private access to AWS services without internet), and Flow Logs (capture network traffic for analysis). Security is enforced at multiple layers: Security Groups (stateful, instance-level), Network ACLs (stateless, subnet-level). Default VPC is created automatically in each region with public subnets.",
+    "resources": [
+      {
+        "title": "VPC Documentation",
+        "url": "https://docs.aws.amazon.com/vpc/"
+      },
+      {
+        "title": "VPC Networking Components",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Subnets.html"
+      },
+      {
+        "title": "VPC Security",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Security.html"
+      },
+      {
+        "title": "AWS re:Invent 2018: Your Virtual Data Center: VPC Fundamentals and Connectivity Options (NET201)",
+        "url": "https://www.youtube.com/watch?v=jZAvKgqlrjY"
+      },
+      {
+        "title": "Tutorials Dojo - VPC Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-vpc/"
+      },
+      {
+        "title": "AWS VPC Networking Workshop",
+        "url": "https://networking.workshop.aws/"
+      }
+    ]
+  },
+  "subnet": {
+    "name": "Subnet",
+    "fullName": "VPC Subnet",
+    "tagline": "Per-AZ IP range",
+    "category": "networking",
+    "scope": "zonal",
+    "management": "control",
+    "pickWhen": "You separate public from private resources, or spread them over zones.",
+    "summary": "Subnets divide your VPC into smaller networks, typically across Availability Zones.",
+    "keyPoints": [
+      "Public subnets: route to Internet Gateway",
+      "Private subnets: no direct internet route",
+      "Each subnet in one Availability Zone",
+      "Resources launch into subnets",
+      "Protected by Network ACLs"
+    ],
+    "extendedDescription": "Subnets are defined by CIDR blocks that must be subsets of the VPC CIDR. A subnet exists in exactly one AZ and cannot span AZs. Public subnets have a route table entry directing 0.0.0.0/0 to an Internet Gateway. Private subnets typically route 0.0.0.0/0 to a NAT Gateway for outbound internet access. Each subnet is associated with one route table (explicit or main). Auto-assign public IP can be enabled for public subnets. Reserved addresses in each subnet: network address, VPC router, DNS server, future use, and broadcast address (5 IPs total). Best practice: create subnets in at least 2 AZs for high availability.",
+    "resources": [
+      {
+        "title": "VPC Subnets Documentation",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html"
+      },
+      {
+        "title": "Subnet Sizing",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html"
+      },
+      {
+        "title": "Public vs Private Subnets",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Scenario2.html"
+      },
+      {
+        "title": "AWS Networking Fundamentals",
+        "url": "https://www.youtube.com/watch?v=hiKPPy584Mg"
+      },
+      {
+        "title": "Tutorials Dojo - VPC Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-vpc/"
+      }
+    ]
+  },
+  "igw": {
+    "name": "Internet Gateway",
+    "fullName": "Internet Gateway",
+    "tagline": "VPC ↔ internet",
+    "category": "networking",
+    "scope": "vpc",
+    "management": "control",
+    "pickWhen": "A subnet must be reachable from the internet.",
+    "summary": "Internet Gateway enables communication between VPC and the internet.",
+    "keyPoints": [
+      "Attached to VPC (one per VPC)",
+      "Used by public subnets",
+      "Horizontally scaled and highly available",
+      "No bandwidth constraints"
+    ],
+    "extendedDescription": "An Internet Gateway (IGW) serves two purposes: provide a target for internet-routable traffic in route tables, and perform NAT for instances with public IPv4 addresses. IGWs are horizontally scaled, redundant, and highly available by design - no single point of failure or bandwidth bottleneck. To enable internet access: attach IGW to VPC, add route (0.0.0.0/0 -> IGW) to subnet's route table, ensure instances have public IPs, and configure Security Groups to allow traffic. Egress-only Internet Gateway is used for IPv6 outbound traffic from private subnets. IGWs are free - you only pay for data transfer.",
+    "resources": [
+      {
+        "title": "Internet Gateway Documentation",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html"
+      },
+      {
+        "title": "Connect to Internet",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html#Add_IGW_Attach_Gateway"
+      },
+      {
+        "title": "Egress-Only IGW",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html"
+      },
+      {
+        "title": "IPv4, CIDR, and VPC Subnets Made Simple!",
+        "url": "https://www.youtube.com/watch?v=z07HTSzzp3o"
+      },
+      {
+        "title": "Tutorials Dojo - VPC Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-vpc/"
+      }
+    ]
+  },
+  "natgateway": {
+    "name": "NAT Gateway",
+    "fullName": "NAT Gateway",
+    "tagline": "Outbound access",
+    "category": "networking",
+    "scope": "zonal",
+    "management": "serverless",
+    "pickWhen": "Private instances need to reach the internet without being reachable from it.",
+    "summary": "NAT Gateway enables instances in private subnets to connect to the internet while remaining unreachable from the internet.",
+    "keyPoints": [
+      "Allow outbound internet from private subnets",
+      "Managed service (no patching)",
+      "Zonal mode lives in a public subnet; deploy one per AZ",
+      "Highly available within AZ",
+      "Regional mode expands across AZs on its own, without a public subnet",
+      "Pay per hour and per GB processed"
+    ],
+    "extendedDescription": "NAT Gateway performs Network Address Translation (NAT) for private subnet traffic. Setup: create in public subnet, allocate Elastic IP, add route (0.0.0.0/0 -> NAT GW) in private subnet route table. There are two modes. A zonal NAT gateway is highly available within one AZ, so deploy one per AZ for redundancy. A regional NAT gateway, introduced in November 2025, belongs to the VPC, expands across AZs with your workloads and needs no public subnet. Supports 5 Gbps bandwidth, scaling to 100 Gbps. Connection tracking: up to 55,000 simultaneous connections per destination. NAT Gateway vs NAT Instance: NAT Gateway is managed, scales automatically, higher availability; NAT Instance is EC2-based, cheaper for low bandwidth, can be bastion host. Private NAT Gateway enables VPC-to-VPC communication without public IPs. You pay per hour and per GB processed, so use free gateway endpoints for S3 and DynamoDB traffic.",
+    "resources": [
+      {
+        "title": "NAT Gateway Documentation",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+      },
+      {
+        "title": "NAT Gateway vs NAT Instance",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-comparison.html"
+      },
+      {
+        "title": "NAT Gateway Pricing",
+        "url": "https://aws.amazon.com/vpc/pricing/"
+      },
+      {
+        "title": "AWS Networking Fundamentals",
+        "url": "https://www.youtube.com/watch?v=hiKPPy584Mg"
+      },
+      {
+        "title": "Tutorials Dojo - NAT Gateway Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-vpc/"
+      }
+    ]
+  },
+  "elb": {
+    "name": "ELB",
+    "fullName": "Elastic Load Balancing",
+    "tagline": "Load balancers",
+    "category": "networking",
+    "scope": "vpc",
+    "management": "serverless",
+    "pickWhen": "Traffic must be spread over several targets. ALB for HTTP, NLB for TCP/UDP or static IPs, GWLB for appliances.",
+    "summary": "ELB distributes incoming traffic across multiple targets (EC2, containers, IPs).",
+    "keyPoints": [
+      "Three types: ALB (HTTP/HTTPS), NLB (TCP/UDP/TLS), GWLB (virtual appliances)",
+      "ALB: Layer 7, routes based on content",
+      "NLB: Layer 4, ultra-high performance",
+      "Automatic health checks",
+      "Works across multiple AZs",
+      "Integrates with Auto Scaling"
+    ],
+    "extendedDescription": "Application Load Balancer (ALB) operates at Layer 7, supporting path-based routing, host-based routing, query string routing, and HTTP header routing. Target groups can be EC2 instances, IP addresses, Lambda functions, or other ALBs. NLB operates at Layer 4 with millions of requests/second and static IP support. Gateway Load Balancer (GWLB) routes traffic to virtual appliances (firewalls, IDS/IPS). ALB supports sticky sessions, authentication (Cognito, OIDC), and WebSockets. Connection draining delays deregistration. Cross-zone load balancing distributes traffic evenly. Access logs capture detailed request information in S3.",
+    "resources": [
+      {
+        "title": "ELB Documentation",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/"
+      },
+      {
+        "title": "ALB vs NLB",
+        "url": "https://aws.amazon.com/elasticloadbalancing/features/"
+      },
+      {
+        "title": "Target Groups",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html"
+      },
+      {
+        "title": "AWS re:Invent 2018: Elastic Load Balancing: Deep Dive and Best Practices (NET404-R1)",
+        "url": "https://www.youtube.com/watch?v=VIgAT7vjol8"
+      },
+      {
+        "title": "AWS Blog - ALB Advanced Features",
+        "url": "https://aws.amazon.com/blogs/aws/new-advanced-request-routing-for-aws-application-load-balancers/"
+      }
+    ]
+  },
+  "securitygroup": {
+    "name": "Security Groups",
+    "fullName": "Security Groups",
+    "tagline": "Instance firewall",
+    "category": "networking",
+    "scope": "vpc",
+    "management": "control",
+    "pickWhen": "You control which traffic may reach a resource. This is the first line of defense.",
+    "summary": "Security Groups act as virtual firewalls controlling inbound and outbound traffic.",
+    "keyPoints": [
+      "STATEFUL: return traffic automatically allowed",
+      "Operates at instance level",
+      "Allow rules only (no deny rules)",
+      "All inbound denied by default",
+      "All outbound allowed by default",
+      "Can reference other security groups"
+    ],
+    "extendedDescription": "Security Groups are stateful - if you allow inbound traffic, the response is automatically allowed outbound (and vice versa). Rules specify protocol, port range, and source/destination. Source can be CIDR block, another Security Group, or prefix list. Referencing Security Groups by ID enables dynamic membership (e.g., 'allow traffic from any instance in SG-web'). Security Groups are VPC-specific. Multiple Security Groups can be applied to one resource (rules are aggregated). Default SG allows all outbound and all inbound from same SG. Changes take effect immediately. Best practice: use separate Security Groups for different application tiers.",
+    "resources": [
+      {
+        "title": "Security Groups Documentation",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      },
+      {
+        "title": "Security Group Rules",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+      },
+      {
+        "title": "SG Best Practices",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html#security-group-best-practices"
+      },
+      {
+        "title": "AWS re:Invent 2018: Become an IAM Policy Master in 60 Minutes or Less (SEC316-R1)",
+        "url": "https://www.youtube.com/watch?v=YQsK4MtsELU"
+      }
+    ]
+  },
+  "nacl": {
+    "name": "Network ACL",
+    "fullName": "Network Access Control List",
+    "tagline": "Subnet firewall",
+    "category": "networking",
+    "scope": "vpc",
+    "management": "control",
+    "pickWhen": "You must explicitly deny an IP range for a whole subnet.",
+    "summary": "Network ACLs are stateless firewalls that control traffic in and out of subnets.",
+    "keyPoints": [
+      "STATELESS: must allow return traffic explicitly",
+      "Operates at subnet level",
+      "Has allow AND deny rules",
+      "Rules processed in number order",
+      "Default NACL allows all traffic",
+      "Custom NACLs deny all by default"
+    ],
+    "extendedDescription": "NACLs are evaluated before Security Groups for inbound traffic and after for outbound. Rules are numbered (1-32766) and evaluated in order - first match wins. Ephemeral ports (1024-65535) must be allowed for return traffic since NACLs are stateless. Each subnet must be associated with exactly one NACL. The default NACL allows all traffic; custom NACLs deny all by default. NACLs are useful for blocking specific IPs or IP ranges (deny rules). Best practice: use Security Groups as primary defense (easier to manage), NACLs for additional subnet-level controls. Changes take effect immediately.",
+    "resources": [
+      {
+        "title": "Network ACLs Documentation",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+      },
+      {
+        "title": "NACL Rules",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html#nacl-rules"
+      },
+      {
+        "title": "SG vs NACL Comparison",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Security.html#VPC_Security_Comparison"
+      }
+    ]
+  },
+  "transitgateway": {
+    "name": "Transit Gateway",
+    "fullName": "AWS Transit Gateway",
+    "tagline": "Network hub",
+    "category": "networking",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Many VPCs and sites need to reach each other through one hub.",
+    "summary": "AWS Transit Gateway acts as a cloud router, connecting VPCs and on-premises networks through a central hub.",
+    "keyPoints": [
+      "Hub-and-spoke network architecture",
+      "Connect thousands of VPCs and on-premises",
+      "Simplifies network topology",
+      "Supports inter-region peering",
+      "Route tables control traffic flow",
+      "Reduces complex VPC peering meshes"
+    ],
+    "extendedDescription": "Transit Gateway solves the N×(N-1)/2 VPC peering problem by providing a central hub. Attachments connect VPCs, VPN connections, Direct Connect gateways, and other Transit Gateways. Route tables (multiple per TGW) determine how traffic flows between attachments - enabling network segmentation (production vs development). Inter-region peering connects Transit Gateways across regions for global networks. Multicast support enables one-to-many communication. Network Manager provides a global view of your network across regions and on-premises. Transit Gateway Connect enables SD-WAN integration with GRE and BGP. Bandwidth: 50 Gbps per VPC attachment, supports ECMP for higher throughput to VPN/Direct Connect. Common patterns: shared services VPC, centralized egress, network segmentation.",
+    "resources": [
+      {
+        "title": "Transit Gateway Documentation",
+        "url": "https://docs.aws.amazon.com/vpc/latest/tgw/"
+      },
+      {
+        "title": "Transit Gateway Best Practices",
+        "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-best-practices.html"
+      },
+      {
+        "title": "Transit Gateway Pricing",
+        "url": "https://aws.amazon.com/transit-gateway/pricing/"
+      },
+      {
+        "title": "AWS re:Invent 2019: AWS Transit Gateway reference architectures for many VPCs (NET406-R1)",
+        "url": "https://www.youtube.com/watch?v=9Nikqn_02Oc"
+      },
+      {
+        "title": "Tutorials Dojo - Transit Gateway",
+        "url": "https://tutorialsdojo.com/aws-transit-gateway/"
+      }
+    ]
+  },
+  "vpngateway": {
+    "name": "VPN Gateway",
+    "fullName": "Virtual Private Gateway (Site-to-Site VPN)",
+    "tagline": "Encrypted tunnel",
+    "category": "networking",
+    "scope": "vpc",
+    "management": "serverless",
+    "pickWhen": "You need an encrypted link to a site today, or a backup for Direct Connect.",
+    "summary": "VPN Gateway (Virtual Private Gateway) enables encrypted VPN connections between your on-premises network and AWS VPC.",
+    "keyPoints": [
+      "Site-to-Site VPN over internet",
+      "IPsec encrypted connection",
+      "Quick to set up (vs Direct Connect)",
+      "Redundant connections supported",
+      "Can be used as backup for Direct Connect",
+      "Pay per VPN connection hour"
+    ],
+    "extendedDescription": "Site-to-Site VPN: Virtual Private Gateway (VGW) on AWS side, Customer Gateway (CGW) representing your device. Each VPN connection has two tunnels to different AZs for redundancy. Supports static routing or dynamic (BGP). Accelerated VPN uses AWS Global Accelerator for improved performance. AWS VPN CloudHub connects multiple sites in hub-and-spoke model. For individual remote users, see Client VPN. VPN connections can be terminated on Transit Gateway for multi-VPC access. Bandwidth: up to 1.25 Gbps per tunnel. Common pattern: Direct Connect primary, VPN backup.",
+    "resources": [
+      {
+        "title": "Site-to-Site VPN Documentation",
+        "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/"
+      },
+      {
+        "title": "Client VPN Documentation",
+        "url": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/"
+      },
+      {
+        "title": "VPN Troubleshooting",
+        "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/Troubleshooting.html"
+      }
+    ]
+  },
+  "directconnect": {
+    "name": "Direct Connect",
+    "fullName": "AWS Direct Connect",
+    "tagline": "Private fiber link",
+    "category": "networking",
+    "scope": "hybrid",
+    "management": "managed",
+    "pickWhen": "You need steady, high-bandwidth private connectivity and can wait weeks for setup.",
+    "summary": "Direct Connect establishes a dedicated private connection from your premises to AWS, bypassing the public internet.",
+    "keyPoints": [
+      "Dedicated connections of 1, 10, 100 or 400 Gbps",
+      "Lower latency than internet",
+      "Consistent network performance",
+      "Reduce bandwidth costs for high data transfer",
+      "Connect to VPC via Virtual Private Gateway",
+      "Takes weeks to establish"
+    ],
+    "extendedDescription": "Direct Connect provides dedicated network connections at Direct Connect locations (colocation facilities). Dedicated connections run at 1, 10, 100 or 400 Gbps, and partners offer hosted connections from 50 Mbps. Virtual Interfaces (VIFs): Private VIF (VPC access via Virtual Private Gateway), Public VIF (AWS public services like S3), Transit VIF (via Transit Gateway). Direct Connect Gateway connects to multiple VPCs across regions. Link Aggregation Groups (LAGs) bundle multiple connections for increased bandwidth. Hosted connections from partners offer sub-1Gbps options. Resiliency: maximum resiliency (separate devices at separate locations), high resiliency (separate devices at same location), or development/test (single connection). Setup takes weeks (physical installation). Traffic is not encrypted by default: add MACsec on supported ports or run a VPN over the link. Failover to VPN as backup.",
+    "resources": [
+      {
+        "title": "Direct Connect Documentation",
+        "url": "https://docs.aws.amazon.com/directconnect/"
+      },
+      {
+        "title": "Direct Connect Resiliency",
+        "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html"
+      },
+      {
+        "title": "Direct Connect Pricing",
+        "url": "https://aws.amazon.com/directconnect/pricing/"
+      },
+      {
+        "title": "AWS re:Invent 2017: Deep Dive: AWS Direct Connect and VPNs (NET403)",
+        "url": "https://www.youtube.com/watch?v=eNxPhHTN8gY"
+      },
+      {
+        "title": "Tutorials Dojo - Direct Connect Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-direct-connect/"
+      }
+    ]
+  },
+  "privatelink": {
+    "name": "PrivateLink",
+    "fullName": "AWS PrivateLink & VPC Endpoints",
+    "tagline": "Private service access",
+    "category": "networking",
+    "scope": "vpc",
+    "management": "serverless",
+    "pickWhen": "Private resources must call AWS or partner services without touching the internet.",
+    "summary": "PrivateLink lets resources in a VPC reach AWS services or other providers over private IPs, without an internet gateway or NAT.",
+    "keyPoints": [
+      "Interface endpoints: an elastic network interface with a private IP, billed hourly and per GB",
+      "Gateway endpoints: free route-table entries, for S3 and DynamoDB only",
+      "Publish your own service behind a Network Load Balancer as an endpoint service",
+      "Works even when VPC address ranges overlap",
+      "Endpoint policies limit what can be reached through the endpoint"
+    ],
+    "extendedDescription": "There are two kinds of endpoint to keep apart. Gateway endpoints add a route for S3 or DynamoDB to your route table and cost nothing. Interface endpoints place a network interface in your subnets and work for most other AWS services, partner services and your own. Only interface endpoints can be reached from on premises over VPN or Direct Connect. Unlike VPC peering, PrivateLink exposes one service in one direction rather than joining two networks, so overlapping CIDRs are fine and consumers never see the rest of your VPC.",
+    "resources": [
+      {
+        "title": "What is PrivateLink?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
+      },
+      {
+        "title": "Gateway endpoints",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+      },
+      {
+        "title": "PrivateLink pricing",
+        "url": "https://aws.amazon.com/privatelink/pricing/"
+      }
+    ]
+  },
+  "vpcpeering": {
+    "name": "VPC Peering",
+    "fullName": "Amazon VPC Peering",
+    "tagline": "VPC-to-VPC link",
+    "category": "networking",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "Two or three VPCs need a simple, cheap private connection.",
+    "summary": "A peering connection joins two VPCs so their resources can talk over private IPs, across accounts and Regions.",
+    "keyPoints": [
+      "One-to-one and not transitive: A–B and B–C does not give you A–C",
+      "CIDR ranges must not overlap",
+      "Works across accounts and Regions",
+      "No hourly charge; you pay for data transfer",
+      "Both sides must add routes"
+    ],
+    "extendedDescription": "Peering uses the AWS network with no gateway or appliance in the path, so there is no bandwidth bottleneck or single point of failure. After one side requests and the other accepts, each VPC needs route table entries pointing at the peering connection. Because peering is not transitive, a full mesh of N VPCs needs N×(N−1)/2 connections. That is the point where Transit Gateway becomes easier to run. You also cannot use a peer's internet gateway, NAT gateway or VPN connection through the peering link.",
+    "resources": [
+      {
+        "title": "What is VPC peering?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html"
+      },
+      {
+        "title": "Peering limitations",
+        "url": "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html"
+      },
+      {
+        "title": "VPC connectivity options",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/welcome.html"
+      }
+    ]
+  },
+  "clientvpn": {
+    "name": "Client VPN",
+    "fullName": "AWS Client VPN",
+    "tagline": "Remote user access",
+    "category": "networking",
+    "scope": "vpc",
+    "management": "serverless",
+    "pickWhen": "Individual people need encrypted access to a VPC from their laptops.",
+    "summary": "Client VPN is a managed, OpenVPN-based service that gives individual people encrypted access to AWS and on-premises networks.",
+    "keyPoints": [
+      "For people on laptops, not for connecting whole sites",
+      "Authenticate with Active Directory, SAML or client certificates",
+      "Elastic: scales with the number of connected users",
+      "Authorization rules decide who can reach which network"
+    ],
+    "extendedDescription": "You create a Client VPN endpoint and associate it with subnets in a VPC. Users connect with an OpenVPN-compatible client. From there, routes and authorization rules control access to the VPC, peered VPCs, on-premises networks and the internet. Split-tunnel mode sends only AWS-bound traffic through the VPN. Billing is per endpoint association hour and per connection hour. Use Site-to-Site VPN when connecting an office or data center instead.",
+    "resources": [
+      {
+        "title": "Client VPN Administrator Guide",
+        "url": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html"
+      },
+      {
+        "title": "How Client VPN works",
+        "url": "https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/how-it-works.html"
+      },
+      {
+        "title": "VPN FAQs",
+        "url": "https://aws.amazon.com/vpn/faqs/"
+      }
+    ]
+  },
+  "networkfirewall": {
+    "name": "Network Firewall",
+    "fullName": "AWS Network Firewall",
+    "tagline": "VPC-wide firewall",
+    "category": "networking",
+    "scope": "vpc",
+    "management": "serverless",
+    "pickWhen": "You must inspect or filter all VPC traffic, for example by outbound domain name.",
+    "summary": "Network Firewall inspects and filters traffic at the VPC boundary, with stateful rules and intrusion prevention.",
+    "keyPoints": [
+      "Stateful and stateless rules, plus domain-name filtering",
+      "Intrusion prevention with Suricata-compatible rules",
+      "Runs in dedicated firewall subnets that you route traffic through",
+      "Covers layers 3 to 7 for any protocol, unlike WAF, which handles HTTP(S)"
+    ],
+    "extendedDescription": "Traffic only passes through the firewall when your route tables send it to the firewall endpoint, so routing design is half the work. A common pattern is a central inspection VPC attached to a Transit Gateway, where all outbound and VPC-to-VPC traffic is inspected once. Domain lists let you allow outbound traffic to named sites only. Firewall Manager can roll out firewall policies across an organization.",
+    "resources": [
+      {
+        "title": "Network Firewall Developer Guide",
+        "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html"
+      },
+      {
+        "title": "Deployment models",
+        "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/deployment-models-for-aws-network-firewall/"
+      },
+      {
+        "title": "Network Firewall FAQs",
+        "url": "https://aws.amazon.com/network-firewall/faqs/"
+      }
+    ]
+  },
+  "vpclattice": {
+    "name": "VPC Lattice",
+    "fullName": "Amazon VPC Lattice",
+    "tagline": "Service-to-service",
+    "category": "networking",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Microservices in many VPCs or accounts need to call each other with IAM control.",
+    "summary": "VPC Lattice connects, secures and monitors service-to-service traffic across VPCs and accounts without sidecar proxies.",
+    "keyPoints": [
+      "Application-layer networking between services in different VPCs and accounts",
+      "Targets can be instances, containers, Lambda functions or load balancers",
+      "Weighted routing for canary and blue/green releases",
+      "IAM-based auth policies on each service",
+      "No peering or Transit Gateway needed between the VPCs"
+    ],
+    "extendedDescription": "You register services, group them in a service network, then associate the VPCs that need access. Clients call a DNS name and Lattice handles discovery, routing, TLS and authorization. It works with overlapping IP ranges because it routes at the application layer. It fits service-mesh requirements in exam questions, now that App Mesh is being retired.",
+    "resources": [
+      {
+        "title": "What is VPC Lattice?",
+        "url": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html"
+      },
+      {
+        "title": "Auth policies",
+        "url": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/auth-policies.html"
+      },
+      {
+        "title": "VPC Lattice FAQs",
+        "url": "https://aws.amazon.com/vpc/lattice/faqs/"
+      }
+    ]
+  },
+  "cloudwan": {
+    "name": "Cloud WAN",
+    "fullName": "AWS Cloud WAN",
+    "tagline": "Global managed WAN",
+    "category": "networking",
+    "scope": "global",
+    "management": "serverless",
+    "pickWhen": "You run a global network and want one policy to define it.",
+    "summary": "Cloud WAN builds and runs one global network across Regions and sites from a single central policy.",
+    "keyPoints": [
+      "One policy document defines Regions, segments and routing",
+      "Segments keep environments such as production and development isolated",
+      "Automates what you would otherwise build with peered Transit Gateways",
+      "Connects VPCs, VPNs, SD-WAN and Direct Connect"
+    ],
+    "extendedDescription": "A core network policy lists the Regions where you want core network edges and the segments that span them. Attachments join segments automatically by tag. Choose Transit Gateway when you have a few Regions and want direct control over routing. Choose Cloud WAN when you want a global network managed by policy with automated inter-Region routing.",
+    "resources": [
+      {
+        "title": "What is Cloud WAN?",
+        "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html"
+      },
+      {
+        "title": "Core network policies",
+        "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-create-policy-version.html"
+      },
+      {
+        "title": "Cloud WAN FAQs",
+        "url": "https://aws.amazon.com/cloud-wan/faqs/"
+      }
+    ]
+  }
+}

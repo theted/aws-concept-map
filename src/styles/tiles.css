@@ -1,111 +1,125 @@
-/* Tiles */
+/* Tiles are unboxed at rest, like icons in a diagram; a box means the tile is part of something. */
+.tile-slot {
+    min-width: 0;
+}
+
 .tile {
     position: relative;
     z-index: 2;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 1px;
+    align-items: center;
+    gap: 8px;
     width: 100%;
     height: 100%;
-    min-height: 46px;
-    padding: 6px 8px 7px 12px;
+    min-height: 42px;
+    padding: 4px 5px;
     text-align: left;
-    background: var(--tile);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    /* Keeps a revealed tile clear of the sticky toolbar */
-    scroll-margin: 80px 16px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    /* Keeps a revealed tile clear of the sticky bars */
+    scroll-margin: 72px 16px 64px;
     transition:
         opacity var(--dur) var(--ease),
         background var(--dur-fast),
-        border-color var(--dur-fast),
-        box-shadow var(--dur) var(--ease);
+        border-color var(--dur-fast);
 }
 
-.tile::before {
-    content: '';
-    position: absolute;
-    left: -1px;
-    top: 9px;
-    bottom: 9px;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: var(--cat);
+.tile-icon {
+    width: 30px;
+    height: 30px;
+    flex: none;
+}
+
+.tile-text {
+    display: grid;
+    min-width: 0;
 }
 
 .tile-name {
     font-size: 13px;
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.005em;
+    font-weight: 620;
+    font-stretch: 84%;
+    line-height: 1.2;
+    overflow-wrap: break-word;
 }
 
 .tile-tag {
-    font-size: 11px;
-    line-height: 1.3;
+    font-size: 11.5px;
+    font-stretch: 80%;
+    line-height: 1.25;
     color: var(--text-muted);
 }
 
 .tile:hover {
-    background: var(--tile-hover);
-    border-color: var(--border-strong);
+    background: var(--surface-2);
 }
 
 .tile.is-selected,
 .tile.is-preview {
-    background: color-mix(in srgb, var(--cat) 14%, var(--tile));
+    background: color-mix(in srgb, var(--cat) 20%, var(--tile));
     border-color: var(--cat);
-    box-shadow:
-        0 0 0 1px var(--cat),
-        0 8px 28px -8px color-mix(in srgb, var(--cat) 60%, transparent);
+}
+
+.tile.is-selected {
+    box-shadow: 0 0 0 1px var(--cat), var(--shadow);
 }
 
 .tile.is-related {
-    background: color-mix(in srgb, var(--rel) 8%, var(--tile));
+    background: color-mix(in srgb, var(--rel) 9%, var(--tile));
     border-color: color-mix(in srgb, var(--rel) 75%, transparent);
 }
 
-/* Dim the content but keep a translucent backdrop, so lines read as passing behind tiles. */
-.tile.is-dimmed {
-    background: color-mix(in srgb, var(--tile) 72%, transparent);
-    border-color: color-mix(in srgb, var(--border) 60%, transparent);
+.tile.has-step {
+    background: var(--tile);
+    border-color: var(--border-strong);
 }
 
-.tile > *,
-.tile::before {
+.tile.has-step.is-selected {
+    background: color-mix(in srgb, var(--cat) 20%, var(--tile));
+    border-color: var(--cat);
+}
+
+.tile > * {
     transition: opacity var(--dur) var(--ease);
 }
 
-.tile.is-dimmed > *,
-.tile.is-dimmed::before {
+.tile.is-dimmed > * {
     opacity: var(--dim);
 }
 
 .tile.is-dimmed:hover > *,
 .tile.is-dimmed:focus-visible > * {
-    opacity: 0.8;
+    opacity: 0.85;
 }
 
 .tile.is-filtered {
     opacity: 0.16;
 }
 
+.tile[data-verdict] {
+    background: var(--tile);
+    border-color: var(--verdict);
+    box-shadow: 0 0 0 1px var(--verdict), var(--shadow);
+}
+
+.tile[data-verdict='right'] { --verdict: var(--right); }
+.tile[data-verdict='wrong'] { --verdict: var(--wrong); }
+
+/* Step numbers of a story sit on the tile's corner, so they never cover its name. */
 .tile-step {
     display: none;
 }
 
 .tile.has-step .tile-step {
     position: absolute;
-    top: 6px;
-    right: 6px;
+    top: -7px;
+    right: -5px;
     display: grid;
     place-items: center;
-    width: 18px;
+    min-width: 18px;
     height: 18px;
-    border-radius: 50%;
-    font-size: 10.5px;
+    border-radius: 9px;
+    font-size: 11px;
     font-weight: 700;
     background: var(--surface-3);
     border: 1px solid var(--border-strong);
@@ -118,13 +132,9 @@
     color: var(--accent-contrast);
 }
 
-.tile.has-step .tile-name {
-    padding-right: 18px;
-}
-
-/* The toolbar stops being sticky on small screens (layout.css), so less top margin is needed. */
-@container (max-width: 600px) {
+@media (max-width: 679px) {
     .tile {
+        min-height: 46px;
         scroll-margin-top: 16px;
     }
 }

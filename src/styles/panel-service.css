@@ -1,3 +1,54 @@
+.service-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.service-icon {
+    width: 52px;
+    height: 52px;
+    flex: none;
+}
+
+.full-name {
+    margin-top: 2px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--text-muted);
+}
+
+.facts {
+    display: grid;
+    gap: 7px;
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+.facts > div {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 10px;
+}
+
+.facts dt {
+    color: var(--text-muted);
+}
+
+.facts dd {
+    font-weight: 550;
+}
+
+.exam-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+}
+
+.exam-tag {
+    font-stretch: 86%;
+    text-decoration: none;
+}
+
 /* Relationships */
 .rel-group + .rel-group {
     margin-top: 12px;
@@ -8,22 +59,22 @@
     align-items: center;
     gap: 8px;
     margin-bottom: 4px;
-    font-size: 12px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--text);
 }
 
 .rel-row {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
-    width: 100%;
-    padding: 6px 8px;
+    align-items: center;
+    gap: 10px;
+    width: calc(100% + 16px);
+    padding: 5px 8px;
     margin-left: -8px;
     border-radius: var(--radius-sm);
     text-align: left;
-    font-size: 13px;
-    line-height: 1.45;
+    font-size: 14px;
+    line-height: 1.4;
     color: var(--text-muted);
     transition: background var(--dur-fast);
 }
@@ -31,12 +82,6 @@
 .rel-row:hover,
 .rel-row:focus-visible {
     background: color-mix(in srgb, var(--rel) 12%, transparent);
-}
-
-.rel-arrow {
-    flex: none;
-    font-weight: 700;
-    color: var(--rel);
 }
 
 .rel-other {
@@ -57,9 +102,9 @@
 
 .chip {
     padding: 5px 11px;
-    border-radius: 999px;
+    border-radius: var(--radius);
     border: 1px solid var(--border-strong);
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 500;
     transition: background var(--dur-fast), border-color var(--dur-fast);
 }
@@ -78,17 +123,13 @@
     align-items: baseline;
     gap: 6px;
     padding: 3px 0;
-    font-size: 13px;
-    text-decoration: none;
+    font-size: 14px;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
     color: var(--text);
 }
 
-.links a span {
-    font-size: 11px;
-    color: var(--text-faint);
-}
-
 .links a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration-color: currentColor;
 }

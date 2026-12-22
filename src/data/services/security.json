@@ -1,0 +1,704 @@
+{
+  "iam": {
+    "name": "IAM",
+    "fullName": "AWS Identity and Access Management",
+    "tagline": "Who can do what",
+    "category": "security",
+    "scope": "global",
+    "management": "control",
+    "pickWhen": "Anything in AWS needs permission to do something. Prefer roles over access keys.",
+    "summary": "IAM controls who can do what in your AWS account.",
+    "keyPoints": [
+      "Users, Groups, Roles, Policies",
+      "For access to AWS itself; use Cognito for users of your app",
+      "Global service (not region-specific)",
+      "Principle of least privilege",
+      "MFA for enhanced security"
+    ],
+    "extendedDescription": "IAM policies are JSON documents that define permissions. Policy types include: Identity-based (attached to users, groups, roles), Resource-based (attached to resources like S3 buckets), Permission boundaries (set maximum permissions), Organizations SCPs and RCPs (account-level guardrails for principals and resources), and Session policies (temporary session limits). IAM Roles are crucial for cross-account access, service permissions (e.g., EC2 accessing S3), and federation (SAML, OIDC). Best practices: use groups for permissions, enable MFA, rotate credentials, use IAM Access Analyzer to identify unused permissions, and implement least privilege. IAM is free to use.",
+    "resources": [
+      {
+        "title": "IAM Documentation",
+        "url": "https://docs.aws.amazon.com/iam/"
+      },
+      {
+        "title": "IAM Best Practices",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      },
+      {
+        "title": "IAM Policy Reference",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies.html"
+      },
+      {
+        "title": "AWS re:Invent 2018: Become an IAM Policy Master in 60 Minutes or Less (SEC316-R1)",
+        "url": "https://www.youtube.com/watch?v=YQsK4MtsELU"
+      },
+      {
+        "title": "Tutorials Dojo - IAM Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-identity-and-access-management-iam/"
+      },
+      {
+        "title": "AWS IAM Policy Simulator",
+        "url": "https://policysim.aws.amazon.com/"
+      }
+    ]
+  },
+  "cognito": {
+    "name": "Cognito",
+    "fullName": "Amazon Cognito",
+    "tagline": "App user sign-in",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Customers sign up for and sign in to your own app.",
+    "summary": "Cognito provides authentication, authorization, and user management for web and mobile apps. Different from IAM which is for AWS access.",
+    "keyPoints": [
+      "User Pools: user directory for sign-up/sign-in",
+      "Identity Pools: provide AWS credentials to users",
+      "Social identity providers (Google, Facebook, etc.)",
+      "SAML and OIDC federation",
+      "Built-in UI for authentication",
+      "MFA and password policies"
+    ],
+    "extendedDescription": "User Pools are user directories with sign-up, sign-in, account recovery, and MFA. They issue JWT tokens (ID, access, refresh). Triggers (Lambda) customize auth flows. App clients configure which apps can authenticate. Hosted UI provides pre-built auth pages. Identity Pools (Federated Identities) exchange tokens for temporary AWS credentials, enabling direct AWS service access from apps. Identity Pools support User Pool tokens, social providers, SAML, OIDC, and developer-authenticated identities. IAM roles define permissions for authenticated and unauthenticated users. Advanced security detects compromised credentials and suspicious sign-ins. New user pools include 10,000 monthly active users in the free tier.",
+    "resources": [
+      {
+        "title": "Cognito Documentation",
+        "url": "https://docs.aws.amazon.com/cognito/"
+      },
+      {
+        "title": "User Pools",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-identity-pools.html"
+      },
+      {
+        "title": "Identity Pools",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html"
+      },
+      {
+        "title": "Authentication for Your Applications: Getting Started with Amazon Cognito - AWS Online Tech Talks",
+        "url": "https://www.youtube.com/watch?v=OAR4ZHP8DEg"
+      },
+      {
+        "title": "Tutorials Dojo - Cognito Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-cognito/"
+      }
+    ]
+  },
+  "kms": {
+    "name": "KMS",
+    "fullName": "AWS Key Management Service",
+    "tagline": "Encryption keys",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You encrypt data in AWS and need control and an audit trail for the keys.",
+    "summary": "KMS creates and manages encryption keys for AWS services and applications.",
+    "keyPoints": [
+      "Create and manage encryption keys",
+      "Integrates with most AWS services",
+      "Customer or AWS managed keys",
+      "Automatic key rotation available",
+      "Audit key usage with CloudTrail"
+    ],
+    "extendedDescription": "KMS key types: AWS managed keys (created automatically, free, can't manage), Customer managed keys (CMKs, full control, $1/month), and AWS owned keys (used by AWS services, free, no visibility). CMKs can be symmetric (AES-256) or asymmetric (RSA, ECC). Key rotation: automatic (every year) for AWS managed, optional for customer managed keys, with a period you choose. Envelope encryption: KMS encrypts data keys, which encrypt your data. Key policies control access (like S3 bucket policies). Grants provide temporary, granular permissions. Multi-Region keys replicate across regions for disaster recovery. CloudTrail logs all KMS API calls. KMS quotas limit API call rates.",
+    "resources": [
+      {
+        "title": "KMS Documentation",
+        "url": "https://docs.aws.amazon.com/kms/"
+      },
+      {
+        "title": "KMS Concepts",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html"
+      },
+      {
+        "title": "KMS Best Practices",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/best-practices.html"
+      },
+      {
+        "title": "AWS re:Invent 2019: Using AWS KMS for data protection, access control, and audit (SEC340-R1)",
+        "url": "https://www.youtube.com/watch?v=hxWvbNvj2lg"
+      },
+      {
+        "title": "Tutorials Dojo - KMS Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-key-management-service-aws-kms/"
+      }
+    ]
+  },
+  "secretsmanager": {
+    "name": "Secrets Manager",
+    "fullName": "AWS Secrets Manager",
+    "tagline": "Rotating secrets",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Database passwords or API keys need automatic rotation.",
+    "summary": "Secrets Manager helps protect access to applications and services by storing and managing secrets like database credentials and API keys.",
+    "keyPoints": [
+      "Store database credentials, API keys, tokens",
+      "Automatic secret rotation",
+      "Fine-grained IAM permissions",
+      "Encrypted at rest using KMS",
+      "Audit secret access with CloudTrail",
+      "Different from Parameter Store (more features, higher cost)"
+    ],
+    "extendedDescription": "Secrets Manager stores secrets as encrypted JSON (key-value pairs). Automatic rotation uses Lambda functions to update secrets on a schedule. Built-in rotation templates exist for RDS, Redshift, and DocumentDB. Custom rotation Lambda handles other secret types. Versioning tracks secret history (AWSCURRENT, AWSPREVIOUS labels). Resource policies enable cross-account access. Replica secrets sync across regions for disaster recovery. SDK integration (GetSecretValue) retrieves secrets programmatically. Caching libraries reduce API calls. You pay per secret per month and per API call. Compare with Parameter Store SecureString (free tier available, fewer features).",
+    "resources": [
+      {
+        "title": "Secrets Manager Documentation",
+        "url": "https://docs.aws.amazon.com/secretsmanager/"
+      },
+      {
+        "title": "Rotating Secrets",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
+      },
+      {
+        "title": "Secrets Manager vs Parameter Store",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/integration-ps-secretsmanager.html"
+      },
+      {
+        "title": "Tutorials Dojo - Secrets Manager Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-secrets-manager/"
+      }
+    ]
+  },
+  "waf": {
+    "name": "WAF",
+    "fullName": "AWS Web Application Firewall",
+    "tagline": "Layer 7 firewall",
+    "category": "security",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "A web app needs protection from SQL injection, bots or request floods.",
+    "summary": "WAF protects web applications from common web exploits like SQL injection and cross-site scripting (XSS).",
+    "keyPoints": [
+      "Protect against OWASP top 10 vulnerabilities",
+      "SQL injection and XSS protection",
+      "Rate limiting to prevent DDoS",
+      "Deploy on CloudFront, ALB, API Gateway",
+      "Managed rules by AWS and partners",
+      "Custom rules using Web ACLs"
+    ],
+    "extendedDescription": "WAF uses Web ACLs containing rules evaluated in priority order. Rule types: regular (match conditions), rate-based (request rate limits). Managed rule groups: AWS Managed Rules (free core set), AWS Marketplace (paid), and custom. AWS Managed Rules include: Core Rule Set (CRS), SQL injection, XSS, Known Bad Inputs, Amazon IP reputation, and Bot Control. Match conditions: IP sets, regex patterns, geo-location, size constraints, and request components (headers, body, URI). Actions: Allow, Block, Count (testing), CAPTCHA, Challenge. Labels enable complex rule logic. Logging to CloudWatch Logs, S3, or Data Firehose. WAF Fraud Control protects against account takeover and fake account creation.",
+    "resources": [
+      {
+        "title": "WAF Documentation",
+        "url": "https://docs.aws.amazon.com/waf/"
+      },
+      {
+        "title": "AWS Managed Rules",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-list.html"
+      },
+      {
+        "title": "WAF Best Practices",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-managed-rule-groups-best-practices.html"
+      },
+      {
+        "title": "What is AWS WAF (Web application firewall)? | Amazon Web Services",
+        "url": "https://www.youtube.com/watch?v=nUI7G9UzyN8"
+      },
+      {
+        "title": "Tutorials Dojo - WAF Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-waf/"
+      }
+    ]
+  },
+  "shield": {
+    "name": "Shield",
+    "fullName": "AWS Shield",
+    "tagline": "DDoS protection",
+    "category": "security",
+    "scope": "global",
+    "management": "serverless",
+    "pickWhen": "You face DDoS attacks. Standard is always on; Advanced adds experts and cost protection.",
+    "summary": "Shield provides DDoS protection for AWS resources. Standard is free, Advanced offers enhanced protection.",
+    "keyPoints": [
+      "Shield Standard: free, automatic protection",
+      "Shield Advanced: enhanced DDoS protection",
+      "Advanced: 24/7 access to the Shield Response Team (SRT)",
+      "Advanced: cost protection (credits for scaling)",
+      "Protects CloudFront, Route 53, ELB, EC2",
+      "Advanced: real-time attack visibility"
+    ],
+    "extendedDescription": "Shield Standard: automatically included for all AWS customers at no cost. Protects against common Layer 3/4 attacks (SYN floods, UDP reflection). Shield Advanced ($3,000/month + data transfer): enhanced detection and mitigation for larger, more sophisticated attacks. Advanced features: 24/7 support from the Shield Response Team (SRT), DDoS cost protection (credits for scaling charges during attacks), real-time attack visibility and metrics, health-based detection using Route 53 health checks, and AWS Firewall Manager integration. Advanced protects: CloudFront, Route 53, Global Accelerator, ELB, EC2, and Elastic IP. SRT can create WAF rules on your behalf during attacks. Attack diagnostics and post-attack analysis included.",
+    "resources": [
+      {
+        "title": "Shield Documentation",
+        "url": "https://docs.aws.amazon.com/shield/"
+      },
+      {
+        "title": "Shield Advanced Features",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary.html"
+      },
+      {
+        "title": "DDoS Resilience",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-best-practices-ddos-resiliency/aws-best-practices-ddos-resiliency.html"
+      },
+      {
+        "title": "Best Practices for DDoS Mitigation on AWS",
+        "url": "https://www.youtube.com/watch?v=HnoZS5jj7pk"
+      },
+      {
+        "title": "Tutorials Dojo - Shield Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-shield/"
+      }
+    ]
+  },
+  "guardduty": {
+    "name": "GuardDuty",
+    "fullName": "Amazon GuardDuty",
+    "tagline": "Threat detection",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You want threats detected from logs without installing anything.",
+    "summary": "GuardDuty continuously monitors for malicious activity and unauthorized behavior using ML and threat intelligence.",
+    "keyPoints": [
+      "Threat detection using ML",
+      "Analyzes CloudTrail, VPC Flow Logs, DNS logs",
+      "No agents or infrastructure to manage",
+      "Findings categorized by severity",
+      "Integrates with Security Hub and EventBridge",
+      "30-day free trial, then pay per analyzed data"
+    ],
+    "extendedDescription": "GuardDuty analyzes: CloudTrail management and data events, VPC Flow Logs, DNS query logs, and optionally S3 data events, EKS audit logs, and RDS login activity. Finding types: Backdoor (compromised resources), Behavior (unusual activity), Cryptocurrency (mining), PenTest (scanning tools), Persistence (maintaining access), Policy (risky configuration), PrivilegeEscalation, Recon (reconnaissance), Stealth (covering tracks), Trojan, and UnauthorizedAccess. Findings include severity (Low, Medium, High), affected resources, and recommended remediation. Suppression rules filter expected findings. Trusted IP lists whitelist known IPs. Threat lists add custom threat intelligence. Multi-account management via AWS Organizations. Malware Protection scans EBS for malware.",
+    "resources": [
+      {
+        "title": "GuardDuty Documentation",
+        "url": "https://docs.aws.amazon.com/guardduty/"
+      },
+      {
+        "title": "Finding Types",
+        "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html"
+      },
+      {
+        "title": "GuardDuty Best Practices",
+        "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_settingup.html#guardduty-best-practices"
+      },
+      {
+        "title": "AWS re:Invent 2017: NEW LAUNCH! Introduction to Amazon GuardDuty (SID218)",
+        "url": "https://www.youtube.com/watch?v=Imjbh0WPSR4"
+      },
+      {
+        "title": "Tutorials Dojo - GuardDuty Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-guardduty/"
+      }
+    ]
+  },
+  "inspector": {
+    "name": "Inspector",
+    "fullName": "Amazon Inspector",
+    "tagline": "Vulnerability scans",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need known software vulnerabilities found in EC2, container images or Lambda.",
+    "summary": "Inspector automatically assesses applications for vulnerabilities and deviations from best practices.",
+    "keyPoints": [
+      "Scans EC2 instances and container images",
+      "Network reachability analysis",
+      "CVE vulnerability detection",
+      "Integrates with Systems Manager Agent",
+      "Findings sent to Security Hub",
+      "Continuous scanning capability"
+    ],
+    "extendedDescription": "Inspector v2 (current version) provides continuous, automated vulnerability scanning. Scan types: EC2 instances (OS vulnerabilities), ECR container images (package vulnerabilities), and Lambda functions (code and dependency vulnerabilities). EC2 scanning requires SSM Agent and managed instance status. Findings include: CVE ID, severity (based on CVSS), affected package, and remediation guidance. Software bill of materials (SBOM) export lists all packages. Risk scores combine vulnerability severity with network exposure. Suppression rules filter accepted risks. Integration with EventBridge enables automated remediation. Findings aggregate in Security Hub. Pricing: per instance-month, per image scan, per Lambda scan. Free tier: 15 days trial.",
+    "resources": [
+      {
+        "title": "Inspector Documentation",
+        "url": "https://docs.aws.amazon.com/inspector/"
+      },
+      {
+        "title": "Supported Operating Systems",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/supported.html"
+      },
+      {
+        "title": "Inspector Findings",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/findings-understanding.html"
+      },
+      {
+        "title": "Tutorials Dojo - Inspector Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-inspector/"
+      }
+    ]
+  },
+  "macie": {
+    "name": "Macie",
+    "fullName": "Amazon Macie",
+    "tagline": "Find sensitive data",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need to know where personal data sits in S3.",
+    "summary": "Amazon Macie uses machine learning and pattern matching to discover and protect sensitive data stored in Amazon S3.",
+    "keyPoints": [
+      "Automatically discovers sensitive data in S3",
+      "Identifies PII, financial data, credentials",
+      "Uses ML for data classification",
+      "Integrates with EventBridge for alerts",
+      "Provides data security posture assessment",
+      "Helps with compliance requirements"
+    ],
+    "extendedDescription": "Macie automatically and continually evaluates S3 buckets for security and access controls, alerting on public buckets, unencrypted buckets, or buckets shared with external accounts. Sensitive Data Discovery uses managed data identifiers (100+ types including PII, PHI, financial data) and custom data identifiers (regex patterns for organization-specific data). Discovery jobs can be scheduled or run on-demand. Findings are categorized by severity and integrate with Security Hub and EventBridge for automated remediation. Macie provides a data inventory dashboard showing bucket security posture across the organization. Multi-account management through AWS Organizations. Cost management through sampling rather than scanning all objects.",
+    "resources": [
+      {
+        "title": "Macie Documentation",
+        "url": "https://docs.aws.amazon.com/macie/"
+      },
+      {
+        "title": "Macie Getting Started",
+        "url": "https://docs.aws.amazon.com/macie/latest/user/getting-started.html"
+      },
+      {
+        "title": "Macie Pricing",
+        "url": "https://aws.amazon.com/macie/pricing/"
+      },
+      {
+        "title": "Tutorials Dojo - Macie Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-macie/"
+      }
+    ]
+  },
+  "identitycenter": {
+    "name": "IAM Identity Center",
+    "fullName": "AWS IAM Identity Center",
+    "tagline": "Workforce sign-in",
+    "category": "security",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "Employees need single sign-on to many AWS accounts.",
+    "summary": "IAM Identity Center gives employees one sign-in to all AWS accounts and business applications.",
+    "keyPoints": [
+      "The recommended way to give people access to many accounts",
+      "Connects to Entra ID, Okta, Google Workspace or Active Directory",
+      "Permission sets become IAM roles in each account",
+      "Issues short-lived credentials, for the CLI too",
+      "Formerly AWS Single Sign-On"
+    ],
+    "extendedDescription": "Users and groups come from the built-in directory, an external identity provider or Active Directory. You assign a group and a permission set to accounts, and Identity Center creates matching roles there. For the exam: employees across many accounts means Identity Center, while customers of your app means Cognito. It requires AWS Organizations for multi-account access.",
+    "resources": [
+      {
+        "title": "What is IAM Identity Center?",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Permission sets",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html"
+      },
+      {
+        "title": "Identity Center FAQs",
+        "url": "https://aws.amazon.com/iam/identity-center/faqs/"
+      }
+    ]
+  },
+  "sts": {
+    "name": "STS",
+    "fullName": "AWS Security Token Service",
+    "tagline": "Temporary credentials",
+    "category": "security",
+    "scope": "global",
+    "management": "serverless",
+    "pickWhen": "Something needs temporary or cross-account access.",
+    "summary": "STS issues the short-lived credentials behind every IAM role.",
+    "keyPoints": [
+      "AssumeRole returns an access key, secret key and session token that expire",
+      "Basis for cross-account access and federation",
+      "External ID prevents the confused deputy problem with third parties",
+      "AssumeRoleWithWebIdentity handles OIDC, such as GitHub Actions"
+    ],
+    "extendedDescription": "A role has a trust policy that says who may assume it and permission policies that say what it can do. When a principal calls AssumeRole, STS checks the trust policy and returns temporary credentials. Sessions last from 15 minutes up to 12 hours, and role chaining limits them to one hour. Use regional STS endpoints for lower latency and better resilience.",
+    "resources": [
+      {
+        "title": "Temporary credentials in IAM",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
+      },
+      {
+        "title": "AssumeRole API",
+        "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html"
+      },
+      {
+        "title": "Third-party access and external IDs",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html"
+      }
+    ]
+  },
+  "directoryservice": {
+    "name": "Directory Service",
+    "fullName": "AWS Directory Service",
+    "tagline": "Managed Microsoft AD",
+    "category": "security",
+    "scope": "vpc",
+    "management": "managed",
+    "pickWhen": "Workloads in AWS need Microsoft Active Directory.",
+    "summary": "Directory Service runs Microsoft Active Directory in AWS or connects AWS to the one you already have.",
+    "keyPoints": [
+      "AWS Managed Microsoft AD: real AD, supports trusts with on-premises domains",
+      "AD Connector: a proxy to your on-premises AD, with nothing stored in AWS",
+      "Simple AD: basic Samba-based directory, closed to new customers",
+      "Used by WorkSpaces, FSx for Windows, RDS for SQL Server and Identity Center"
+    ],
+    "extendedDescription": "Choose Managed Microsoft AD when workloads in AWS need Active Directory features or a trust relationship. Choose AD Connector when users should keep authenticating against the on-premises directory. AD Connector depends on the network link, so an outage there stops sign-ins. Managed Microsoft AD places domain controllers in two Availability Zones.",
+    "resources": [
+      {
+        "title": "What is Directory Service?",
+        "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html"
+      },
+      {
+        "title": "AD Connector",
+        "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html"
+      },
+      {
+        "title": "Directory Service FAQs",
+        "url": "https://aws.amazon.com/directoryservice/faqs/"
+      }
+    ]
+  },
+  "acm": {
+    "name": "ACM",
+    "fullName": "AWS Certificate Manager",
+    "tagline": "TLS certificates",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "A load balancer, CloudFront or API needs HTTPS.",
+    "summary": "ACM issues, stores and renews the TLS certificates that put HTTPS on your sites and APIs.",
+    "keyPoints": [
+      "Public certificates used with integrated AWS services are free",
+      "Renews automatically when validated through DNS",
+      "Works with CloudFront, load balancers and API Gateway",
+      "Certificates for CloudFront must be in us-east-1",
+      "AWS Private CA issues certificates for internal use"
+    ],
+    "extendedDescription": "DNS validation is the better choice because ACM can renew without any action from you. Email validation needs someone to respond each time. Imported certificates are not renewed automatically, so set an alert for their expiry date. The us-east-1 requirement for CloudFront is a frequent exam detail.",
+    "resources": [
+      {
+        "title": "What is ACM?",
+        "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html"
+      },
+      {
+        "title": "DNS validation",
+        "url": "https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html"
+      },
+      {
+        "title": "ACM FAQs",
+        "url": "https://aws.amazon.com/certificate-manager/faqs/"
+      }
+    ]
+  },
+  "cloudhsm": {
+    "name": "CloudHSM",
+    "fullName": "AWS CloudHSM",
+    "tagline": "Dedicated key hardware",
+    "category": "security",
+    "scope": "vpc",
+    "management": "managed",
+    "pickWhen": "Rules demand dedicated hardware and keys that AWS can never access.",
+    "summary": "CloudHSM gives you single-tenant hardware security modules in your VPC, where only you control the keys.",
+    "keyPoints": [
+      "Single-tenant hardware, validated to FIPS 140 Level 3",
+      "AWS cannot access or recover your keys",
+      "Supports PKCS #11, JCE and other standard interfaces",
+      "You manage users and add HSMs in several Availability Zones for resilience"
+    ],
+    "extendedDescription": "Choose CloudHSM when rules require dedicated hardware, or when an application needs standard cryptographic libraries, TLS offload or Oracle transparent data encryption. KMS suits almost every other case, with far less work. A KMS custom key store combines the two: KMS APIs with keys held in your CloudHSM cluster.",
+    "resources": [
+      {
+        "title": "What is CloudHSM?",
+        "url": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html"
+      },
+      {
+        "title": "KMS custom key stores",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html"
+      },
+      {
+        "title": "CloudHSM FAQs",
+        "url": "https://aws.amazon.com/cloudhsm/faqs/"
+      }
+    ]
+  },
+  "securityhub": {
+    "name": "Security Hub",
+    "fullName": "AWS Security Hub",
+    "tagline": "Security findings hub",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Findings from many tools and accounts need one place.",
+    "summary": "Security Hub brings findings from AWS security services and partners into one prioritized view.",
+    "keyPoints": [
+      "Collects findings from GuardDuty, Inspector, Macie and partner tools",
+      "Security Hub CSPM checks accounts against standards such as CIS and PCI DSS",
+      "Covers all accounts in an organization",
+      "Send findings to EventBridge to automate a response"
+    ],
+    "extendedDescription": "Security Hub does not detect threats itself. It gathers, correlates and ranks what other services find. The posture-management part, now called Security Hub CSPM, runs automated checks and relies on AWS Config being enabled. A typical response pattern is Security Hub to EventBridge to a Lambda function or Systems Manager runbook.",
+    "resources": [
+      {
+        "title": "Security Hub User Guide",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub-v2.html"
+      },
+      {
+        "title": "Security Hub CSPM",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
+      },
+      {
+        "title": "Security Hub FAQs",
+        "url": "https://aws.amazon.com/security-hub/faqs/"
+      }
+    ]
+  },
+  "detective": {
+    "name": "Detective",
+    "fullName": "Amazon Detective",
+    "tagline": "Investigate findings",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You have a finding and need its root cause and scope.",
+    "summary": "Detective helps you find the root cause of a security finding by linking related activity over time.",
+    "keyPoints": [
+      "Builds a behavior graph from CloudTrail, VPC Flow Logs and GuardDuty findings",
+      "Keeps up to a year of history for investigation",
+      "Open directly from a GuardDuty or Security Hub finding",
+      "No agents or data sources to set up"
+    ],
+    "extendedDescription": "The services divide the work: GuardDuty tells you something suspicious happened, and Detective shows what else that principal or address did before and after. Visual timelines replace manual log queries. The exam clue is investigating, root cause or scope of an incident rather than detecting it.",
+    "resources": [
+      {
+        "title": "What is Detective?",
+        "url": "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html"
+      },
+      {
+        "title": "Detective product page",
+        "url": "https://aws.amazon.com/detective/"
+      },
+      {
+        "title": "Detective FAQs",
+        "url": "https://aws.amazon.com/detective/faqs/"
+      }
+    ]
+  },
+  "securitylake": {
+    "name": "Security Lake",
+    "fullName": "Amazon Security Lake",
+    "tagline": "Central security logs",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Security logs from everywhere need one format and one store.",
+    "summary": "Security Lake collects security logs from AWS, other clouds and on premises into a data lake in your own account.",
+    "keyPoints": [
+      "Converts logs to the open OCSF format",
+      "Stores Parquet files in your S3 buckets",
+      "Covers multiple accounts and Regions",
+      "Query with Athena or OpenSearch, or connect a SIEM"
+    ],
+    "extendedDescription": "Sources include CloudTrail, VPC Flow Logs, Route 53 resolver logs, Security Hub findings and custom sources. Because everything shares one schema, a single query can span them. Subscribers get either data access or query access. Compare with Security Hub, which handles findings to act on rather than raw logs to analyze.",
+    "resources": [
+      {
+        "title": "What is Security Lake?",
+        "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html"
+      },
+      {
+        "title": "OCSF in Security Lake",
+        "url": "https://docs.aws.amazon.com/security-lake/latest/userguide/open-cybersecurity-schema-framework.html"
+      },
+      {
+        "title": "Security Lake FAQs",
+        "url": "https://aws.amazon.com/security-lake/faqs/"
+      }
+    ]
+  },
+  "firewallmanager": {
+    "name": "Firewall Manager",
+    "fullName": "AWS Firewall Manager",
+    "tagline": "Org-wide firewalls",
+    "category": "security",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "The same firewall rules must apply to every account, including new ones.",
+    "summary": "Firewall Manager applies firewall rules across every account in an organization from one place.",
+    "keyPoints": [
+      "Manages WAF, Shield Advanced, security groups, Network Firewall and DNS Firewall policies",
+      "New accounts and resources are covered automatically",
+      "Requires AWS Organizations and AWS Config",
+      "Reports resources that do not comply"
+    ],
+    "extendedDescription": "You define a policy with a scope, such as all load balancers tagged as public, and Firewall Manager creates and maintains the rules in each account. The exam clue is applying WAF or security group rules consistently across many accounts, including ones added later.",
+    "resources": [
+      {
+        "title": "What is Firewall Manager?",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html"
+      },
+      {
+        "title": "Prerequisites",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/fms-prereq.html"
+      },
+      {
+        "title": "Firewall Manager FAQs",
+        "url": "https://aws.amazon.com/firewall-manager/faqs/"
+      }
+    ]
+  },
+  "verifiedaccess": {
+    "name": "Verified Access",
+    "fullName": "AWS Verified Access",
+    "tagline": "App access without VPN",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Staff need internal web apps without a VPN.",
+    "summary": "Verified Access lets employees reach internal applications without a VPN, checking identity and device on every request.",
+    "keyPoints": [
+      "Zero trust: each request is evaluated against a policy",
+      "Uses signals from your identity provider and device management",
+      "Policies are written in the Cedar language",
+      "Access is per application, not to the whole network"
+    ],
+    "extendedDescription": "Client VPN places a user on the network. Verified Access gives them one application, if their identity and device meet the policy. It sits in front of internal load balancers or network interfaces and logs every attempt. The exam clue is secure remote access to web applications without a VPN.",
+    "resources": [
+      {
+        "title": "What is Verified Access?",
+        "url": "https://docs.aws.amazon.com/verified-access/latest/ug/what-is-verified-access.html"
+      },
+      {
+        "title": "How it works",
+        "url": "https://docs.aws.amazon.com/verified-access/latest/ug/how-it-works.html"
+      },
+      {
+        "title": "Verified Access product page",
+        "url": "https://aws.amazon.com/verified-access/"
+      }
+    ]
+  },
+  "verifiedpermissions": {
+    "name": "Verified Permissions",
+    "fullName": "Amazon Verified Permissions",
+    "tagline": "App authorization",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Your own app needs fine-grained rules about who may do what.",
+    "summary": "Verified Permissions decides who can do what inside your own application, using policies kept outside the code.",
+    "keyPoints": [
+      "Fine-grained authorization for apps you build",
+      "Policies in Cedar, an open-source language",
+      "Pairs with Cognito, which handles sign-in",
+      "Policies can be changed and audited without redeploying"
+    ],
+    "extendedDescription": "Cognito answers who the user is. Verified Permissions answers whether this user may edit this document. The application calls an API with the principal, action and resource and receives allow or deny. It supports both role-based and attribute-based models, and suits multi-tenant applications.",
+    "resources": [
+      {
+        "title": "What is Verified Permissions?",
+        "url": "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html"
+      },
+      {
+        "title": "Cedar policy language",
+        "url": "https://docs.cedarpolicy.com/"
+      },
+      {
+        "title": "Verified Permissions FAQs",
+        "url": "https://aws.amazon.com/verified-permissions/faqs/"
+      }
+    ]
+  }
+}

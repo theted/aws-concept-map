@@ -1,0 +1,372 @@
+{
+  "kinesis": {
+    "name": "Kinesis",
+    "fullName": "Amazon Kinesis Data Streams",
+    "tagline": "Real-time streams",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Several consumers need to process ordered streaming data in real time, with replay.",
+    "summary": "Kinesis Data Streams captures large volumes of streaming data that several applications can process in real time.",
+    "keyPoints": [
+      "Real-time ingestion: records are readable in well under a second",
+      "Shards set throughput: 1 MB/s in and 2 MB/s out each",
+      "Keeps data from 24 hours up to 365 days, so consumers can replay it",
+      "Order is guaranteed within a shard, by partition key",
+      "On-demand mode removes shard planning"
+    ],
+    "extendedDescription": "Producers write records with a partition key, which decides the shard. Several consumers can read the same stream independently: Lambda, the Kinesis Client Library, Managed Service for Apache Flink or Data Firehose. Enhanced fan-out gives each consumer its own 2 MB/s per shard. A hot partition key overloads one shard, so choose keys that spread evenly. The Kinesis family once covered more: Kinesis Data Firehose is now Amazon Data Firehose, Kinesis Data Analytics became Managed Service for Apache Flink, and Kinesis Video Streams ingests video from cameras. SQS removes a message once it is processed, while Kinesis keeps it for others to read.",
+    "resources": [
+      {
+        "title": "Kinesis Documentation",
+        "url": "https://docs.aws.amazon.com/kinesis/"
+      },
+      {
+        "title": "Data Streams",
+        "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html"
+      },
+      {
+        "title": "Data Firehose",
+        "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+      },
+      {
+        "title": "Introduction to Amazon Kinesis",
+        "url": "https://www.youtube.com/watch?v=MbEfiX4sMXc"
+      },
+      {
+        "title": "Tutorials Dojo - Kinesis Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-kinesis/"
+      }
+    ]
+  },
+  "glue": {
+    "name": "Glue",
+    "fullName": "AWS Glue",
+    "tagline": "Serverless ETL",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need serverless ETL or a catalog of the data in S3.",
+    "summary": "AWS Glue is a serverless data integration service that makes it easy to discover, prepare, and combine data for analytics and machine learning.",
+    "keyPoints": [
+      "Serverless ETL (Extract, Transform, Load)",
+      "Data Catalog stores metadata",
+      "Crawlers auto-discover schema",
+      "Supports Spark and Python",
+      "Integrates with Athena, Redshift, EMR",
+      "Pay only for resources consumed"
+    ],
+    "extendedDescription": "Glue Data Catalog is a central metadata repository (like Hive metastore) that stores table definitions, schema, and partition information. Athena, Redshift Spectrum, and EMR can query the catalog directly. Crawlers automatically scan data sources (S3, RDS, DynamoDB, JDBC) and populate the catalog with schema information. Glue ETL jobs run Apache Spark under the hood, using either auto-generated PySpark code or custom scripts. Glue Studio provides visual ETL job authoring. Job bookmarks track processed data for incremental ETL. Glue DataBrew is a visual data preparation tool for cleaning and normalizing data without code. Development endpoints allow interactive ETL development in notebooks.",
+    "resources": [
+      {
+        "title": "Glue Documentation",
+        "url": "https://docs.aws.amazon.com/glue/"
+      },
+      {
+        "title": "Glue Data Catalog",
+        "url": "https://docs.aws.amazon.com/glue/latest/dg/catalog-and-crawler.html"
+      },
+      {
+        "title": "Glue Pricing",
+        "url": "https://aws.amazon.com/glue/pricing/"
+      },
+      {
+        "title": "Tutorials Dojo - Glue Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-glue/"
+      }
+    ]
+  },
+  "athena": {
+    "name": "Athena",
+    "fullName": "Amazon Athena",
+    "tagline": "SQL on S3",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You want to query files in S3 with SQL now and then, with nothing to set up.",
+    "summary": "Athena is a serverless query service that analyzes data directly in S3 using standard SQL.",
+    "keyPoints": [
+      "Serverless - no infrastructure to manage",
+      "Query data in S3 using SQL",
+      "Pay per TB scanned, so partitions and Parquet cut the bill",
+      "Supports CSV, JSON, Parquet, ORC",
+      "Integrates with Glue Data Catalog",
+      "Great for ad-hoc queries and log analysis"
+    ],
+    "extendedDescription": "Athena is built on the open-source Trino and Presto engines, supporting standard SQL (ANSI SQL). Data is queried in place from S3 - no loading required. Supported formats: CSV, JSON, ORC, Parquet, Avro. Columnar formats (ORC, Parquet) reduce costs by scanning less data. Partitioning by date/region further reduces scanned data. AWS Glue Data Catalog stores schema definitions (databases, tables). Glue crawlers automatically discover schemas. Workgroups separate users, control costs, and manage query history. Prepared statements prevent SQL injection. Federated queries access data in RDS, DynamoDB, and other sources via Lambda connectors. Results stored in S3. Quick Sight visualizes the results.",
+    "resources": [
+      {
+        "title": "Athena Documentation",
+        "url": "https://docs.aws.amazon.com/athena/"
+      },
+      {
+        "title": "Athena Performance Tuning",
+        "url": "https://docs.aws.amazon.com/athena/latest/ug/performance-tuning.html"
+      },
+      {
+        "title": "Athena + Glue Integration",
+        "url": "https://docs.aws.amazon.com/athena/latest/ug/glue-athena.html"
+      },
+      {
+        "title": "Tutorials Dojo - Athena Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-athena/"
+      }
+    ]
+  },
+  "redshift": {
+    "name": "Redshift",
+    "fullName": "Amazon Redshift",
+    "tagline": "Data warehouse",
+    "category": "analytics",
+    "scope": "vpc",
+    "management": "managed",
+    "pickWhen": "Analysts run complex SQL over large, structured data all day.",
+    "summary": "Redshift is a fast, scalable data warehouse for analyzing large datasets using SQL and BI tools.",
+    "keyPoints": [
+      "Petabyte-scale data warehouse",
+      "Columnar storage for fast queries",
+      "SQL-based querying",
+      "Integrates with S3, DynamoDB, EMR",
+      "Redshift Spectrum queries S3 directly",
+      "Reserved instances for cost savings"
+    ],
+    "extendedDescription": "Redshift uses columnar storage, massive parallel processing (MPP), and advanced compression for fast queries on large datasets. Cluster: leader node (query planning) and compute nodes (data storage, query execution). RA3 nodes use managed storage, so compute and storage scale independently. Redshift Spectrum queries data in S3 without loading it. Concurrency Scaling automatically adds cluster capacity for burst workloads. Materialized views cache complex query results. Workload Management (WLM) prioritizes queries. Data sharing enables queries across Redshift clusters. Redshift Serverless auto-scales without cluster management.",
+    "resources": [
+      {
+        "title": "Redshift Documentation",
+        "url": "https://docs.aws.amazon.com/redshift/"
+      },
+      {
+        "title": "Redshift Best Practices",
+        "url": "https://docs.aws.amazon.com/redshift/latest/dg/best-practices.html"
+      },
+      {
+        "title": "Redshift Spectrum",
+        "url": "https://docs.aws.amazon.com/redshift/latest/dg/c-getting-started-using-spectrum.html"
+      },
+      {
+        "title": "Tutorials Dojo - Redshift Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-redshift/"
+      }
+    ]
+  },
+  "firehose": {
+    "name": "Data Firehose",
+    "fullName": "Amazon Data Firehose",
+    "tagline": "Stream delivery",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Streaming data only needs to land in S3, Redshift or OpenSearch.",
+    "summary": "Data Firehose captures streaming data and delivers it to S3, Redshift, OpenSearch and other destinations with no code to run.",
+    "keyPoints": [
+      "Fully managed: no shards, no consumers to write",
+      "Buffers by size or time, so delivery is near real time",
+      "Can convert to Parquet and transform records with Lambda",
+      "No replay: data is not kept after delivery"
+    ],
+    "extendedDescription": "Firehose reads from Kinesis Data Streams, MSK or direct API calls. It batches records, optionally compresses, converts and encrypts them, then writes them to the destination. Choose Kinesis Data Streams when you need custom consumers, replay or sub-second latency. Choose Firehose when the requirement is to load streaming data into a store with the least effort. It was called Kinesis Data Firehose until 2024.",
+    "resources": [
+      {
+        "title": "What is Data Firehose?",
+        "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+      },
+      {
+        "title": "Format conversion",
+        "url": "https://docs.aws.amazon.com/firehose/latest/dev/record-format-conversion.html"
+      },
+      {
+        "title": "Firehose FAQs",
+        "url": "https://aws.amazon.com/firehose/faqs/"
+      }
+    ]
+  },
+  "msk": {
+    "name": "MSK",
+    "fullName": "Amazon Managed Streaming for Apache Kafka",
+    "tagline": "Managed Kafka",
+    "category": "analytics",
+    "scope": "vpc",
+    "management": "managed",
+    "pickWhen": "Your applications already speak Kafka.",
+    "summary": "MSK runs Apache Kafka clusters for you, with the open-source APIs unchanged.",
+    "keyPoints": [
+      "Choose it when the application already uses Kafka",
+      "Provisioned brokers or MSK Serverless",
+      "MSK Connect runs Kafka Connect connectors",
+      "Brokers run in your VPC across Availability Zones"
+    ],
+    "extendedDescription": "MSK handles broker provisioning, patching and replacement, while you keep Kafka topics, partitions and consumer groups. Messages can be retained for as long as you like, and larger messages are supported than in Kinesis. Kinesis Data Streams integrates more simply with AWS and has less to configure, so pick MSK for Kafka compatibility.",
+    "resources": [
+      {
+        "title": "What is Amazon MSK?",
+        "url": "https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html"
+      },
+      {
+        "title": "MSK Serverless",
+        "url": "https://docs.aws.amazon.com/msk/latest/developerguide/serverless.html"
+      },
+      {
+        "title": "MSK FAQs",
+        "url": "https://aws.amazon.com/msk/faqs/"
+      }
+    ]
+  },
+  "emr": {
+    "name": "EMR",
+    "fullName": "Amazon EMR",
+    "tagline": "Managed Spark & Hadoop",
+    "category": "analytics",
+    "scope": "vpc",
+    "management": "managed",
+    "pickWhen": "You run Spark, Hive or other Hadoop tools at scale and want control over them.",
+    "summary": "EMR runs big data frameworks such as Spark, Hive and Presto on managed clusters.",
+    "keyPoints": [
+      "For large-scale processing with open-source frameworks",
+      "Run on EC2, EKS or EMR Serverless",
+      "Use Spot Instances for task nodes to cut cost",
+      "Keep data in S3 so clusters can be shut down after use"
+    ],
+    "extendedDescription": "A cluster has a primary node, core nodes that store HDFS data and optional task nodes that only compute. Because task nodes hold no data, they are safe to run on Spot. Transient clusters start, process data in S3 and stop. EMR gives more control and framework choice than Glue, at the price of more tuning. The exam clue is Hadoop, Spark or HBase by name.",
+    "resources": [
+      {
+        "title": "What is Amazon EMR?",
+        "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html"
+      },
+      {
+        "title": "EMR Serverless",
+        "url": "https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/emr-serverless.html"
+      },
+      {
+        "title": "EMR FAQs",
+        "url": "https://aws.amazon.com/emr/faqs/"
+      }
+    ]
+  },
+  "opensearch": {
+    "name": "OpenSearch",
+    "fullName": "Amazon OpenSearch Service",
+    "tagline": "Search & log analytics",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "managed",
+    "pickWhen": "Users need full-text search, or you explore logs interactively.",
+    "summary": "OpenSearch Service runs managed search clusters for full-text search, log analytics and vector search.",
+    "keyPoints": [
+      "Full-text search over documents, with ranking and fuzzy matching",
+      "Dashboards for exploring logs",
+      "Serverless option without cluster sizing",
+      "Vector search for semantic search and AI retrieval",
+      "Successor to Amazon Elasticsearch Service"
+    ],
+    "extendedDescription": "Common patterns are streaming logs through Data Firehose into OpenSearch, and indexing DynamoDB items so that users can search them by any word. Domains run across up to three Availability Zones, and UltraWarm storage lowers the cost of older logs. It is a search index rather than a system of record, so keep the source data elsewhere.",
+    "resources": [
+      {
+        "title": "What is OpenSearch Service?",
+        "url": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html"
+      },
+      {
+        "title": "OpenSearch Serverless",
+        "url": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless.html"
+      },
+      {
+        "title": "OpenSearch Service FAQs",
+        "url": "https://aws.amazon.com/opensearch-service/faqs/"
+      }
+    ]
+  },
+  "quicksight": {
+    "name": "Quick (QuickSight)",
+    "fullName": "AWS Quick, formerly Amazon QuickSight",
+    "tagline": "BI dashboards",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Business users need dashboards.",
+    "summary": "Quick Sight builds interactive business dashboards. It is now one feature of AWS Quick, an AI assistant for business data.",
+    "keyPoints": [
+      "Serverless dashboards and reports for business users",
+      "Reads from Athena, Redshift, RDS, S3 and many other sources",
+      "SPICE in-memory engine keeps dashboards fast",
+      "Row-level security and embedding in your own apps",
+      "Exam guides use the names Quick and QuickSight"
+    ],
+    "extendedDescription": "QuickSight evolved into AWS Quick, which adds chat, research and workflow automation around the original dashboards. Existing QuickSight APIs keep working. For the exam, think of it as the visualization layer: data sits in S3, Glue catalogs it, Athena queries it and Quick Sight shows it.",
+    "resources": [
+      {
+        "title": "What is AWS Quick?",
+        "url": "https://docs.aws.amazon.com/quick/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Quick product page",
+        "url": "https://aws.amazon.com/quick/"
+      },
+      {
+        "title": "Data sources",
+        "url": "https://docs.aws.amazon.com/quick/latest/userguide/working-with-data-sources.html"
+      }
+    ]
+  },
+  "lakeformation": {
+    "name": "Lake Formation",
+    "fullName": "AWS Lake Formation",
+    "tagline": "Data lake permissions",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "Different teams may see different columns or rows of the same data lake.",
+    "summary": "Lake Formation secures and shares a data lake with fine-grained permissions, down to columns and rows.",
+    "keyPoints": [
+      "Grant access by database, table, column, row or cell",
+      "One permission model for Athena, Redshift Spectrum, EMR and Glue",
+      "Tag-based access control scales to many tables",
+      "Shares data across accounts without copying it"
+    ],
+    "extendedDescription": "Lake Formation sits on top of the Glue Data Catalog and data in S3. Rather than maintaining bucket policies for each team, you grant table-level permissions once and every integrated engine enforces them. The exam clue is column- or row-level security on a data lake with little administration.",
+    "resources": [
+      {
+        "title": "What is Lake Formation?",
+        "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html"
+      },
+      {
+        "title": "How it works",
+        "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/how-it-works.html"
+      },
+      {
+        "title": "Lake Formation FAQs",
+        "url": "https://aws.amazon.com/lake-formation/faqs/"
+      }
+    ]
+  },
+  "cleanrooms": {
+    "name": "Clean Rooms",
+    "fullName": "AWS Clean Rooms",
+    "tagline": "Shared data analysis",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Companies want joint insights without sharing raw data.",
+    "summary": "Clean Rooms lets several companies analyze combined data without revealing the underlying records to each other.",
+    "keyPoints": [
+      "Each party keeps its raw data in its own account",
+      "Analysis rules limit which queries are allowed",
+      "Optional cryptographic computing keeps data encrypted during analysis",
+      "Typical use: advertisers and publishers measuring overlap"
+    ],
+    "extendedDescription": "Members join a collaboration and associate tables from their own data stores. Analysis rules can require aggregation, a minimum group size or approved query templates, so results never expose individuals. The exam clue is joint analysis between organizations that cannot share raw data.",
+    "resources": [
+      {
+        "title": "What is Clean Rooms?",
+        "url": "https://docs.aws.amazon.com/clean-rooms/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Analysis rules",
+        "url": "https://docs.aws.amazon.com/clean-rooms/latest/userguide/analysis-rules.html"
+      },
+      {
+        "title": "Clean Rooms FAQs",
+        "url": "https://aws.amazon.com/clean-rooms/faqs/"
+      }
+    ]
+  }
+}

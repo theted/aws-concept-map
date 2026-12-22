@@ -1,0 +1,317 @@
+{
+  "bedrock": {
+    "name": "Bedrock",
+    "fullName": "Amazon Bedrock",
+    "tagline": "Foundation models API",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You want generative AI in an app without hosting a model.",
+    "summary": "Bedrock gives you foundation models from several providers through one API, with no infrastructure to manage.",
+    "keyPoints": [
+      "Models from Amazon, Anthropic, Meta, Mistral and others",
+      "Knowledge Bases provide managed retrieval-augmented generation (RAG)",
+      "Guardrails filter harmful content and sensitive data",
+      "Your prompts and data are not used to train the base models",
+      "On-demand, batch or provisioned throughput"
+    ],
+    "extendedDescription": "Bedrock is the usual answer when a question asks for generative AI with the least operational effort. Knowledge Bases ingest documents from S3, create embeddings, store them in a vector store and add relevant passages to the prompt. Guardrails apply the same safety rules across models. Reach it privately through an interface VPC endpoint and control access per model with IAM. Choose SageMaker AI when you need to train or host your own models. The earlier Bedrock Agents Classic feature is closed to new customers, with AgentCore as the way forward.",
+    "resources": [
+      {
+        "title": "What is Amazon Bedrock?",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html"
+      },
+      {
+        "title": "Knowledge Bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      },
+      {
+        "title": "Guardrails",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
+      },
+      {
+        "title": "Bedrock FAQs",
+        "url": "https://aws.amazon.com/bedrock/faqs/"
+      }
+    ]
+  },
+  "agentcore": {
+    "name": "AgentCore",
+    "fullName": "Amazon Bedrock AgentCore",
+    "tagline": "Run AI agents",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "An AI agent must run in production with memory, tools and access control.",
+    "summary": "AgentCore provides the runtime, memory, identity and tool access needed to run AI agents in production.",
+    "keyPoints": [
+      "Works with any agent framework and any model",
+      "Runtime isolates each user session",
+      "Gateway turns APIs and Lambda functions into tools agents can call",
+      "Memory keeps context between sessions",
+      "Identity controls what an agent may do on a user's behalf"
+    ],
+    "extendedDescription": "Building an agent prototype is quick, but running it safely takes session isolation, credential handling, tool authorization and tracing. AgentCore offers these as separate building blocks that you can adopt one at a time. Observability data goes to CloudWatch. Both SAP-C03 and DVA-C03 include agent architectures.",
+    "resources": [
+      {
+        "title": "What is AgentCore?",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html"
+      },
+      {
+        "title": "AgentCore product page",
+        "url": "https://aws.amazon.com/bedrock/agentcore/"
+      },
+      {
+        "title": "AgentCore FAQs",
+        "url": "https://aws.amazon.com/bedrock/agentcore/faqs/"
+      }
+    ]
+  },
+  "sagemaker": {
+    "name": "SageMaker AI",
+    "fullName": "Amazon SageMaker AI",
+    "tagline": "Build & train models",
+    "category": "ai",
+    "scope": "regional",
+    "management": "managed",
+    "pickWhen": "You train, tune or host your own model.",
+    "summary": "SageMaker AI covers building, training, tuning and hosting your own machine learning models.",
+    "keyPoints": [
+      "Managed notebooks, training jobs and model hosting",
+      "Real-time, serverless, asynchronous and batch inference",
+      "Managed Spot training reduces training cost",
+      "JumpStart offers pretrained models",
+      "Pipelines automate the ML workflow"
+    ],
+    "extendedDescription": "Choose the inference option by traffic pattern: real-time endpoints for steady low-latency traffic, serverless for intermittent traffic, asynchronous for large payloads and batch transform for whole datasets. Multi-model endpoints share one instance between many models. If a pretrained AI service such as Rekognition already solves the problem, it takes far less effort.",
+    "resources": [
+      {
+        "title": "What is SageMaker AI?",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html"
+      },
+      {
+        "title": "Deploy models for inference",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html"
+      },
+      {
+        "title": "SageMaker AI FAQs",
+        "url": "https://aws.amazon.com/sagemaker/ai/faqs/"
+      }
+    ]
+  },
+  "comprehend": {
+    "name": "Comprehend",
+    "fullName": "Amazon Comprehend",
+    "tagline": "Text analysis",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need sentiment, entities or personal data found in text.",
+    "summary": "Comprehend finds sentiment, entities, key phrases, language and personal data in text.",
+    "keyPoints": [
+      "Sentiment analysis of reviews and support tickets",
+      "Detects and redacts personal data",
+      "Custom classification and entity recognition without ML expertise",
+      "Real-time or batch processing"
+    ],
+    "extendedDescription": "A typical pipeline puts documents in S3, extracts text with Textract and passes it to Comprehend for analysis. For audio, Transcribe comes first. The topic modeling, event detection and prompt safety classification features are closed to new customers, but the core text analysis is not affected.",
+    "resources": [
+      {
+        "title": "What is Comprehend?",
+        "url": "https://docs.aws.amazon.com/comprehend/latest/dg/what-is.html"
+      },
+      {
+        "title": "PII detection",
+        "url": "https://docs.aws.amazon.com/comprehend/latest/dg/pii.html"
+      },
+      {
+        "title": "Comprehend FAQs",
+        "url": "https://aws.amazon.com/comprehend/faqs/"
+      }
+    ]
+  },
+  "rekognition": {
+    "name": "Rekognition",
+    "fullName": "Amazon Rekognition",
+    "tagline": "Image & video analysis",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need to recognize objects, faces or unsafe content in images or video.",
+    "summary": "Rekognition detects objects, faces, text and unsafe content in images and video.",
+    "keyPoints": [
+      "Label detection, face comparison and content moderation",
+      "Works on images in S3 and on stored video",
+      "Custom Labels trains on your own small image set",
+      "No machine learning experience needed"
+    ],
+    "extendedDescription": "Common designs trigger a Lambda function when an image lands in S3, call Rekognition and store the labels in DynamoDB. Content moderation returns categories with confidence scores, and low-confidence results can go to a person for review. For reading documents and forms, use Textract instead.",
+    "resources": [
+      {
+        "title": "What is Rekognition?",
+        "url": "https://docs.aws.amazon.com/rekognition/latest/dg/what-is.html"
+      },
+      {
+        "title": "Content moderation",
+        "url": "https://docs.aws.amazon.com/rekognition/latest/dg/moderation.html"
+      },
+      {
+        "title": "Rekognition FAQs",
+        "url": "https://aws.amazon.com/rekognition/faqs/"
+      }
+    ]
+  },
+  "textract": {
+    "name": "Textract",
+    "fullName": "Amazon Textract",
+    "tagline": "Extract document data",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need text, forms or tables out of scanned documents.",
+    "summary": "Textract reads printed and handwritten text, forms and tables from scanned documents.",
+    "keyPoints": [
+      "Goes beyond OCR: returns form fields and table structure",
+      "Ready-made analysis for invoices, receipts and identity documents",
+      "Synchronous for single pages, asynchronous for long documents"
+    ],
+    "extendedDescription": "Textract keeps the relationship between a field label and its value, so you can load the result into a database directly. Large PDFs are processed asynchronously, with completion announced through SNS. Combine it with Comprehend to find personal or medical data in the extracted text.",
+    "resources": [
+      {
+        "title": "What is Textract?",
+        "url": "https://docs.aws.amazon.com/textract/latest/dg/what-is.html"
+      },
+      {
+        "title": "Analyzing documents",
+        "url": "https://docs.aws.amazon.com/textract/latest/dg/how-it-works-analyzing.html"
+      },
+      {
+        "title": "Textract FAQs",
+        "url": "https://aws.amazon.com/textract/faqs/"
+      }
+    ]
+  },
+  "transcribe": {
+    "name": "Transcribe",
+    "fullName": "Amazon Transcribe",
+    "tagline": "Speech to text",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need speech turned into text.",
+    "summary": "Transcribe turns speech into text, live or from recordings.",
+    "keyPoints": [
+      "Streaming or batch transcription",
+      "Identifies speakers and can redact personal data",
+      "Custom vocabularies for product names and jargon",
+      "Automatic language identification"
+    ],
+    "extendedDescription": "Typical uses are subtitles, meeting notes and call center analytics. A recording uploaded to S3 can trigger a transcription job, after which Comprehend measures sentiment. Remember the pair: Transcribe is speech to text, Polly is text to speech.",
+    "resources": [
+      {
+        "title": "What is Transcribe?",
+        "url": "https://docs.aws.amazon.com/transcribe/latest/dg/what-is.html"
+      },
+      {
+        "title": "PII redaction",
+        "url": "https://docs.aws.amazon.com/transcribe/latest/dg/pii-redaction.html"
+      },
+      {
+        "title": "Transcribe FAQs",
+        "url": "https://aws.amazon.com/transcribe/faqs/"
+      }
+    ]
+  },
+  "polly": {
+    "name": "Polly",
+    "fullName": "Amazon Polly",
+    "tagline": "Text to speech",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need text read aloud.",
+    "summary": "Polly turns text into lifelike speech in many languages.",
+    "keyPoints": [
+      "Standard, neural, long-form and generative voices",
+      "SSML controls pronunciation, pauses and emphasis",
+      "Lexicons customize how words are spoken",
+      "Store or stream the generated audio"
+    ],
+    "extendedDescription": "Generated audio can be saved to S3 and served through CloudFront, so you pay for synthesis once. Speech marks give the timing of each word, which helps to highlight text while it is read aloud. Lex uses Polly for spoken replies.",
+    "resources": [
+      {
+        "title": "What is Polly?",
+        "url": "https://docs.aws.amazon.com/polly/latest/dg/what-is.html"
+      },
+      {
+        "title": "Using SSML",
+        "url": "https://docs.aws.amazon.com/polly/latest/dg/ssml.html"
+      },
+      {
+        "title": "Polly FAQs",
+        "url": "https://aws.amazon.com/polly/faqs/"
+      }
+    ]
+  },
+  "translate": {
+    "name": "Translate",
+    "fullName": "Amazon Translate",
+    "tagline": "Language translation",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need text in another language.",
+    "summary": "Translate provides neural machine translation between languages, in real time or in batches.",
+    "keyPoints": [
+      "Real-time API or batch jobs on documents in S3",
+      "Custom terminology keeps brand names consistent",
+      "Can detect the source language automatically"
+    ],
+    "extendedDescription": "Use it to localize websites, translate chat messages or make documents searchable in one language. Combined with Transcribe and Polly, it can translate speech to speech. Active Custom Translation adapts output to your own parallel texts.",
+    "resources": [
+      {
+        "title": "What is Translate?",
+        "url": "https://docs.aws.amazon.com/translate/latest/dg/what-is.html"
+      },
+      {
+        "title": "Custom terminology",
+        "url": "https://docs.aws.amazon.com/translate/latest/dg/how-custom-terminology.html"
+      },
+      {
+        "title": "Translate FAQs",
+        "url": "https://aws.amazon.com/translate/faqs/"
+      }
+    ]
+  },
+  "lex": {
+    "name": "Lex",
+    "fullName": "Amazon Lex",
+    "tagline": "Chatbots & voice bots",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You build a chatbot or voice menu that completes defined tasks.",
+    "summary": "Lex builds conversational interfaces that understand what a user wants from text or speech.",
+    "keyPoints": [
+      "Intents, slots and utterances define a conversation",
+      "Lambda fulfills the request",
+      "Works with Connect for phone menus",
+      "Powered by the technology behind Alexa"
+    ],
+    "extendedDescription": "An intent is a goal such as booking a hotel. Slots are the details needed to complete it. Lex asks for missing slots, then calls a Lambda function to act on the request. With Amazon Connect it can replace keypad phone menus. For open-ended conversation based on documents, use Bedrock.",
+    "resources": [
+      {
+        "title": "What is Lex V2?",
+        "url": "https://docs.aws.amazon.com/lexv2/latest/dg/what-is.html"
+      },
+      {
+        "title": "How it works",
+        "url": "https://docs.aws.amazon.com/lexv2/latest/dg/how-it-works.html"
+      },
+      {
+        "title": "Lex FAQs",
+        "url": "https://aws.amazon.com/lex/faqs/"
+      }
+    ]
+  }
+}

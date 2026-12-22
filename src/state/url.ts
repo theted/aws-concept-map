@@ -1,33 +1,76 @@
 import { HASH_KEYS } from '../config/constants';
-import type { TourPosition } from '../types';
+import type { ExamId, GroupingId, Mode, TourPosition } from '../types';
 
 /** The part of app state that lives in the URL, so views are shareable and Back works. */
 export interface Route {
   service: string | null;
   tour: TourPosition | null;
+  comparison: string | null;
+  mode: Mode;
+  grouping: GroupingId;
+  exam: ExamId | null;
 }
 
-export const EMPTY_ROUTE: Route = { service: null, tour: null };
-
-/** Parses `#service=lambda` or `#tour=data-lake&step=2` (step is 1-based in the URL). */
-export const parseHash = (hash: string): Route => {
-  const params = new URLSearchParams(hash.replace(/^#/, ''));
-  const tourId = params.get(HASH_KEYS.tour);
-  if (tourId) {
-    const step = Number.parseInt(params.get(HASH_KEYS.step) ?? '1', 10);
-    return { service: null, tour: { id: tourId, step: Number.isFinite(step) ? Math.max(step - 1, 0) : 0 } };
-  }
-  return { service: params.get(HASH_KEYS.service) || null, tour: null };
+export const EMPTY_ROUTE: Route = {
+  service: null,
+  tour: null,
+  comparison: null,
+  mode: 'explore',
+  grouping: 'architecture',
+  exam: null,
 };
 
-export const toHash = ({ service, tour }: Route): string => {
-  if (tour) return `#${HASH_KEYS.tour}=${encodeURIComponent(tour.id)}&${HASH_KEYS.step}=${tour.step + 1}`;
-  if (service) return `#${HASH_KEYS.service}=${encodeURIComponent(service)}`;
-  return '';
+const parseTour = (params: URLSearchParams): TourPosition | null => {
+  const id = params.get(HASH_KEYS.tour);
+  if (!id) return null;
+  const step = Number.parseInt(params.get(HASH_KEYS.step) ?? '1', 10);
+  return { id, step: Number.isFinite(step) ? Math.max(step - 1, 0) : 0 };
+};
+
+/**
+ * Parses `#service=lambda`, `#tour=data-lake&step=2` (1-based), `#compare=caching` or `#view=stories`,
+ * each optionally followed by `&group=…&exam=…`. Values are not validated here; the router does that.
+ */
+export const parseHash = (hash: string): Route => {
+  const params = new URLSearchParams(hash.replace(/^#/, ''));
+  const tour = parseTour(params);
+  const comparison = tour ? null : params.get(HASH_KEYS.comparison) || null;
+  return {
+    service: tour || comparison ? null : params.get(HASH_KEYS.service) || null,
+    tour,
+    comparison,
+    mode: tour ? 'stories' : comparison ? 'compare' : ((params.get(HASH_KEYS.mode) || EMPTY_ROUTE.mode) as Mode),
+    grouping: (params.get(HASH_KEYS.grouping) || EMPTY_ROUTE.grouping) as GroupingId,
+    exam: (params.get(HASH_KEYS.exam) || null) as ExamId | null,
+  };
+};
+
+/** What the panel shows. A service covers the layers below it, so only the service is recorded. */
+const contentParams = ({ service, tour, comparison, mode }: Route): [string, string][] => {
+  if (service) return [[HASH_KEYS.service, service]];
+  if (tour) return [[HASH_KEYS.tour, tour.id], [HASH_KEYS.step, String(tour.step + 1)]];
+  if (comparison) return [[HASH_KEYS.comparison, comparison]];
+  return mode === EMPTY_ROUTE.mode ? [] : [[HASH_KEYS.mode, mode]];
+};
+
+const mapParams = ({ grouping, exam }: Route): [string, string][] => [
+  ...(grouping === EMPTY_ROUTE.grouping ? [] : [[HASH_KEYS.grouping, grouping] as [string, string]]),
+  ...(exam ? [[HASH_KEYS.exam, exam] as [string, string]] : []),
+];
+
+export const toHash = (route: Route): string => {
+  const pairs = [...contentParams(route), ...mapParams(route)];
+  return pairs.length ? `#${pairs.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&')}` : '';
 };
 
 export const sameRoute = (a: Route, b: Route): boolean => toHash(a) === toHash(b);
 
-/** Stepping within one tour replaces history so Back leaves the tour instead of rewinding it. */
-export const isStepChangeOnly = (prev: Route, next: Route): boolean =>
-  !!prev.tour && !!next.tour && prev.tour.id === next.tour.id;
+/**
+ * Stepping within a tour, or rearranging the map, replaces the history entry:
+ * Back should leave the tour or service rather than rewind every click.
+ */
+export const isMinorChange = (prev: Route, next: Route): boolean => {
+  const sameTour = !prev.service && !next.service && !!prev.tour && prev.tour.id === next.tour?.id;
+  const sameContent = JSON.stringify(contentParams(prev)) === JSON.stringify(contentParams(next));
+  return sameTour || sameContent;
+};

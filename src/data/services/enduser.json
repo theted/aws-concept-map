@@ -1,0 +1,126 @@
+{
+  "workspaces": {
+    "name": "WorkSpaces",
+    "fullName": "Amazon WorkSpaces",
+    "tagline": "Virtual desktops",
+    "category": "enduser",
+    "scope": "vpc",
+    "management": "managed",
+    "pickWhen": "People need a full managed desktop from anywhere.",
+    "summary": "WorkSpaces provides managed Windows and Linux desktops that people reach from any device.",
+    "keyPoints": [
+      "A persistent desktop for each user",
+      "Pay monthly, or hourly for occasional use",
+      "Uses Directory Service for sign-in",
+      "Data stays in AWS rather than on laptops"
+    ],
+    "extendedDescription": "WorkSpaces Personal keeps a user's settings and files between sessions. Choose WorkSpaces Applications if people need only one or two programs instead of a full desktop. The exam clue is remote staff, contractors or call centers that need a desktop without shipping hardware.",
+    "resources": [
+      {
+        "title": "What is WorkSpaces?",
+        "url": "https://docs.aws.amazon.com/workspaces/latest/adminguide/amazon-workspaces.html"
+      },
+      {
+        "title": "WorkSpaces FAQs",
+        "url": "https://aws.amazon.com/workspaces-family/workspaces/faqs/"
+      },
+      {
+        "title": "WorkSpaces product page",
+        "url": "https://aws.amazon.com/workspaces/"
+      }
+    ]
+  },
+  "appstream": {
+    "name": "WorkSpaces Applications",
+    "fullName": "Amazon WorkSpaces Applications (AppStream 2.0)",
+    "tagline": "Stream desktop apps",
+    "category": "enduser",
+    "scope": "regional",
+    "management": "managed",
+    "pickWhen": "People need one desktop application in a browser.",
+    "summary": "WorkSpaces Applications, formerly AppStream 2.0, streams individual desktop applications to a browser.",
+    "keyPoints": [
+      "Users run the application without installing it",
+      "Works for software that needs a GPU, such as CAD",
+      "Fleets scale with demand",
+      "Exam guides may still say AppStream 2.0"
+    ],
+    "extendedDescription": "You build an image with the applications, then a fleet of instances serves the streaming sessions. Sessions are not persistent by default, although home folders can be kept in S3. It suits software trials, training labs and legacy Windows programs that must be used from a browser.",
+    "resources": [
+      {
+        "title": "What is WorkSpaces Applications?",
+        "url": "https://docs.aws.amazon.com/appstream2/latest/developerguide/what-is-appstream.html"
+      },
+      {
+        "title": "Fleets and stacks",
+        "url": "https://docs.aws.amazon.com/appstream2/latest/developerguide/managing-stacks-fleets.html"
+      },
+      {
+        "title": "Product page",
+        "url": "https://aws.amazon.com/workspaces/applications/"
+      }
+    ]
+  },
+  "connect": {
+    "name": "Connect",
+    "fullName": "Amazon Connect Customer",
+    "tagline": "Cloud contact center",
+    "category": "enduser",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You set up a contact center without phone hardware.",
+    "summary": "Connect runs a contact center in the cloud, with voice, chat and AI assistance.",
+    "keyPoints": [
+      "Pay per minute or message, with no seat licenses",
+      "Visual editor for call flows",
+      "Lex adds conversational self-service",
+      "Contact Lens analyzes conversations"
+    ],
+    "extendedDescription": "Calls and chats follow a contact flow that can look up customer data through Lambda, ask questions with Lex and route to an agent queue. Recordings are stored in S3. The current product name is Amazon Connect Customer. The exam clue is setting up a call center quickly.",
+    "resources": [
+      {
+        "title": "What is Connect Customer?",
+        "url": "https://docs.aws.amazon.com/connect/latest/adminguide/what-is-amazon-connect.html"
+      },
+      {
+        "title": "Contact flows",
+        "url": "https://docs.aws.amazon.com/connect/latest/adminguide/connect-contact-flows.html"
+      },
+      {
+        "title": "Connect product page",
+        "url": "https://aws.amazon.com/products/connect/customer/"
+      }
+    ]
+  },
+  "ses": {
+    "name": "SES",
+    "fullName": "Amazon Simple Email Service",
+    "tagline": "Bulk & app email",
+    "category": "enduser",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Your app sends formatted email to customers.",
+    "summary": "SES sends and receives email for applications, from password resets to newsletters.",
+    "keyPoints": [
+      "Send through an API or SMTP",
+      "DKIM, SPF and DMARC support for deliverability",
+      "New accounts start in a sandbox with sending limits",
+      "Incoming mail can trigger Lambda or be stored in S3"
+    ],
+    "extendedDescription": "You verify a domain, set up DKIM and request production access to leave the sandbox. Track bounces and complaints, since a poor reputation gets sending paused. SNS can also send email, but only plain notifications to people who confirmed a subscription. Use SES for formatted email to customers.",
+    "resources": [
+      {
+        "title": "What is SES?",
+        "url": "https://docs.aws.amazon.com/ses/latest/dg/Welcome.html"
+      },
+      {
+        "title": "Leaving the sandbox",
+        "url": "https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html"
+      },
+      {
+        "title": "SES FAQs",
+        "url": "https://aws.amazon.com/ses/faqs/"
+      }
+    ]
+  }
+}

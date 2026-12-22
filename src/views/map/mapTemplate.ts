@@ -1,7 +1,9 @@
-import { CATEGORIES, COLUMN_CAPTIONS, COLUMN_ORDER, STACKED_ORDER, type MapColumn } from '../../config/categories';
+import { COLUMN_CAPTIONS, COLUMN_ORDER, STACKED_ORDER, type MapColumn } from '../../config/categories';
+import type { Grouping, ZoneMeta } from '../../config/groupings';
 import { RELATION_TYPE_IDS } from '../../config/relations';
 import type { CategoryId, ServiceMap } from '../../types';
 import { esc } from '../../utils/dom';
+import { icon } from '../icon';
 
 const ARROW_KINDS = [...RELATION_TYPE_IDS, 'tour'];
 
@@ -14,60 +16,56 @@ const markerDefs = (): string =>
       </marker>`
   ).join('');
 
-const tileHtml = (id: string, services: ServiceMap): string => {
-  const { name, fullName, tagline } = services[id];
+/** Tiles are created once and moved between zones, so a regrouping can animate them. */
+export const tileHtml = (id: string, services: ServiceMap): string => {
+  const { name, fullName, tagline, category } = services[id];
   return `
-    <li>
+    <li class="tile-slot" style="--cat: var(--cat-${category})">
       <button type="button" class="tile" data-id="${esc(id)}" aria-pressed="false"
-        aria-label="${esc(`${name} — ${tagline}`)}" title="${esc(fullName)}">
-        <span class="tile-name">${esc(name)}</span>
-        <span class="tile-tag">${esc(tagline)}</span>
+        aria-label="${esc(`${name}: ${tagline}`)}" title="${esc(fullName)}">
+        ${icon(id, 'tile-icon')}
+        <span class="tile-text">
+          <span class="tile-name">${esc(name)}</span>
+          <span class="tile-tag">${esc(tagline)}</span>
+        </span>
         <span class="tile-step" aria-hidden="true"></span>
       </button>
     </li>`;
 };
 
-const zoneHtml = (category: CategoryId, ids: string[], services: ServiceMap): string => {
-  const { label, blurb } = CATEGORIES[category];
+const zoneHtml = (zone: ZoneMeta, zones: readonly ZoneMeta[]): string => {
+  const children = zones.filter(({ parent }) => parent === zone.id);
+  const stacked = STACKED_ORDER.indexOf(zone.id as CategoryId);
   return `
-    <section class="zone" data-category="${category}" aria-labelledby="zone-${category}"
-      style="--cat: var(--cat-${category}); order: ${STACKED_ORDER.indexOf(category)}">
+    <section class="zone${zone.dashed ? ' zone--dashed' : ''}" data-zone="${esc(zone.id)}" aria-labelledby="zone-${esc(zone.id)}"
+      style="--zone: ${zone.color};${stacked >= 0 ? ` order: ${stacked}` : ''}">
       <header class="zone-header">
-        <h2 class="zone-title" id="zone-${category}"><span class="zone-dot"></span>${esc(label)}</h2>
-        <p class="zone-blurb">${esc(blurb)}</p>
+        ${zone.icon ? icon(zone.icon, 'zone-icon') : '<span class="zone-icon zone-icon--plain"></span>'}
+        <h2 class="zone-title" id="zone-${esc(zone.id)}">${esc(zone.label)}</h2>
+        <p class="zone-blurb">${esc(zone.blurb)}</p>
       </header>
-      <ul class="zone-tiles">${ids.map((id) => tileHtml(id, services)).join('')}</ul>
+      <ul class="zone-tiles" data-tiles="${esc(zone.id)}"></ul>
+      ${children.map((child) => zoneHtml(child, zones)).join('')}
     </section>`;
 };
 
-const columnHtml = (column: MapColumn, byCategory: Map<CategoryId, string[]>, services: ServiceMap): string => {
-  const zones = [...byCategory]
-    .filter(([category]) => CATEGORIES[category].column === column)
-    .map(([category, ids]) => zoneHtml(category, ids, services))
-    .join('');
-  const caption =
-    column === 'center'
-      ? `<p class="column-caption column-caption--entry"><span class="entry-pill">${esc(COLUMN_CAPTIONS.center)}</span></p>`
-      : `<p class="column-caption">${esc(COLUMN_CAPTIONS[column])}</p>`;
-  return `<div class="map-column" data-column="${column}">${caption}${zones}</div>`;
-};
+const columnHtml = (column: MapColumn, zones: readonly ZoneMeta[]): string => `
+  <div class="map-column" data-column="${column}">
+    <p class="column-caption${column === 'center' ? ' column-caption--entry' : ''}">${esc(COLUMN_CAPTIONS[column])}</p>
+    ${zones.filter((zone) => zone.column === column).map((zone) => zoneHtml(zone, zones)).join('')}
+  </div>`;
 
-/** Groups ids by category, in category config order, keeping data-file order within each. */
-const groupServices = (services: ServiceMap): Map<CategoryId, string[]> =>
-  Object.entries(services).reduce(
-    (acc, [id, { category }]) => acc.set(category, [...(acc.get(category) ?? []), id]),
-    new Map((Object.keys(CATEGORIES) as CategoryId[]).map((c) => [c, [] as string[]]))
-  );
+export const framesHtml = ({ layout, zones }: Grouping): string =>
+  layout === 'columns'
+    ? COLUMN_ORDER.map((column) => columnHtml(column, zones)).join('')
+    : zones.filter(({ parent }) => !parent).map((zone) => zoneHtml(zone, zones)).join('');
 
-export const mapHtml = (services: ServiceMap): string => {
-  const byCategory = groupServices(services);
-  return `
-    <div class="map">
-      <svg class="edges" aria-hidden="true" focusable="false">
-        <defs>${markerDefs()}</defs>
-        <g class="edges-layer"></g>
-      </svg>
-      <div class="edge-labels" aria-hidden="true"></div>
-      ${COLUMN_ORDER.map((column) => columnHtml(column, byCategory, services)).join('')}
-    </div>`;
-};
+export const mapHtml = (): string => `
+  <div class="map">
+    <svg class="edges" aria-hidden="true" focusable="false">
+      <defs>${markerDefs()}</defs>
+      <g class="edges-layer"></g>
+    </svg>
+    <div class="edge-labels" aria-hidden="true"></div>
+    <div class="frames"></div>
+  </div>`;

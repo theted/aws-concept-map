@@ -1,0 +1,441 @@
+{
+  "ec2": {
+    "name": "EC2",
+    "fullName": "Amazon Elastic Compute Cloud",
+    "tagline": "Virtual servers",
+    "category": "compute",
+    "scope": "zonal",
+    "management": "self",
+    "pickWhen": "You need full control of the operating system, special hardware or existing software as is.",
+    "summary": "EC2 provides resizable compute capacity. You can launch instances with different instance types, operating systems, and configurations.",
+    "keyPoints": [
+      "Pay on demand, commit for a discount, or use Spot for spare capacity",
+      "Multiple instance types for different workloads",
+      "Lives inside a VPC and subnet",
+      "Protected by Security Groups (stateful firewall)",
+      "Can have public or private IP addresses"
+    ],
+    "extendedDescription": "Amazon EC2 is the foundational compute service in AWS. Instance types are organized into families optimized for different use cases: General Purpose (M, T), Compute Optimized (C), Memory Optimized (R, X), Storage Optimized (I, D), and Accelerated Computing (P, G) for GPU workloads. Pricing models include On-Demand (pay by the hour/second), Reserved Instances (1-3 year commitment for up to 72% discount), Spot Instances (spare capacity at up to 90% off, reclaimed with a two-minute warning), and Savings Plans (flexible commitment-based pricing). EC2 instances can use Amazon Machine Images (AMIs) as templates, which can be AWS-provided, from the Marketplace, or custom-built. Instance metadata and user data scripts allow for dynamic configuration at launch time.",
+    "resources": [
+      {
+        "title": "EC2 Documentation",
+        "url": "https://docs.aws.amazon.com/ec2/"
+      },
+      {
+        "title": "EC2 Instance Types",
+        "url": "https://aws.amazon.com/ec2/instance-types/"
+      },
+      {
+        "title": "EC2 Pricing",
+        "url": "https://aws.amazon.com/ec2/pricing/"
+      },
+      {
+        "title": "AWS re:Invent 2019: Amazon EC2 foundations (CMP211-R2)",
+        "url": "https://www.youtube.com/watch?v=kMMybKqC2Y0"
+      }
+    ]
+  },
+  "autoscaling": {
+    "name": "Auto Scaling",
+    "fullName": "Amazon EC2 Auto Scaling",
+    "tagline": "Elastic capacity",
+    "category": "compute",
+    "scope": "vpc",
+    "management": "serverless",
+    "pickWhen": "EC2 capacity should follow demand, or failed instances should be replaced automatically.",
+    "summary": "Auto Scaling automatically adds or removes EC2 instances based on conditions you define.",
+    "keyPoints": [
+      "Scale out (add) or scale in (remove) instances",
+      "Based on CloudWatch metrics or schedules",
+      "Maintains application availability",
+      "Works with ELB for health checks",
+      "No additional charge (pay for EC2)"
+    ],
+    "extendedDescription": "Auto Scaling Groups (ASGs) define minimum, maximum, and desired capacity. Launch templates specify instance settings; the older launch configurations are deprecated. Scaling policies: Target Tracking (maintain metric at target value), Step Scaling (scale based on threshold breaches), Simple Scaling (single adjustment), and Scheduled Scaling (time-based). Predictive scaling uses ML to forecast demand. Health checks can use EC2 status, ELB health, or custom checks. Instance refresh updates instances gradually. Lifecycle hooks allow custom actions during scale-out/in. Warm pools pre-initialize instances for faster scaling. ASGs can span multiple AZs for high availability.",
+    "resources": [
+      {
+        "title": "Auto Scaling Documentation",
+        "url": "https://docs.aws.amazon.com/autoscaling/"
+      },
+      {
+        "title": "Scaling Policies",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html"
+      },
+      {
+        "title": "Launch Templates",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/launch-templates.html"
+      },
+      {
+        "title": "Tutorials Dojo - Auto Scaling Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-auto-scaling/"
+      }
+    ]
+  },
+  "lambda": {
+    "name": "Lambda",
+    "fullName": "AWS Lambda",
+    "tagline": "Serverless code",
+    "category": "compute",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Work is short, event-driven or spiky, and you do not want to pay for idle time.",
+    "summary": "AWS Lambda lets you run code without provisioning servers. You only pay for compute time consumed.",
+    "keyPoints": [
+      "No server management required",
+      "Automatic scaling",
+      "Pay per request and compute time",
+      "Can be triggered by many AWS services",
+      "A standard invocation runs for at most 15 minutes"
+    ],
+    "extendedDescription": "Lambda functions can be triggered by over 200 AWS services and SaaS applications. Common triggers include API Gateway (HTTP requests), S3 (object events), DynamoDB Streams (table changes), SQS (message processing), EventBridge (scheduled events), and Kinesis (streaming data). Lambda supports multiple runtimes including Node.js, Python, Java, Go, .NET, and Ruby, plus custom runtimes. Memory can be configured from 128MB to 10GB, with CPU allocated proportionally. Lambda@Edge allows running functions at CloudFront edge locations for lower latency. Cold starts can be mitigated using Provisioned Concurrency. Lambda functions can be deployed as container images up to 10GB. Durable functions checkpoint their progress, so a multi-step workflow can pause and resume for up to a year. Lambda Managed Instances run functions on EC2 capacity in your account and allow longer timeouts.",
+    "resources": [
+      {
+        "title": "Lambda Documentation",
+        "url": "https://docs.aws.amazon.com/lambda/"
+      },
+      {
+        "title": "Lambda Best Practices",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html"
+      },
+      {
+        "title": "Lambda Pricing",
+        "url": "https://aws.amazon.com/lambda/pricing/"
+      },
+      {
+        "title": "AWS re:Invent 2023 - Best practices for serverless developers (SVS401)",
+        "url": "https://www.youtube.com/watch?v=sdCA0Y7QDrM"
+      },
+      {
+        "title": "Serverless Framework Guide",
+        "url": "https://www.serverless.com/framework/docs/providers/aws/guide/intro"
+      },
+      {
+        "title": "Tutorials Dojo - Lambda Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-lambda/"
+      }
+    ]
+  },
+  "ecs": {
+    "name": "ECS",
+    "fullName": "Amazon Elastic Container Service",
+    "tagline": "Run containers",
+    "category": "compute",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You run containers and want the simplest AWS-native orchestrator.",
+    "summary": "ECS is a container orchestration service that supports Docker containers.",
+    "keyPoints": [
+      "Run containers on EC2 or Fargate",
+      "Integrates with VPC networking",
+      "Protected by Security Groups",
+      "Good for microservices"
+    ],
+    "extendedDescription": "ECS uses a cluster model where you define tasks (one or more containers) and services (desired count, load balancer config). Task Definitions are JSON blueprints specifying container images, CPU/memory, ports, and environment variables. Launch types: EC2 (you manage instances) or Fargate (serverless). ECS integrates with Application Load Balancer for dynamic port mapping and service discovery via Cloud Map. IAM roles can be assigned at the task level for fine-grained permissions. Container Insights provides monitoring. ECS Exec allows interactive shell access to running containers for debugging.",
+    "resources": [
+      {
+        "title": "ECS Documentation",
+        "url": "https://docs.aws.amazon.com/ecs/"
+      },
+      {
+        "title": "ECS Best Practices",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/bestpracticesguide/"
+      },
+      {
+        "title": "ECS vs EKS Comparison",
+        "url": "https://aws.amazon.com/containers/"
+      },
+      {
+        "title": "An Overview of AWS Elastic Container Service (ECS)",
+        "url": "https://www.youtube.com/watch?v=I9VAMGEjW-Q"
+      },
+      {
+        "title": "Tutorials Dojo - ECS Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-elastic-container-service-amazon-ecs/"
+      }
+    ]
+  },
+  "eks": {
+    "name": "EKS",
+    "fullName": "Amazon Elastic Kubernetes Service",
+    "tagline": "Kubernetes",
+    "category": "compute",
+    "scope": "regional",
+    "management": "managed",
+    "pickWhen": "You already use Kubernetes or need its ecosystem and portability.",
+    "summary": "EKS is a managed Kubernetes service that makes it easy to run Kubernetes on AWS without managing the control plane.",
+    "keyPoints": [
+      "Fully managed Kubernetes control plane",
+      "Run on EC2 or Fargate",
+      "Integrates with VPC networking",
+      "IAM for authentication",
+      "Automatic version upgrades available",
+      "Pay for control plane + worker nodes"
+    ],
+    "extendedDescription": "EKS runs Kubernetes control plane across multiple AZs (etcd, API server). Node types: Managed node groups (AWS manages scaling, updates), Self-managed nodes (you manage EC2), and Fargate (serverless pods). EKS add-ons: CoreDNS, kube-proxy, VPC CNI, EBS CSI driver, and more. EKS Pod Identity, or IAM Roles for Service Accounts (IRSA), gives pods their own AWS permissions. AWS Load Balancer Controller creates ALB/NLB for Services and Ingress. Amazon VPC CNI assigns VPC IPs to pods. EKS Anywhere extends EKS to on-premises. Each Kubernetes version gets 14 months of standard support, followed by 12 months of paid extended support. Logging to CloudWatch for control plane. Pricing: $0.10/hour per cluster + node/Fargate costs.",
+    "resources": [
+      {
+        "title": "EKS Documentation",
+        "url": "https://docs.aws.amazon.com/eks/"
+      },
+      {
+        "title": "EKS Best Practices",
+        "url": "https://aws.github.io/aws-eks-best-practices/"
+      },
+      {
+        "title": "EKS vs ECS",
+        "url": "https://aws.amazon.com/containers/"
+      },
+      {
+        "title": "Tutorials Dojo - EKS Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-elastic-kubernetes-service-eks/"
+      },
+      {
+        "title": "EKS Workshop",
+        "url": "https://www.eksworkshop.com/"
+      }
+    ]
+  },
+  "fargate": {
+    "name": "Fargate",
+    "fullName": "AWS Fargate",
+    "tagline": "Containers, no EC2",
+    "category": "compute",
+    "scope": "vpc",
+    "management": "serverless",
+    "pickWhen": "You run containers and do not want to manage instances.",
+    "summary": "Fargate is a serverless compute engine for containers (ECS/EKS) - no EC2 management needed.",
+    "keyPoints": [
+      "No server management required",
+      "Pay only for resources used",
+      "Works with ECS and EKS",
+      "AWS manages infrastructure",
+      "Good for apps with variable load"
+    ],
+    "extendedDescription": "Fargate abstracts server management entirely - no EC2 instances to provision, scale, or patch. You specify CPU and memory at the task level; Fargate handles the rest. Pricing is per vCPU and GB of memory per second. Fargate Spot offers up to 70% discount for fault-tolerant workloads (can be interrupted). Each task gets its own elastic network interface (ENI) with private IP in your VPC. Fargate supports EFS for persistent storage across tasks. Platform versions control Fargate runtime updates. Ideal for microservices, batch processing, and CI/CD workloads where you want to focus on applications, not infrastructure.",
+    "resources": [
+      {
+        "title": "Fargate Documentation",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/userguide/AWS_Fargate.html"
+      },
+      {
+        "title": "Fargate Pricing",
+        "url": "https://aws.amazon.com/fargate/pricing/"
+      },
+      {
+        "title": "Fargate Best Practices",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/bestpracticesguide/fargate.html"
+      },
+      {
+        "title": "Tutorials Dojo - Fargate Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-fargate/"
+      }
+    ]
+  },
+  "ecr": {
+    "name": "ECR",
+    "fullName": "Amazon Elastic Container Registry",
+    "tagline": "Container images",
+    "category": "compute",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need a private place for container images.",
+    "summary": "ECR is a fully managed Docker container registry for storing and managing container images.",
+    "keyPoints": [
+      "Store, manage, and deploy Docker images",
+      "Integrated with ECS and EKS",
+      "Encrypted at rest and in transit",
+      "Pay for storage and data transfer",
+      "IAM-based access control"
+    ],
+    "extendedDescription": "ECR supports both private and public repositories. Private repositories use IAM for authentication via 'aws ecr get-login-password'. Images are scanned for vulnerabilities using Amazon Inspector integration (basic scanning free, enhanced scanning with Inspector). Lifecycle policies automatically clean up old images based on rules (age, count). Cross-region and cross-account replication keeps images synchronized. ECR Public allows sharing images publicly like Docker Hub. Images can be signed using AWS Signer for supply chain security. Pull-through cache rules can proxy and cache images from upstream registries.",
+    "resources": [
+      {
+        "title": "ECR Documentation",
+        "url": "https://docs.aws.amazon.com/ecr/"
+      },
+      {
+        "title": "ECR Image Scanning",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html"
+      },
+      {
+        "title": "ECR Pricing",
+        "url": "https://aws.amazon.com/ecr/pricing/"
+      },
+      {
+        "title": "Tutorials Dojo - ECR Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-elastic-container-registry-amazon-ecr/"
+      }
+    ]
+  },
+  "beanstalk": {
+    "name": "Elastic Beanstalk",
+    "fullName": "AWS Elastic Beanstalk",
+    "tagline": "Managed PaaS",
+    "category": "compute",
+    "scope": "regional",
+    "management": "managed",
+    "pickWhen": "Developers want to upload a web app and still be able to reach the servers.",
+    "summary": "Elastic Beanstalk is a PaaS for deploying web applications without managing infrastructure.",
+    "keyPoints": [
+      "Just upload your code (Java, .NET, PHP, Node.js, Python, etc.)",
+      "AWS handles capacity, load balancing, scaling, monitoring",
+      "You retain full control if needed",
+      "Free (pay only for underlying resources)",
+      "Good for developers who want to focus on code"
+    ],
+    "extendedDescription": "Beanstalk creates and manages AWS resources (EC2, ELB, Auto Scaling, RDS) for you. Environments can be Web Server (HTTP requests) or Worker (background processing via SQS). Deployment policies include All-at-once, Rolling, Rolling with additional batch, Immutable, and Traffic splitting (canary). Configuration files (.ebextensions) customize resources and settings. Saved configurations allow environment cloning. Managed platform updates automatically apply patches. You can SSH into EC2 instances when needed. Beanstalk integrates with CodePipeline for CI/CD. Blue/Green deployments swap environment URLs for zero-downtime releases.",
+    "resources": [
+      {
+        "title": "Beanstalk Concepts",
+        "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/concepts.html"
+      },
+      {
+        "title": "Deployment Policies",
+        "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html"
+      },
+      {
+        "title": "AWS re:Invent 2019: Deploy your code, scale, and lower cloud costs using Elastic Beanstalk (DOP326)",
+        "url": "https://www.youtube.com/watch?v=o4clRJuH9xU"
+      },
+      {
+        "title": "Tutorials Dojo - Beanstalk Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-elastic-beanstalk/"
+      }
+    ]
+  },
+  "lightsail": {
+    "name": "Lightsail",
+    "fullName": "Amazon Lightsail",
+    "tagline": "Simple VPS",
+    "category": "compute",
+    "scope": "regional",
+    "management": "self",
+    "pickWhen": "You want a simple website or server at a fixed monthly price.",
+    "summary": "Amazon Lightsail offers virtual servers, storage, databases, and networking at a low, predictable price - ideal for simpler workloads and users new to AWS.",
+    "keyPoints": [
+      "Simplified EC2 alternative",
+      "Predictable monthly pricing",
+      "Pre-configured application stacks",
+      "Includes storage, transfer, and DNS",
+      "Easy-to-use console",
+      "Good for WordPress, LAMP, Node.js apps"
+    ],
+    "extendedDescription": "Lightsail provides VPS instances with predictable pricing from about $5 a month. Unlike EC2's complex pricing, Lightsail bundles compute, storage, and data transfer into simple plans. Pre-configured blueprints include WordPress, Drupal, Joomla, Magento, LAMP, Node.js, and more - launches in under a minute. Lightsail also offers: managed databases (MySQL, PostgreSQL), object storage (S3-compatible), load balancers, static IPs, DNS management, CDN distributions, and container services. Snapshots enable easy backup and restoration. Networking is simplified but can connect to other AWS services via VPC peering. Lightsail is ideal for: small websites, blogs, development environments, and users learning AWS. When workloads grow complex, resources can be exported to EC2/RDS for more advanced configurations.",
+    "resources": [
+      {
+        "title": "Lightsail Documentation",
+        "url": "https://docs.aws.amazon.com/lightsail/"
+      },
+      {
+        "title": "Lightsail Pricing",
+        "url": "https://aws.amazon.com/lightsail/pricing/"
+      },
+      {
+        "title": "Lightsail vs EC2",
+        "url": "https://aws.amazon.com/lightsail/faq/"
+      },
+      {
+        "title": "AWS re:Invent 2017: Building production apps easily with Amazon Lightsail (CMP212)",
+        "url": "https://www.youtube.com/watch?v=29_LqYnomdg"
+      },
+      {
+        "title": "Tutorials Dojo - Lightsail Overview",
+        "url": "https://tutorialsdojo.com/amazon-lightsail/"
+      }
+    ]
+  },
+  "batch": {
+    "name": "Batch",
+    "fullName": "AWS Batch",
+    "tagline": "Batch job scheduling",
+    "category": "compute",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Jobs run for longer than Lambda allows, or arrive in large queues.",
+    "summary": "Batch queues, schedules and runs containerized batch jobs, and adds or removes compute to match the work.",
+    "keyPoints": [
+      "Runs jobs on EC2, Spot, Fargate or EKS",
+      "No time limit, unlike the 15-minute standard Lambda timeout",
+      "Job queues with priorities, dependencies and array jobs",
+      "No extra charge; you pay for the compute used"
+    ],
+    "extendedDescription": "A job definition describes the container and its resources. Jobs wait in a queue until a compute environment has capacity, which Batch scales for you. Spot capacity is a natural fit because jobs can be retried. Multi-node parallel jobs support tightly coupled high-performance computing. If a task is short and event-driven, use Lambda. If it runs for hours or needs a GPU, use Batch.",
+    "resources": [
+      {
+        "title": "What is AWS Batch?",
+        "url": "https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html"
+      },
+      {
+        "title": "Best practices",
+        "url": "https://docs.aws.amazon.com/batch/latest/userguide/best-practices.html"
+      },
+      {
+        "title": "Batch FAQs",
+        "url": "https://aws.amazon.com/batch/faqs/"
+      }
+    ]
+  },
+  "outposts": {
+    "name": "Outposts",
+    "fullName": "AWS Outposts",
+    "tagline": "AWS in your building",
+    "category": "compute",
+    "scope": "hybrid",
+    "management": "managed",
+    "pickWhen": "Workloads must stay on your premises for latency or data residency but use AWS APIs.",
+    "summary": "Outposts puts AWS-managed racks or servers in your own facility, running the same APIs and services as the Region.",
+    "keyPoints": [
+      "For low latency to on-site systems, or data that must stay on premises",
+      "Runs EC2, EBS, ECS, EKS, RDS and S3 on Outposts, depending on the form factor",
+      "Extends a VPC from the parent Region to your site",
+      "AWS installs, monitors and maintains the hardware",
+      "Needs a reliable network link to the parent Region"
+    ],
+    "extendedDescription": "Outposts come as 42U racks or smaller 1U and 2U servers. You create an Outpost subnet and launch resources into it as you would in the Region. A local gateway connects the rack to your on-premises network. Outposts suits data residency and local processing needs. Local Zones cover the case where you want lower latency in a city but do not want hardware on site.",
+    "resources": [
+      {
+        "title": "What is AWS Outposts?",
+        "url": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
+      },
+      {
+        "title": "How Outposts works",
+        "url": "https://docs.aws.amazon.com/outposts/latest/userguide/how-outposts-works.html"
+      },
+      {
+        "title": "Outposts rack FAQs",
+        "url": "https://aws.amazon.com/outposts/rack/faqs/"
+      }
+    ]
+  },
+  "localzones": {
+    "name": "Local Zones",
+    "fullName": "AWS Local Zones & Wavelength",
+    "tagline": "Compute near users",
+    "category": "compute",
+    "scope": "hybrid",
+    "management": "self",
+    "pickWhen": "Users in one city or on a 5G network need single-digit millisecond latency.",
+    "summary": "Local Zones place compute and storage in more cities, and Wavelength Zones place them inside 5G networks, for single-digit millisecond latency.",
+    "keyPoints": [
+      "Local Zones: an extension of a Region in a metro area",
+      "Wavelength: AWS compute embedded in telecom carriers' 5G networks",
+      "Extend your VPC by adding a subnet in the zone",
+      "Only a subset of services is available"
+    ],
+    "extendedDescription": "You opt in to a Local Zone, create a subnet there and launch instances for the latency-sensitive tier. The rest of the application stays in the parent Region. Typical uses are media editing, real-time gaming and live video. Wavelength targets mobile devices, since traffic does not leave the carrier network. If the requirement is caching content close to users, CloudFront is the simpler answer.",
+    "resources": [
+      {
+        "title": "Local Zones User Guide",
+        "url": "https://docs.aws.amazon.com/local-zones/latest/ug/what-is-aws-local-zones.html"
+      },
+      {
+        "title": "Wavelength Developer Guide",
+        "url": "https://docs.aws.amazon.com/wavelength/latest/developerguide/what-is-wavelength.html"
+      },
+      {
+        "title": "Local Zones FAQs",
+        "url": "https://aws.amazon.com/about-aws/global-infrastructure/localzones/faqs/"
+      }
+    ]
+  }
+}
