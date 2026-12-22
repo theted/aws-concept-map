@@ -5,12 +5,7 @@
 
 .panel-body {
     flex: 1;
-    padding: 18px 22px 28px;
-    animation: panel-in var(--dur) var(--ease);
-}
-
-@keyframes panel-in {
-    from { opacity: 0; transform: translateY(6px); }
+    padding: 12px 22px 28px;
 }
 
 .panel-topbar {
@@ -22,92 +17,70 @@
     margin-bottom: 6px;
 }
 
-.eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--cat, var(--text-muted)) 70%, var(--text));
-}
-
-.panel-close svg {
-    stroke-width: 2;
-}
-
-/* The docked intro is the panel's resting state — nothing to close. */
-@media (min-width: 1024px) {
-    .panel[data-mode='intro'] .panel-close {
-        display: none;
-    }
-}
-
-.panel-title {
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-}
-
-.full-name {
-    margin-top: 2px;
+.panel-context {
     font-size: 13px;
     color: var(--text-muted);
 }
 
-.tagline {
-    display: inline-block;
-    margin-top: 10px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    background: color-mix(in srgb, var(--cat, var(--text-muted)) 14%, transparent);
-    color: color-mix(in srgb, var(--cat, var(--text)) 55%, var(--text));
+.panel-close {
+    margin-right: -8px;
+}
+
+/* The docked start page is the panel's resting state: nothing to close. */
+@media (min-width: 1024px) {
+    .panel[data-mode='browse'] .panel-topbar {
+        display: none;
+    }
+
+    .panel[data-mode='browse'] .panel-body {
+        padding-top: 22px;
+    }
+}
+
+.panel-title {
+    font-size: 25px;
+    font-weight: 680;
+    font-stretch: 88%;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
 }
 
 .lead {
-    margin-top: 12px;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--text);
+    margin-top: 10px;
+    font-size: 14.5px;
+    line-height: 1.55;
 }
 
 .panel-section {
-    margin-top: 22px;
-    padding-top: 18px;
-    border-top: 1px solid var(--border);
+    margin-top: 28px;
 }
 
 .section-title {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 8px;
-    margin-bottom: 10px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-size: 15.5px;
+    font-weight: 650;
+    line-height: 1.3;
 }
 
 .count {
-    padding: 1px 7px;
-    border-radius: 999px;
-    font-size: 11px;
-    letter-spacing: 0;
-    background: var(--surface-3);
+    font-size: 13px;
+    font-weight: 450;
     color: var(--text-muted);
 }
 
 .prose,
 .points li,
 .howto li {
-    font-size: 13.5px;
-    line-height: 1.65;
+    font-size: 14px;
+    line-height: 1.6;
     color: var(--text-muted);
+}
+
+.prose + .prose {
+    margin-top: 8px;
 }
 
 .points li,
@@ -117,40 +90,15 @@
     margin-bottom: 6px;
 }
 
-.points li::before {
+.points li::before,
+.howto li::before {
     content: '';
     position: absolute;
-    left: 2px;
-    top: 0.68em;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--cat, var(--text-faint));
-}
-
-.howto {
-    counter-reset: howto;
-}
-
-.howto li {
-    counter-increment: howto;
-    padding-left: 22px;
-}
-
-.howto li::before {
-    content: counter(howto);
-    position: absolute;
-    left: 0;
-    top: 0.2em;
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    font-size: 10px;
-    font-weight: 700;
-    background: var(--surface-3);
-    color: var(--text);
+    left: 1px;
+    top: 0.6em;
+    width: 6px;
+    height: 6px;
+    background: var(--cat, var(--border-strong));
 }
 
 .howto strong,
@@ -159,17 +107,44 @@
     font-weight: 600;
 }
 
+.callout {
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.55;
+    background: var(--surface-2);
+}
+
+.callout--pick {
+    background: color-mix(in srgb, var(--cat) 14%, var(--surface));
+}
+
+.callout--warning {
+    background: color-mix(in srgb, var(--rel-invoke) 16%, var(--surface));
+}
+
+.callout a {
+    white-space: nowrap;
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
 .legend-list {
     display: grid;
-    gap: 7px;
-    margin: 4px 0 0 22px;
+    gap: 6px;
 }
 
 .legend-item {
     display: flex;
     align-items: baseline;
     gap: 10px;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--text-muted);
 }
 
@@ -179,8 +154,8 @@
 }
 
 .panel-footnote {
-    margin-top: 24px;
-    font-size: 12px;
+    margin-top: 28px;
+    font-size: 13px;
     line-height: 1.8;
-    color: var(--text-faint);
+    color: var(--text-muted);
 }

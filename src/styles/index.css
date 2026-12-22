@@ -2,6 +2,7 @@
 @import './tokens.css';
 @import './base.css';
 @import './layout.css';
+@import './search.css';
 @import './header.css';
 @import './toolbar.css';
 @import './map.css';
@@ -9,4 +10,6 @@
 @import './edges.css';
 @import './panel.css';
 @import './panel-service.css';
+@import './panel-lists.css';
 @import './panel-tour.css';
+@import './panel-practice.css';

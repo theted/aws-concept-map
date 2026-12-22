@@ -1,0 +1,854 @@
+[
+  {
+    "id": "messaging",
+    "title": "Queue, topic, bus or stream",
+    "question": "How should one part of the system tell another that something happened?",
+    "services": [
+      {
+        "service": "sqs",
+        "trait": "Holds each message until one consumer has processed it. Consumers pull."
+      },
+      {
+        "service": "sns",
+        "trait": "Pushes each message to every subscriber straight away. Keeps nothing."
+      },
+      {
+        "service": "eventbridge",
+        "trait": "Routes events by their content, including from AWS services and SaaS products."
+      },
+      {
+        "service": "kinesis",
+        "trait": "Keeps an ordered stream that many consumers can read and replay."
+      },
+      {
+        "service": "mq",
+        "trait": "Speaks JMS, AMQP and MQTT for existing applications."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Decouple two tiers and absorb a spike in orders",
+        "service": "sqs"
+      },
+      {
+        "clue": "Send one message to several systems at once",
+        "service": "sns"
+      },
+      {
+        "clue": "React when an EC2 instance changes state",
+        "service": "eventbridge"
+      },
+      {
+        "clue": "Several applications process the same clickstream in order",
+        "service": "kinesis"
+      },
+      {
+        "clue": "Migrate an app that uses RabbitMQ without code changes",
+        "service": "mq"
+      }
+    ],
+    "takeaway": "SNS in front of several SQS queues is the classic fan-out: every system gets its own copy and works at its own pace."
+  },
+  {
+    "id": "compute",
+    "title": "Where to run code",
+    "question": "How much of the server do you want to manage?",
+    "services": [
+      {
+        "service": "lambda",
+        "trait": "Runs a function per event. Scales to zero. Up to 15 minutes per standard invocation."
+      },
+      {
+        "service": "fargate",
+        "trait": "Runs containers without instances. No time limit."
+      },
+      {
+        "service": "ecs",
+        "trait": "Orchestrates containers the AWS way, on EC2 or Fargate."
+      },
+      {
+        "service": "eks",
+        "trait": "Orchestrates containers with standard Kubernetes."
+      },
+      {
+        "service": "ec2",
+        "trait": "A full virtual server. You patch it and you control everything."
+      },
+      {
+        "service": "batch",
+        "trait": "Queues and runs long or heavy jobs, then releases the compute."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Short, unpredictable, event-driven work",
+        "service": "lambda"
+      },
+      {
+        "clue": "Containers with the least operational effort",
+        "service": "fargate"
+      },
+      {
+        "clue": "The team already has Kubernetes manifests",
+        "service": "eks"
+      },
+      {
+        "clue": "Licensed software needs access to the operating system",
+        "service": "ec2"
+      },
+      {
+        "clue": "Nightly jobs that run for hours",
+        "service": "batch"
+      }
+    ],
+    "takeaway": "ECS and EKS decide what runs. Fargate and EC2 decide where it runs. They are not alternatives to each other."
+  },
+  {
+    "id": "storage",
+    "title": "Object, block or file",
+    "question": "How does the application read and write its data?",
+    "services": [
+      {
+        "service": "s3",
+        "trait": "Objects over HTTP. Unlimited, cheap and reachable from anywhere."
+      },
+      {
+        "service": "ebs",
+        "trait": "A disk for one instance, in one Availability Zone."
+      },
+      {
+        "service": "efs",
+        "trait": "A shared Linux file system that grows on its own."
+      },
+      {
+        "service": "fsx",
+        "trait": "Shared file systems for Windows, Lustre, ONTAP and OpenZFS."
+      },
+      {
+        "service": "glacier",
+        "trait": "S3 classes for archives, with retrieval from milliseconds to hours."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Static website, backups or a data lake",
+        "service": "s3"
+      },
+      {
+        "clue": "Boot volume or a database on EC2",
+        "service": "ebs"
+      },
+      {
+        "clue": "Many Linux servers need the same files",
+        "service": "efs"
+      },
+      {
+        "clue": "Windows file share with Active Directory",
+        "service": "fsx"
+      },
+      {
+        "clue": "High-performance computing on data in S3",
+        "service": "fsx"
+      },
+      {
+        "clue": "Keep records for seven years at the lowest cost",
+        "service": "glacier"
+      }
+    ],
+    "takeaway": "For temporary data that needs the highest speed, think of instance store: physically attached to the host, and lost when the instance stops."
+  },
+  {
+    "id": "databases",
+    "title": "Which database",
+    "question": "What do the data and the queries look like?",
+    "services": [
+      {
+        "service": "rds",
+        "trait": "Relational, with a choice of familiar engines."
+      },
+      {
+        "service": "aurora",
+        "trait": "Relational, MySQL- or PostgreSQL-compatible, with faster failover and up to 15 replicas."
+      },
+      {
+        "service": "dynamodb",
+        "trait": "Key-value at any scale with single-digit millisecond latency."
+      },
+      {
+        "service": "documentdb",
+        "trait": "JSON documents, compatible with MongoDB."
+      },
+      {
+        "service": "neptune",
+        "trait": "Graphs, for data defined by its relationships."
+      },
+      {
+        "service": "keyspaces",
+        "trait": "Wide-column, compatible with Cassandra."
+      },
+      {
+        "service": "redshift",
+        "trait": "A data warehouse for analytics, not for transactions."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Oracle or SQL Server with little change",
+        "service": "rds"
+      },
+      {
+        "clue": "PostgreSQL with cross-Region recovery in about a minute",
+        "service": "aurora"
+      },
+      {
+        "clue": "Shopping carts for millions of users, no servers",
+        "service": "dynamodb"
+      },
+      {
+        "clue": "Move a MongoDB application",
+        "service": "documentdb"
+      },
+      {
+        "clue": "Find fraud rings among linked accounts",
+        "service": "neptune"
+      },
+      {
+        "clue": "Complex reports across years of sales",
+        "service": "redshift"
+      }
+    ],
+    "takeaway": "Multi-AZ is for availability. Read replicas are for read performance. Mixing the two up is the most common mistake here."
+  },
+  {
+    "id": "caching",
+    "title": "Which cache",
+    "question": "What is slow, and how much may the code change?",
+    "services": [
+      {
+        "service": "cloudfront",
+        "trait": "Caches HTTP responses near the user."
+      },
+      {
+        "service": "elasticache",
+        "trait": "Caches anything your code puts there. You write the caching logic."
+      },
+      {
+        "service": "dax",
+        "trait": "Caches DynamoDB reads with hardly any code changes."
+      },
+      {
+        "service": "memorydb",
+        "trait": "Not only a cache: a durable in-memory database."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Images load slowly on another continent",
+        "service": "cloudfront"
+      },
+      {
+        "clue": "The same SQL query runs thousands of times a minute",
+        "service": "elasticache"
+      },
+      {
+        "clue": "Shared sessions for stateless web servers",
+        "service": "elasticache"
+      },
+      {
+        "clue": "DynamoDB reads must take microseconds",
+        "service": "dax"
+      },
+      {
+        "clue": "Redis as the only database, with no data loss",
+        "service": "memorydb"
+      }
+    ],
+    "takeaway": "Cache as close to the user as you can. Every request answered early costs nothing further back."
+  },
+  {
+    "id": "hybrid",
+    "title": "Connect on premises to AWS",
+    "question": "How fast, how private and how soon?",
+    "services": [
+      {
+        "service": "vpngateway",
+        "trait": "Site-to-Site VPN: encrypted over the internet, ready in minutes."
+      },
+      {
+        "service": "directconnect",
+        "trait": "A private physical line with steady performance. Takes weeks to set up."
+      },
+      {
+        "service": "clientvpn",
+        "trait": "For individual people rather than sites."
+      },
+      {
+        "service": "transitgateway",
+        "trait": "A hub that joins many VPCs, VPNs and Direct Connect links."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Needed today, encrypted, at modest bandwidth",
+        "service": "vpngateway"
+      },
+      {
+        "clue": "Steady multi-gigabit transfer with predictable latency",
+        "service": "directconnect"
+      },
+      {
+        "clue": "A cost-effective backup for the private line",
+        "service": "vpngateway"
+      },
+      {
+        "clue": "Employees working from home",
+        "service": "clientvpn"
+      },
+      {
+        "clue": "Twenty VPCs and three offices",
+        "service": "transitgateway"
+      }
+    ],
+    "takeaway": "Direct Connect alone is private but not encrypted. For both, run a VPN over it."
+  },
+  {
+    "id": "vpc-to-vpc",
+    "title": "Connect VPCs",
+    "question": "Do you want to join whole networks, or expose one service?",
+    "services": [
+      {
+        "service": "vpcpeering",
+        "trait": "A direct link between two VPCs. Not transitive."
+      },
+      {
+        "service": "transitgateway",
+        "trait": "A hub with central routing for many VPCs."
+      },
+      {
+        "service": "privatelink",
+        "trait": "Exposes one service privately. Overlapping addresses are fine."
+      },
+      {
+        "service": "vpclattice",
+        "trait": "Connects services at the application layer, with IAM policies."
+      },
+      {
+        "service": "cloudwan",
+        "trait": "One policy-managed network across Regions."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Two VPCs at the lowest cost",
+        "service": "vpcpeering"
+      },
+      {
+        "clue": "Dozens of VPCs that must reach each other",
+        "service": "transitgateway"
+      },
+      {
+        "clue": "Offer your API to customers' VPCs",
+        "service": "privatelink"
+      },
+      {
+        "clue": "The CIDR ranges overlap",
+        "service": "privatelink"
+      },
+      {
+        "clue": "Service mesh across accounts without sidecars",
+        "service": "vpclattice"
+      },
+      {
+        "clue": "A global network from one central policy",
+        "service": "cloudwan"
+      }
+    ],
+    "takeaway": "Peering scales badly: ten VPCs in a full mesh need 45 connections."
+  },
+  {
+    "id": "firewalls",
+    "title": "Layers of protection",
+    "question": "At which level should traffic be stopped?",
+    "services": [
+      {
+        "service": "securitygroup",
+        "trait": "Stateful, per resource, allow rules only."
+      },
+      {
+        "service": "nacl",
+        "trait": "Stateless, per subnet, allow and deny rules."
+      },
+      {
+        "service": "waf",
+        "trait": "Inspects HTTP requests for attacks such as SQL injection."
+      },
+      {
+        "service": "networkfirewall",
+        "trait": "Inspects all VPC traffic, including outbound domains."
+      },
+      {
+        "service": "shield",
+        "trait": "Absorbs DDoS attacks."
+      },
+      {
+        "service": "firewallmanager",
+        "trait": "Applies all of these across an organization."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Only the web tier may reach the database",
+        "service": "securitygroup"
+      },
+      {
+        "clue": "Block one IP address for a whole subnet",
+        "service": "nacl"
+      },
+      {
+        "clue": "Block SQL injection",
+        "service": "waf"
+      },
+      {
+        "clue": "Block one IP address in front of an ALB or CloudFront",
+        "service": "waf"
+      },
+      {
+        "clue": "Allow outbound traffic to approved domains only",
+        "service": "networkfirewall"
+      },
+      {
+        "clue": "The same WAF rules in a hundred accounts",
+        "service": "firewallmanager"
+      }
+    ],
+    "takeaway": "Security groups cannot deny. If the question says block or deny an IP address, look at network ACLs or WAF."
+  },
+  {
+    "id": "edge",
+    "title": "CloudFront or Global Accelerator",
+    "question": "Is it cacheable HTTP, or any TCP and UDP traffic?",
+    "services": [
+      {
+        "service": "cloudfront",
+        "trait": "Caches and accelerates HTTP content at edge locations."
+      },
+      {
+        "service": "globalaccelerator",
+        "trait": "Routes TCP and UDP over the AWS network from two static IPs. Caches nothing."
+      },
+      {
+        "service": "route53",
+        "trait": "Answers DNS queries with routing policies. Traffic does not pass through it."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Static files for a global audience",
+        "service": "cloudfront"
+      },
+      {
+        "clue": "A UDP game server with players worldwide",
+        "service": "globalaccelerator"
+      },
+      {
+        "clue": "Clients must allowlist fixed IP addresses",
+        "service": "globalaccelerator"
+      },
+      {
+        "clue": "Send users in Germany to the Frankfurt Region for legal reasons",
+        "service": "route53"
+      }
+    ],
+    "takeaway": "DNS failover depends on clients respecting the TTL. Global Accelerator switches without waiting for DNS."
+  },
+  {
+    "id": "security-detection",
+    "title": "Who finds what",
+    "question": "Is it a threat, a weakness, sensitive data or an investigation?",
+    "services": [
+      {
+        "service": "guardduty",
+        "trait": "Detects active threats in logs."
+      },
+      {
+        "service": "inspector",
+        "trait": "Finds known vulnerabilities in EC2, images and Lambda."
+      },
+      {
+        "service": "macie",
+        "trait": "Finds personal data in S3."
+      },
+      {
+        "service": "securityhub",
+        "trait": "Collects findings and checks standards."
+      },
+      {
+        "service": "detective",
+        "trait": "Investigates the cause of a finding."
+      },
+      {
+        "service": "config",
+        "trait": "Checks how resources are configured."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "An instance contacts a crypto-mining server",
+        "service": "guardduty"
+      },
+      {
+        "clue": "Which servers have an unpatched CVE?",
+        "service": "inspector"
+      },
+      {
+        "clue": "Do our buckets hold credit card numbers?",
+        "service": "macie"
+      },
+      {
+        "clue": "One view of findings from all accounts",
+        "service": "securityhub"
+      },
+      {
+        "clue": "What else did this compromised role do?",
+        "service": "detective"
+      },
+      {
+        "clue": "Alert when a security group opens port 22 to the world",
+        "service": "config"
+      }
+    ],
+    "takeaway": "Remember it as threats, vulnerabilities, data, overview, investigation and configuration."
+  },
+  {
+    "id": "observability",
+    "title": "Who saw what",
+    "question": "Do you ask about performance, people, settings or requests?",
+    "services": [
+      {
+        "service": "cloudwatch",
+        "trait": "How is it performing? Metrics, logs and alarms."
+      },
+      {
+        "service": "cloudtrail",
+        "trait": "Who did it? API calls."
+      },
+      {
+        "service": "config",
+        "trait": "What did it look like, and when did it change?"
+      },
+      {
+        "service": "xray",
+        "trait": "Where in the request was the time spent?"
+      },
+      {
+        "service": "health",
+        "trait": "Is AWS itself having a problem that affects us?"
+      }
+    ],
+    "clues": [
+      {
+        "clue": "CPU has been above 80 percent for ten minutes",
+        "service": "cloudwatch"
+      },
+      {
+        "clue": "Who deleted the S3 bucket?",
+        "service": "cloudtrail"
+      },
+      {
+        "clue": "What did the security group look like last Tuesday?",
+        "service": "config"
+      },
+      {
+        "clue": "Which microservice slows down checkout?",
+        "service": "xray"
+      },
+      {
+        "clue": "Is this instance scheduled for retirement?",
+        "service": "health"
+      }
+    ],
+    "takeaway": "EC2 memory and disk usage are not in CloudWatch by default. You need the CloudWatch agent."
+  },
+  {
+    "id": "identity",
+    "title": "Who is signing in",
+    "question": "Is it an employee, a customer, a service or a permission check?",
+    "services": [
+      {
+        "service": "iam",
+        "trait": "Roles and policies for access to AWS."
+      },
+      {
+        "service": "identitycenter",
+        "trait": "Single sign-on for employees across accounts."
+      },
+      {
+        "service": "cognito",
+        "trait": "Sign-up and sign-in for users of your app."
+      },
+      {
+        "service": "directoryservice",
+        "trait": "Microsoft Active Directory in AWS."
+      },
+      {
+        "service": "sts",
+        "trait": "Temporary credentials for roles."
+      },
+      {
+        "service": "verifiedpermissions",
+        "trait": "Decides what a user may do inside your app."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "An EC2 instance reads from S3",
+        "service": "iam"
+      },
+      {
+        "clue": "Employees use Okta to reach thirty accounts",
+        "service": "identitycenter"
+      },
+      {
+        "clue": "Mobile app users sign in with Google",
+        "service": "cognito"
+      },
+      {
+        "clue": "Windows servers must join a domain",
+        "service": "directoryservice"
+      },
+      {
+        "clue": "A partner account needs access for an hour",
+        "service": "sts"
+      },
+      {
+        "clue": "Only the author may edit a document",
+        "service": "verifiedpermissions"
+      }
+    ],
+    "takeaway": "Any answer that stores long-lived access keys on an instance is wrong. Use a role."
+  },
+  {
+    "id": "secrets",
+    "title": "Keys and secrets",
+    "question": "Are you protecting a key, a password or a setting?",
+    "services": [
+      {
+        "service": "kms",
+        "trait": "Creates and controls encryption keys in shared, validated hardware."
+      },
+      {
+        "service": "cloudhsm",
+        "trait": "Dedicated hardware where only you hold the keys."
+      },
+      {
+        "service": "secretsmanager",
+        "trait": "Stores secrets and rotates them automatically."
+      },
+      {
+        "service": "systemsmanager",
+        "trait": "Parameter Store: free for plain settings and simple secrets, without rotation."
+      },
+      {
+        "service": "acm",
+        "trait": "TLS certificates that renew themselves."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Encrypt S3 objects with a key you can audit",
+        "service": "kms"
+      },
+      {
+        "clue": "Rules demand single-tenant hardware",
+        "service": "cloudhsm"
+      },
+      {
+        "clue": "Rotate the database password every 30 days",
+        "service": "secretsmanager"
+      },
+      {
+        "clue": "Store a configuration value at no cost",
+        "service": "systemsmanager"
+      },
+      {
+        "clue": "HTTPS on a load balancer",
+        "service": "acm"
+      }
+    ],
+    "takeaway": "Automatic rotation points to Secrets Manager. Lowest cost points to Parameter Store."
+  },
+  {
+    "id": "analytics",
+    "title": "Query and process data",
+    "question": "Is it a one-off question, a dashboard, a transformation or a search?",
+    "services": [
+      {
+        "service": "athena",
+        "trait": "SQL directly on S3, paid per query."
+      },
+      {
+        "service": "redshift",
+        "trait": "A warehouse for frequent, complex queries."
+      },
+      {
+        "service": "glue",
+        "trait": "Serverless ETL and the data catalog."
+      },
+      {
+        "service": "emr",
+        "trait": "Spark and Hadoop under your control."
+      },
+      {
+        "service": "opensearch",
+        "trait": "Text search and log exploration."
+      },
+      {
+        "service": "quicksight",
+        "trait": "Dashboards for people."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Query log files in S3 a few times a month",
+        "service": "athena"
+      },
+      {
+        "clue": "Dashboards query terabytes all day",
+        "service": "redshift"
+      },
+      {
+        "clue": "Convert CSV to Parquet every night, no servers",
+        "service": "glue"
+      },
+      {
+        "clue": "Move existing Spark jobs from Hadoop",
+        "service": "emr"
+      },
+      {
+        "clue": "Search product descriptions, allowing typos",
+        "service": "opensearch"
+      },
+      {
+        "clue": "Charts for the sales team",
+        "service": "quicksight"
+      }
+    ],
+    "takeaway": "Athena and Redshift Spectrum read data where it is. That saves loading it and suits occasional queries."
+  },
+  {
+    "id": "data-transfer",
+    "title": "Move data into AWS",
+    "question": "Files, databases or servers? Once, or all the time?",
+    "services": [
+      {
+        "service": "datasync",
+        "trait": "Copies files over the network, with checks and scheduling."
+      },
+      {
+        "service": "storagegateway",
+        "trait": "Gives on-premises apps ongoing access to AWS storage."
+      },
+      {
+        "service": "transferfamily",
+        "trait": "Receives files over SFTP, FTPS, FTP and AS2."
+      },
+      {
+        "service": "dms",
+        "trait": "Migrates databases while they keep running."
+      },
+      {
+        "service": "mgn",
+        "trait": "Moves whole servers."
+      },
+      {
+        "service": "dataterminal",
+        "trait": "You bring the drives to a site with a fast connection."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Copy 50 TB of NFS files to EFS over Direct Connect",
+        "service": "datasync"
+      },
+      {
+        "clue": "Replace the tape library, keep the backup software",
+        "service": "storagegateway"
+      },
+      {
+        "clue": "Partners upload by SFTP",
+        "service": "transferfamily"
+      },
+      {
+        "clue": "Move Oracle to Aurora with minimal downtime",
+        "service": "dms"
+      },
+      {
+        "clue": "Lift and shift 200 virtual machines",
+        "service": "mgn"
+      },
+      {
+        "clue": "The link would need months for this volume",
+        "service": "dataterminal"
+      }
+    ],
+    "takeaway": "Older questions answer the last one with Snowball. It is closed to new customers, but SAA-C03 still lists it."
+  },
+  {
+    "id": "cost-tools",
+    "title": "Which cost tool",
+    "question": "Looking back, looking ahead or taking action?",
+    "services": [
+      {
+        "service": "costexplorer",
+        "trait": "Explore past spending and forecasts."
+      },
+      {
+        "service": "budgets",
+        "trait": "Warn or act when a limit is near."
+      },
+      {
+        "service": "cur",
+        "trait": "Every line item, delivered to S3."
+      },
+      {
+        "service": "computeoptimizer",
+        "trait": "Recommends the right size."
+      },
+      {
+        "service": "trustedadvisor",
+        "trait": "Finds idle resources and quick wins."
+      },
+      {
+        "service": "savingsplans",
+        "trait": "Lowers the price for a commitment."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Which service drove last month's increase?",
+        "service": "costexplorer"
+      },
+      {
+        "clue": "Email me at 80 percent of 1,000 dollars",
+        "service": "budgets"
+      },
+      {
+        "clue": "Hourly costs per resource, for our own reports",
+        "service": "cur"
+      },
+      {
+        "clue": "Is this instance too big?",
+        "service": "computeoptimizer"
+      },
+      {
+        "clue": "Find unattached volumes",
+        "service": "trustedadvisor"
+      },
+      {
+        "clue": "Steady usage of Lambda and Fargate for a year",
+        "service": "savingsplans"
+      }
+    ],
+    "takeaway": "Tags are what make any of these useful. Activate cost allocation tags early, because they do not apply to the past."
+  }
+]

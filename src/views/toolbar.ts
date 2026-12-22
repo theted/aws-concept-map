@@ -1,49 +1,66 @@
-import { RELATION_TYPES, RELATION_TYPE_IDS } from '../config/relations';
-import type { AppState, RelationType } from '../types';
+import { GROUPINGS, GROUPING_IDS } from '../config/groupings';
+import type { AppState, Exam, ExamId, GroupingId } from '../types';
 import { closestWithData, esc } from '../utils/dom';
-import { swatch } from './panel/fragments';
 
 export interface ToolbarCallbacks {
-  onToggleType: (type: RelationType) => void;
-  onToggleAll: () => void;
+  onGrouping: (id: GroupingId) => void;
+  onExam: (id: ExamId | null) => void;
 }
 
 export interface ToolbarView {
   render: (state: AppState) => void;
 }
 
-const chip = (type: RelationType): string =>
-  `<button type="button" class="legend-chip" data-type="${type}" aria-pressed="true"
-    title="${esc(RELATION_TYPES[type].description)}">${swatch(type)}${esc(RELATION_TYPES[type].label)}</button>`;
+/** Stands for "no exam filter" in the markup, where null has no representation. */
+const ALL_EXAMS = 'all';
 
-/** Relationship legend that doubles as a filter, plus the "show every link" switch. */
-export const createToolbarView = (root: HTMLElement, callbacks: ToolbarCallbacks): ToolbarView => {
+const segment = (attr: string, value: string, label: string, title = ''): string =>
+  `<button type="button" class="segment" data-${attr}="${esc(value)}" aria-pressed="false" ${title && `title="${esc(title)}"`}>${esc(label)}</button>`;
+
+const control = (label: string, segments: string): string => `
+  <div class="control" role="group" aria-label="${esc(label)}">
+    <span class="control-label">${esc(label)}</span>
+    <div class="segments">${segments}</div>
+  </div>`;
+
+/** The rows scroll sideways on phones. `scrollIntoView` would also scroll the map up to the toolbar. */
+const showInRow = (button: HTMLElement): void => {
+  const row = button.parentElement;
+  if (!row) return;
+  const [box, view] = [button.getBoundingClientRect(), row.getBoundingClientRect()];
+  if (box.right > view.right) row.scrollLeft += box.right - view.right;
+  else if (box.left < view.left) row.scrollLeft -= view.left - box.left;
+};
+
+/** Arranges and filters the map: what the zones mean, and which exam's services to keep. */
+export const createToolbarView = (
+  root: HTMLElement,
+  exams: readonly Exam[],
+  callbacks: ToolbarCallbacks
+): ToolbarView => {
   root.innerHTML = `
-    <div class="legend" role="group" aria-label="Relationship types">
-      <span class="legend-label">Links</span>
-      ${RELATION_TYPE_IDS.map(chip).join('')}
-    </div>
-    <label class="switch">
-      <input type="checkbox" data-action="all-edges" />
-      <span class="switch-track" aria-hidden="true"></span>
-      Show all links
-    </label>`;
-
-  const chips = [...root.querySelectorAll<HTMLButtonElement>('.legend-chip')];
-  const allToggle = root.querySelector<HTMLInputElement>('[data-action="all-edges"]');
+    ${control('Group by', GROUPING_IDS.map((id) => segment('grouping', id, GROUPINGS[id].label)).join(''))}
+    ${control(
+      'Exam',
+      segment('exam', ALL_EXAMS, 'All services') +
+        exams.map(({ id, short, name, code }) => segment('exam', id, short, `${name} (${code})`)).join('')
+    )}`;
+  const segments = [...root.querySelectorAll<HTMLButtonElement>('.segment')];
 
   root.addEventListener('click', (event) => {
-    const type = closestWithData(event.target, 'type')?.dataset.type as RelationType | undefined;
-    if (type) callbacks.onToggleType(type);
+    const { grouping, exam } = closestWithData(event.target, 'grouping')?.dataset ?? closestWithData(event.target, 'exam')?.dataset ?? {};
+    if (grouping) callbacks.onGrouping(grouping as GroupingId);
+    if (exam) callbacks.onExam(exam === ALL_EXAMS ? null : (exam as ExamId));
   });
-  allToggle?.addEventListener('change', callbacks.onToggleAll);
 
-  const render = (state: AppState): void => {
-    chips.forEach((button) =>
-      button.setAttribute('aria-pressed', String(!state.hiddenTypes.includes(button.dataset.type as RelationType)))
-    );
-    if (allToggle) allToggle.checked = state.showAllEdges;
-  };
+  const render = ({ grouping, exam }: AppState): void =>
+    segments.forEach((button) => {
+      const { dataset } = button;
+      const pressed = dataset.grouping ? dataset.grouping === grouping : dataset.exam === (exam ?? ALL_EXAMS);
+      if (button.getAttribute('aria-pressed') === String(pressed)) return;
+      button.setAttribute('aria-pressed', String(pressed));
+      if (pressed) showInRow(button);
+    });
 
   return { render };
 };

@@ -1,30 +1,69 @@
 import { describe, expect, it } from 'vitest';
-import { baseState, fixtureContext, fixtureTours } from '../test/fixtures';
-import { activateTile, closeAll, goToStep, selectService, startTour, stepBy, toggleRelationType } from './actions';
+import { baseState, fixtureContext as ctx, fixtureTours } from '../test/fixtures';
+import {
+  activateTile,
+  closeTop,
+  goToStep,
+  openComparison,
+  selectService,
+  setExam,
+  setMode,
+  startTour,
+  stepBy,
+  toggleRelationType,
+} from './actions';
+import { createQuiz } from './quiz';
 import { sanitizeRoute } from './router';
+import { EMPTY_ROUTE } from './url';
 
-const inTour = (step: number) => baseState({ tour: { id: 'api', step } });
+const inTour = (step: number) => baseState({ mode: 'stories', tour: { id: 'api', step } });
 
-describe('selection actions', () => {
-  it('selecting a service leaves any tour and closes the guide', () => {
-    expect(selectService('lambda')).toEqual({ selected: 'lambda', tour: null, focusedEdge: null, guideOpen: false });
+describe('opening content', () => {
+  it('a service covers the layer below without ending it', () => {
+    const patch = selectService('lambda');
+    expect(patch).toMatchObject({ selected: 'lambda', guideOpen: false });
+    expect(patch).not.toHaveProperty('tour');
+    expect(patch).not.toHaveProperty('comparison');
   });
 
-  it('starting a tour clears the selection', () => {
-    expect(startTour('api', 2)).toMatchObject({ tour: { id: 'api', step: 2 }, selected: null });
+  it('a story or comparison replaces whatever was open and switches mode', () => {
+    expect(startTour('api', 2)).toMatchObject({ mode: 'stories', tour: { id: 'api', step: 2 }, selected: null, comparison: null });
+    expect(openComparison('stores')).toMatchObject({ mode: 'compare', comparison: 'stores', selected: null, tour: null });
   });
 
-  it('closeAll also clears the search', () => {
-    expect(closeAll()).toMatchObject({ selected: null, tour: null, query: '' });
+  it('switching mode shows its start page but keeps a running quiz', () => {
+    expect(setMode('stories')).toMatchObject({ mode: 'stories', selected: null, tour: null, guideOpen: true });
+    expect(setMode('stories')).not.toHaveProperty('quiz');
+  });
+
+  it('changing the exam ends a running quiz', () => {
+    expect(setExam('saa')).toEqual({ exam: 'saa', quiz: null });
+  });
+});
+
+describe('closeTop', () => {
+  it('closes a service first, then what was under it', () => {
+    const both = { ...inTour(1), selected: 's3' };
+    expect(closeTop(both)).toMatchObject({ selected: null });
+    expect(closeTop(both)).not.toHaveProperty('tour');
+    expect(closeTop(inTour(1))).toMatchObject({ tour: null });
+  });
+
+  it('ends a quiz only from practice', () => {
+    const quiz = createQuiz([0]);
+    expect(closeTop(baseState({ mode: 'practice', quiz }))).toMatchObject({ quiz: null });
+    expect(closeTop(baseState({ mode: 'explore', quiz }))).not.toHaveProperty('quiz');
   });
 });
 
 describe('tour navigation', () => {
+  const at = (step: number) => ({ selected: null, tour: { id: 'api', step } });
+
   it('moves and clamps steps', () => {
-    expect(stepBy(fixtureTours, 1)(inTour(0))).toEqual({ tour: { id: 'api', step: 1 } });
-    expect(stepBy(fixtureTours, 1)(inTour(3))).toEqual({ tour: { id: 'api', step: 3 } });
-    expect(stepBy(fixtureTours, -1)(inTour(0))).toEqual({ tour: { id: 'api', step: 0 } });
-    expect(goToStep(fixtureTours, 2)(inTour(0))).toEqual({ tour: { id: 'api', step: 2 } });
+    expect(stepBy(fixtureTours, 1)(inTour(0))).toEqual(at(1));
+    expect(stepBy(fixtureTours, 1)(inTour(3))).toEqual(at(3));
+    expect(stepBy(fixtureTours, -1)(inTour(0))).toEqual(at(0));
+    expect(goToStep(fixtureTours, 2)(inTour(0))).toEqual(at(2));
   });
 
   it('does nothing outside a tour', () => {
@@ -34,16 +73,25 @@ describe('tour navigation', () => {
 
 describe('activateTile', () => {
   it('jumps to the step when the tile is part of the current tour', () => {
-    expect(activateTile(fixtureTours, 'iam')(inTour(0))).toEqual({ tour: { id: 'api', step: 2 } });
+    expect(activateTile(ctx, 'iam')(inTour(0))).toEqual({ tour: { id: 'api', step: 2 } });
   });
 
-  it('leaves the tour for tiles outside it', () => {
-    expect(activateTile(fixtureTours, 's3')(inTour(0))).toMatchObject({ selected: 's3', tour: null });
+  it('opens tiles outside the tour on top of it', () => {
+    const patch = activateTile(ctx, 's3')(inTour(0));
+    expect(patch).toMatchObject({ selected: 's3' });
+    expect(patch).not.toHaveProperty('tour');
   });
 
   it('toggles the selection outside tours', () => {
-    expect(activateTile(fixtureTours, 'lambda')(baseState())).toMatchObject({ selected: 'lambda' });
-    expect(activateTile(fixtureTours, 'lambda')(baseState({ selected: 'lambda' }))).toMatchObject({ selected: null });
+    expect(activateTile(ctx, 'lambda')(baseState())).toMatchObject({ selected: 'lambda' });
+    expect(activateTile(ctx, 'lambda')(baseState({ selected: 'lambda' }))).toMatchObject({ selected: null });
+  });
+
+  it('answers the current question, and opens services once it is answered', () => {
+    const state = baseState({ mode: 'practice', quiz: createQuiz([0]) });
+    expect(activateTile(ctx, 's3')(state).quiz).toMatchObject({ picked: 's3', missed: [0] });
+    const answered = { ...state, quiz: { ...createQuiz([0]), picked: 'lambda' } };
+    expect(activateTile(ctx, 's3')(answered)).toMatchObject({ selected: 's3' });
   });
 });
 
@@ -55,19 +103,18 @@ describe('toggleRelationType', () => {
 });
 
 describe('sanitizeRoute', () => {
+  const route = (overrides: object) => ({ ...EMPTY_ROUTE, ...overrides });
+
   it('keeps valid routes and clamps tour steps', () => {
-    expect(sanitizeRoute({ service: 'lambda', tour: null }, fixtureContext)).toEqual({ service: 'lambda', tour: null });
-    expect(sanitizeRoute({ service: null, tour: { id: 'api', step: 40 } }, fixtureContext)).toEqual({
-      service: null,
-      tour: { id: 'api', step: 3 },
-    });
+    const valid = route({ service: 'lambda', grouping: 'scope', exam: 'saa', mode: 'stories' });
+    expect(sanitizeRoute(valid, ctx)).toEqual(valid);
+    expect(sanitizeRoute(route({ mode: 'stories', tour: { id: 'api', step: 40 } }), ctx).tour).toEqual({ id: 'api', step: 3 });
   });
 
-  it('drops unknown ids', () => {
-    expect(sanitizeRoute({ service: 'nope', tour: null }, fixtureContext)).toEqual({ service: null, tour: null });
-    expect(sanitizeRoute({ service: null, tour: { id: 'nope', step: 0 } }, fixtureContext)).toEqual({
-      service: null,
-      tour: null,
-    });
+  it('drops unknown ids, and inherited names such as "constructor"', () => {
+    const bad = route({ service: 'constructor', grouping: 'toString', exam: 'nope', mode: 'valueOf' });
+    expect(sanitizeRoute(bad, ctx)).toEqual(EMPTY_ROUTE);
+    expect(sanitizeRoute(route({ mode: 'stories', tour: { id: 'nope', step: 0 } }), ctx)).toEqual(EMPTY_ROUTE);
+    expect(sanitizeRoute(route({ mode: 'compare', comparison: 'nope' }), ctx)).toEqual(EMPTY_ROUTE);
   });
 });

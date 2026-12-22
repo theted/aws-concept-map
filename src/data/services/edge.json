@@ -1,0 +1,224 @@
+{
+  "route53": {
+    "name": "Route 53",
+    "fullName": "Amazon Route 53",
+    "tagline": "DNS & routing",
+    "category": "edge",
+    "scope": "global",
+    "management": "serverless",
+    "pickWhen": "You need DNS, a domain name, or routing between Regions by health, latency or location.",
+    "summary": "Route 53 is a scalable DNS web service that routes users to applications.",
+    "keyPoints": [
+      "Domain name registration",
+      "DNS routing (simple, weighted, latency, failover, geolocation)",
+      "Health checks and monitoring",
+      "100% uptime SLA",
+      "Integrates with other AWS services"
+    ],
+    "extendedDescription": "Route 53 provides domain registration, DNS hosting, and health checking. Hosted zones contain DNS records for a domain. Record types: A, AAAA, CNAME, MX, TXT, NS, SOA, and alias records (AWS-specific, free queries for AWS endpoints). Routing policies: Simple (one record), Weighted (percentage-based distribution), Latency (lowest latency region), Failover (active-passive), Geolocation (by user location), Geoproximity (by distance with bias), and Multivalue (multiple healthy records). Health checks monitor endpoints and trigger failover. Traffic Flow visual editor builds complex routing. Route 53 Resolver handles hybrid DNS (VPC and on-premises). DNSSEC provides authentication.",
+    "resources": [
+      {
+        "title": "Route 53 Documentation",
+        "url": "https://docs.aws.amazon.com/route53/"
+      },
+      {
+        "title": "Routing Policies",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html"
+      },
+      {
+        "title": "Health Checks",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-creating.html"
+      },
+      {
+        "title": "AWS Route 53 | AWS Route 53 Tutorial | What Is AWS Route 53? | AWS Tutorial | Simplilearn",
+        "url": "https://www.youtube.com/watch?v=BtiS0QyiTK8"
+      },
+      {
+        "title": "Tutorials Dojo - Route 53 Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-route-53/"
+      }
+    ]
+  },
+  "cloudfront": {
+    "name": "CloudFront",
+    "fullName": "Amazon CloudFront",
+    "tagline": "Global CDN",
+    "category": "edge",
+    "scope": "global",
+    "management": "serverless",
+    "pickWhen": "Users are far from your origin and want fast HTTP content, static or dynamic.",
+    "summary": "CloudFront is a CDN that delivers content with low latency using edge locations worldwide.",
+    "keyPoints": [
+      "Hundreds of edge locations worldwide",
+      "Caches content closer to users",
+      "Works with S3, EC2, ELB, or custom origins",
+      "Integrates with AWS Shield for DDoS protection",
+      "Can serve both static and dynamic content"
+    ],
+    "extendedDescription": "CloudFront distributions connect origins (S3, ELB, EC2, custom HTTP) to edge locations. Behaviors define how requests are handled based on path patterns. Cache policies control what's cached and for how long (TTL). Origin request policies determine what's forwarded to origin. Cache invalidations purge cached content. Origin Access Control (OAC) secures S3 access (replaces Origin Access Identity). Lambda@Edge runs code at edge locations for customization. CloudFront Functions handle lightweight customization (viewer request/response). Signed URLs/cookies restrict access. Field-level encryption protects sensitive data. Real-time logs stream to Kinesis Data Streams. Price classes limit edge locations for cost control.",
+    "resources": [
+      {
+        "title": "CloudFront Documentation",
+        "url": "https://docs.aws.amazon.com/cloudfront/"
+      },
+      {
+        "title": "CloudFront Caching",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-behavior-settings.html"
+      },
+      {
+        "title": "Lambda@Edge",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-the-edge.html"
+      },
+      {
+        "title": "Tutorials Dojo - CloudFront Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-cloudfront/"
+      }
+    ]
+  },
+  "globalaccelerator": {
+    "name": "Global Accelerator",
+    "fullName": "AWS Global Accelerator",
+    "tagline": "Anycast IPs",
+    "category": "edge",
+    "scope": "global",
+    "management": "serverless",
+    "pickWhen": "You need static IPs, TCP/UDP traffic or failover between Regions in seconds.",
+    "summary": "AWS Global Accelerator routes traffic through the AWS global network to improve availability and performance of your applications.",
+    "keyPoints": [
+      "Uses AWS global network instead of internet",
+      "Static anycast IP addresses",
+      "Instant regional failover",
+      "DDoS protection with Shield Standard",
+      "Health checks for endpoint monitoring",
+      "Can improve performance by up to 60% for distant users"
+    ],
+    "extendedDescription": "Global Accelerator provides two static anycast IP addresses that act as a fixed entry point to your application. Traffic enters the AWS network at the nearest edge location and travels over AWS's private global network (avoiding internet congestion) to your endpoints. Endpoint groups contain endpoints in one or more regions (ALB, NLB, EC2, Elastic IP). Traffic dials control the percentage of traffic to each endpoint group for blue/green deployments or gradual rollouts. Health checks automatically route away from unhealthy endpoints. Unlike CloudFront (content caching), Global Accelerator optimizes the network path for any TCP/UDP traffic. Ideal for: gaming, IoT, VoIP, HTTP non-cacheable content, and applications requiring static IPs or fast regional failover.",
+    "resources": [
+      {
+        "title": "Global Accelerator Documentation",
+        "url": "https://docs.aws.amazon.com/global-accelerator/"
+      },
+      {
+        "title": "Global Accelerator vs CloudFront",
+        "url": "https://aws.amazon.com/global-accelerator/faqs/"
+      },
+      {
+        "title": "Global Accelerator Pricing",
+        "url": "https://aws.amazon.com/global-accelerator/pricing/"
+      },
+      {
+        "title": "Tutorials Dojo - Global Accelerator",
+        "url": "https://tutorialsdojo.com/aws-global-accelerator/"
+      }
+    ]
+  },
+  "apigateway": {
+    "name": "API Gateway",
+    "fullName": "Amazon API Gateway",
+    "tagline": "Managed APIs",
+    "category": "edge",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You want throttling, API keys, request validation or authorizers in front of an API.",
+    "summary": "API Gateway is a fully managed service for creating REST, HTTP, and WebSocket APIs. It acts as the front door for applications.",
+    "keyPoints": [
+      "REST, HTTP, and WebSocket API support",
+      "Integrates with Lambda, EC2, any HTTP endpoint",
+      "Built-in authorization (IAM, Cognito, Lambda authorizers)",
+      "Throttling and rate limiting",
+      "Caching to reduce backend calls",
+      "Pay per API call"
+    ],
+    "extendedDescription": "API types: REST API (full features), HTTP API (lower latency, lower cost, simpler), WebSocket API (bidirectional communication). REST API features: request validation, request/response transformation, API keys and usage plans, caching, custom domain names with TLS. Stages represent deployments (dev, prod). Stage variables enable configuration per stage. Integration types: Lambda, HTTP, Mock, AWS service, VPC Link. Canary deployments route percentage of traffic to new versions. Resource policies control access. X-Ray tracing provides request insights. CloudWatch metrics include latency, 4xx/5xx errors, and cache hit rate. API Gateway generates SDKs for client applications.",
+    "resources": [
+      {
+        "title": "API Gateway Documentation",
+        "url": "https://docs.aws.amazon.com/apigateway/"
+      },
+      {
+        "title": "REST vs HTTP APIs",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
+      },
+      {
+        "title": "API Gateway Pricing",
+        "url": "https://aws.amazon.com/api-gateway/pricing/"
+      },
+      {
+        "title": "Best Practices for Building Enterprise Grade APIs with Amazon API Gateway - AWS Online Tech Talks",
+        "url": "https://www.youtube.com/watch?v=9ElpSPXk-g8"
+      },
+      {
+        "title": "Tutorials Dojo - API Gateway Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-api-gateway/"
+      }
+    ]
+  },
+  "appsync": {
+    "name": "AppSync",
+    "fullName": "AWS AppSync",
+    "tagline": "GraphQL APIs",
+    "category": "edge",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Clients want GraphQL or live updates from several data sources in one call.",
+    "summary": "AWS AppSync is a fully managed service that makes it easy to develop GraphQL APIs by handling connection management and real-time subscriptions.",
+    "keyPoints": [
+      "Managed GraphQL API service",
+      "Real-time data with subscriptions",
+      "Offline data synchronization",
+      "Multiple data sources (DynamoDB, Lambda, HTTP)",
+      "Built-in security with Cognito, IAM, API keys",
+      "Automatic schema generation from data sources"
+    ],
+    "extendedDescription": "AppSync lets you build GraphQL APIs that securely access and combine data from DynamoDB, Lambda functions, RDS, OpenSearch, and HTTP endpoints. Define your schema using SDL (Schema Definition Language), then configure resolvers that map GraphQL operations to data sources using VTL (Velocity Template Language) or JavaScript. Real-time subscriptions push data to clients over WebSocket when mutations occur. Conflict resolution strategies (Optimistic Concurrency, Automerge, Lambda) handle offline scenarios - clients can continue working offline and sync when reconnected. Caching reduces API latency and database load. Pipeline resolvers chain multiple data sources in a single operation. AppSync integrates with Amplify for client-side code generation and state management. Merged APIs combine multiple AppSync APIs into one endpoint.",
+    "resources": [
+      {
+        "title": "AppSync Documentation",
+        "url": "https://docs.aws.amazon.com/appsync/"
+      },
+      {
+        "title": "GraphQL Schema Design",
+        "url": "https://docs.aws.amazon.com/appsync/latest/devguide/designing-your-schema.html"
+      },
+      {
+        "title": "AppSync Pricing",
+        "url": "https://aws.amazon.com/appsync/pricing/"
+      },
+      {
+        "title": "Tutorials Dojo - AppSync Overview",
+        "url": "https://tutorialsdojo.com/aws-appsync/"
+      }
+    ]
+  },
+  "iotcore": {
+    "name": "IoT Core",
+    "fullName": "AWS IoT Core",
+    "tagline": "Device messaging",
+    "category": "edge",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Devices need to send messages to AWS, usually over MQTT.",
+    "summary": "IoT Core lets devices connect to AWS securely and exchange messages over MQTT, HTTPS or WebSockets.",
+    "keyPoints": [
+      "Managed MQTT broker for very large device fleets",
+      "Each device authenticates with its own X.509 certificate",
+      "Rules engine routes messages to Lambda, S3, Kinesis, DynamoDB and more",
+      "Device shadows hold the last known and desired state while a device is offline"
+    ],
+    "extendedDescription": "Devices publish to topics on the message broker. The rules engine uses SQL-like statements to filter messages and forward them to other AWS services without any servers in between. Device shadows are JSON documents that let apps read or set device state even when the device is disconnected. IoT policies control which topics a certificate may use. AWS IoT Greengrass extends processing to the device or a local gateway when latency or connectivity rules out the cloud.",
+    "resources": [
+      {
+        "title": "IoT Core Developer Guide",
+        "url": "https://docs.aws.amazon.com/iot/latest/developerguide/what-is-aws-iot.html"
+      },
+      {
+        "title": "Rules engine",
+        "url": "https://docs.aws.amazon.com/iot/latest/developerguide/iot-rules.html"
+      },
+      {
+        "title": "IoT Core FAQs",
+        "url": "https://aws.amazon.com/iot-core/faqs/"
+      }
+    ]
+  }
+}

@@ -2,99 +2,812 @@
   {
     "id": "serverless-web-app",
     "title": "Serverless web app",
+    "goal": "build",
     "summary": "A static front end plus an API with no servers to manage — the classic modern starter architecture.",
     "steps": [
-      { "service": "route53", "text": "Users resolve your domain (app.example.com) through Route 53, which points it at CloudFront with an alias record." },
-      { "service": "cloudfront", "text": "CloudFront serves the site from edge locations close to users and forwards /api calls to API Gateway." },
-      { "service": "s3", "text": "The single-page app's HTML, JS and images live in a private S3 bucket that only CloudFront may read (Origin Access Control)." },
-      { "service": "cognito", "links": [], "text": "Users sign in through a Cognito User Pool and receive a JWT to send with every API call." },
-      { "service": "apigateway", "links": ["cloudfront", "cognito"], "text": "API Gateway validates the Cognito token, applies throttling and invokes the backend." },
-      { "service": "lambda", "text": "Lambda runs the business logic per request — it scales to zero and you pay per invocation." },
-      { "service": "dynamodb", "text": "DynamoDB stores the data with millisecond reads at any scale; on-demand mode removes capacity planning." },
-      { "service": "cloudwatch", "links": ["lambda"], "text": "CloudWatch collects Lambda logs and metrics so you can alarm on errors and latency." }
-    ]
+      {
+        "service": "route53",
+        "text": "Users resolve your domain (app.example.com) through Route 53, which points it at CloudFront with an alias record."
+      },
+      {
+        "service": "cloudfront",
+        "text": "CloudFront serves the site from edge locations close to users and forwards /api calls to API Gateway."
+      },
+      {
+        "service": "s3",
+        "text": "The single-page app's HTML, JS and images live in a private S3 bucket that only CloudFront may read (Origin Access Control)."
+      },
+      {
+        "service": "cognito",
+        "links": [],
+        "text": "Users sign in through a Cognito User Pool and receive a JWT to send with every API call."
+      },
+      {
+        "service": "apigateway",
+        "links": [
+          "cloudfront",
+          "cognito"
+        ],
+        "text": "API Gateway validates the Cognito token, applies throttling and invokes the backend."
+      },
+      {
+        "service": "lambda",
+        "text": "Lambda runs the business logic per request — it scales to zero and you pay per invocation."
+      },
+      {
+        "service": "dynamodb",
+        "text": "DynamoDB stores the data with millisecond reads at any scale; on-demand mode removes capacity planning."
+      },
+      {
+        "service": "cloudwatch",
+        "links": [
+          "lambda"
+        ],
+        "text": "CloudWatch collects Lambda logs and metrics so you can alarm on errors and latency."
+      }
+    ],
+    "watchOut": "Cold starts add latency to the first request. If that matters, use provisioned concurrency, and remember that API Gateway has its own timeout."
   },
   {
     "id": "three-tier",
     "title": "Classic three-tier app",
+    "goal": "build",
     "summary": "Load balancer, auto-scaled servers and a managed database spread across Availability Zones.",
     "steps": [
-      { "service": "route53", "text": "A Route 53 alias record points your domain at the load balancer." },
-      { "service": "elb", "text": "An Application Load Balancer in public subnets terminates HTTPS and spreads requests across several AZs." },
-      { "service": "ec2", "text": "Web and app servers run on EC2 in private subnets — unreachable directly from the internet." },
-      { "service": "securitygroup", "links": ["ec2"], "text": "Security groups chain the tiers: the app tier only accepts traffic from the load balancer, the database only from the app tier." },
-      { "service": "autoscaling", "links": ["ec2"], "text": "An Auto Scaling group adds instances under load and replaces unhealthy ones automatically." },
-      { "service": "rds", "links": ["ec2"], "text": "RDS Multi-AZ runs the relational database with a synchronous standby in a second AZ for failover." },
-      { "service": "elasticache", "text": "ElastiCache keeps hot reads and user sessions in memory to offload the database." },
-      { "service": "natgateway", "links": ["ec2"], "text": "A NAT Gateway lets private instances download patches without being reachable from outside." }
-    ]
+      {
+        "service": "route53",
+        "text": "A Route 53 alias record points your domain at the load balancer."
+      },
+      {
+        "service": "elb",
+        "text": "An Application Load Balancer in public subnets terminates HTTPS and spreads requests across several AZs."
+      },
+      {
+        "service": "ec2",
+        "text": "Web and app servers run on EC2 in private subnets — unreachable directly from the internet."
+      },
+      {
+        "service": "securitygroup",
+        "links": [
+          "ec2"
+        ],
+        "text": "Security groups chain the tiers: the app tier only accepts traffic from the load balancer, the database only from the app tier."
+      },
+      {
+        "service": "autoscaling",
+        "links": [
+          "ec2"
+        ],
+        "text": "An Auto Scaling group adds instances under load and replaces unhealthy ones automatically."
+      },
+      {
+        "service": "rds",
+        "links": [
+          "ec2"
+        ],
+        "text": "RDS Multi-AZ runs the relational database with a synchronous standby in a second AZ for failover."
+      },
+      {
+        "service": "elasticache",
+        "text": "ElastiCache keeps hot reads and user sessions in memory to offload the database."
+      },
+      {
+        "service": "natgateway",
+        "links": [
+          "ec2"
+        ],
+        "text": "A NAT Gateway lets private instances download patches without being reachable from outside."
+      }
+    ],
+    "watchOut": "Multi-AZ RDS protects against losing a zone, but the standby does not serve reads. For read scaling, add read replicas."
   },
   {
     "id": "event-driven",
     "title": "Event-driven processing",
+    "goal": "build",
     "summary": "Decouple producers from consumers so each piece scales and fails independently.",
     "steps": [
-      { "service": "s3", "text": "A user uploads a file to S3." },
-      { "service": "eventbridge", "text": "S3 emits an \"Object Created\" event to EventBridge, where rules match on bucket and prefix." },
-      { "service": "sqs", "text": "SQS buffers the work so traffic spikes never overwhelm consumers; failed messages land in a dead-letter queue." },
-      { "service": "lambda", "text": "Lambda polls the queue in batches and scales the number of consumers automatically." },
-      { "service": "stepfunctions", "text": "Multi-step jobs run as a Step Functions workflow with retries, branching and waits — no glue code." },
-      { "service": "dynamodb", "text": "The workflow records results and job status in DynamoDB." },
-      { "service": "sns", "links": ["stepfunctions"], "text": "SNS notifies users and downstream systems when the job finishes." }
-    ]
+      {
+        "service": "s3",
+        "text": "A user uploads a file to S3."
+      },
+      {
+        "service": "eventbridge",
+        "text": "S3 emits an \"Object Created\" event to EventBridge, where rules match on bucket and prefix."
+      },
+      {
+        "service": "sqs",
+        "text": "SQS buffers the work so traffic spikes never overwhelm consumers; failed messages land in a dead-letter queue."
+      },
+      {
+        "service": "lambda",
+        "text": "Lambda polls the queue in batches and scales the number of consumers automatically."
+      },
+      {
+        "service": "stepfunctions",
+        "text": "Multi-step jobs run as a Step Functions workflow with retries, branching and waits — no glue code."
+      },
+      {
+        "service": "dynamodb",
+        "text": "The workflow records results and job status in DynamoDB."
+      },
+      {
+        "service": "sns",
+        "links": [
+          "stepfunctions"
+        ],
+        "text": "SNS notifies users and downstream systems when the job finishes."
+      }
+    ],
+    "watchOut": "Messages can arrive more than once, so make consumers idempotent: processing the same message twice must do no harm."
   },
   {
     "id": "data-lake",
     "title": "Data lake & analytics",
-    "summary": "Stream raw data into S3, catalog it, then query it ad hoc or in a warehouse.",
+    "goal": "data",
+    "summary": "Stream raw data into S3, catalog it, control access, then query it ad hoc or in a warehouse.",
     "steps": [
-      { "service": "kinesis", "text": "Clickstream or IoT events stream into Kinesis Data Streams in real time." },
-      { "service": "s3", "text": "Kinesis Data Firehose lands the raw data in an S3 data lake, partitioned by date." },
-      { "service": "glue", "text": "Glue crawlers infer schemas into the Data Catalog; Glue jobs clean the data and convert it to Parquet." },
-      { "service": "athena", "text": "Athena runs ad-hoc SQL directly on S3 using the catalog — you pay per terabyte scanned." },
-      { "service": "redshift", "links": ["glue"], "text": "Curated data is loaded into Redshift for fast, repeated BI dashboards." },
-      { "service": "macie", "links": ["s3"], "text": "Macie scans the lake for personal data so it can be masked or locked down." }
-    ]
+      {
+        "service": "kinesis",
+        "text": "Clickstream or IoT events stream into Kinesis Data Streams in real time."
+      },
+      {
+        "service": "firehose",
+        "text": "Data Firehose reads the stream, buffers it and converts records to Parquet, with no code to run."
+      },
+      {
+        "service": "s3",
+        "text": "Files land in an S3 data lake, partitioned by date so that queries can skip what they do not need."
+      },
+      {
+        "service": "glue",
+        "text": "Glue crawlers record the table schemas in the Data Catalog, and Glue jobs clean and join the data."
+      },
+      {
+        "service": "lakeformation",
+        "text": "Lake Formation grants each team access to only the tables, columns and rows they need."
+      },
+      {
+        "service": "athena",
+        "links": [
+          "glue",
+          "s3"
+        ],
+        "text": "Athena runs ad-hoc SQL directly on S3 using the catalog, and you pay per terabyte scanned."
+      },
+      {
+        "service": "redshift",
+        "links": [
+          "glue"
+        ],
+        "text": "Curated data is loaded into Redshift for fast, repeated queries."
+      },
+      {
+        "service": "quicksight",
+        "links": [
+          "athena",
+          "redshift"
+        ],
+        "text": "Business users explore the results in Quick Sight dashboards."
+      },
+      {
+        "service": "macie",
+        "links": [
+          "s3"
+        ],
+        "text": "Macie scans the lake for personal data so that it can be masked or locked down."
+      }
+    ],
+    "watchOut": "Thousands of tiny files make Athena slow and costly. Let Firehose buffer into larger files, and store them as Parquet."
   },
   {
     "id": "container-cicd",
     "title": "Container CI/CD",
+    "goal": "build",
     "summary": "From git push to a running container, with safe, gradual deployments.",
     "steps": [
-      { "service": "codepipeline", "text": "A push to the main branch starts CodePipeline." },
-      { "service": "codebuild", "text": "CodeBuild runs the tests and builds a Docker image." },
-      { "service": "ecr", "text": "The image is pushed to ECR and scanned for known vulnerabilities." },
-      { "service": "codedeploy", "links": ["codepipeline"], "text": "CodeDeploy starts a blue/green deployment, shifting traffic to the new version gradually." },
-      { "service": "ecs", "links": ["codedeploy", "ecr"], "text": "ECS launches tasks from the new image and keeps the desired count healthy." },
-      { "service": "fargate", "text": "Tasks run on Fargate — no EC2 instances to patch or scale." },
-      { "service": "cloudwatch", "links": ["ecs"], "text": "CloudWatch alarms watch the new version and can trigger an automatic rollback." }
-    ]
+      {
+        "service": "codepipeline",
+        "text": "A push to the main branch starts CodePipeline."
+      },
+      {
+        "service": "codebuild",
+        "text": "CodeBuild runs the tests and builds a Docker image."
+      },
+      {
+        "service": "ecr",
+        "text": "The image is pushed to ECR and scanned for known vulnerabilities."
+      },
+      {
+        "service": "codedeploy",
+        "links": [
+          "codepipeline"
+        ],
+        "text": "CodeDeploy starts a blue/green deployment, shifting traffic to the new version gradually."
+      },
+      {
+        "service": "ecs",
+        "links": [
+          "codedeploy",
+          "ecr"
+        ],
+        "text": "ECS launches tasks from the new image and keeps the desired count healthy."
+      },
+      {
+        "service": "fargate",
+        "text": "Tasks run on Fargate — no EC2 instances to patch or scale."
+      },
+      {
+        "service": "cloudwatch",
+        "links": [
+          "ecs"
+        ],
+        "text": "CloudWatch alarms watch the new version and can trigger an automatic rollback."
+      }
+    ],
+    "watchOut": "Fargate costs more per vCPU than EC2. For large, steady workloads, EC2 with Savings Plans may be cheaper."
   },
   {
     "id": "hybrid-network",
     "title": "Hybrid & multi-VPC network",
+    "goal": "network",
     "summary": "Connect a data center to many VPCs through one hub instead of a mesh of links.",
     "steps": [
-      { "service": "directconnect", "text": "A dedicated Direct Connect link carries steady, high-volume traffic from the data center." },
-      { "service": "vpngateway", "links": [], "text": "A Site-to-Site VPN over the internet adds an encrypted backup path that can be up in minutes." },
-      { "service": "transitgateway", "links": ["directconnect", "vpngateway"], "text": "Transit Gateway is the hub: on-premises links and every VPC attach once, and route tables decide who talks to whom." },
-      { "service": "vpc", "text": "Each workload gets its own VPC attached to the hub — isolated by default, connected on purpose." },
-      { "service": "subnet", "text": "Workloads sit in private subnets spread across Availability Zones." },
-      { "service": "nacl", "text": "Network ACLs add a stateless subnet-level filter on top of security groups." }
-    ]
+      {
+        "service": "directconnect",
+        "text": "A dedicated Direct Connect link carries steady, high-volume traffic from the data center."
+      },
+      {
+        "service": "vpngateway",
+        "links": [],
+        "text": "A Site-to-Site VPN over the internet adds an encrypted backup path that can be up in minutes."
+      },
+      {
+        "service": "transitgateway",
+        "links": [
+          "directconnect",
+          "vpngateway"
+        ],
+        "text": "Transit Gateway is the hub: on-premises links and every VPC attach once, and route tables decide who talks to whom."
+      },
+      {
+        "service": "vpc",
+        "text": "Each workload gets its own VPC attached to the hub — isolated by default, connected on purpose."
+      },
+      {
+        "service": "subnet",
+        "text": "Workloads sit in private subnets spread across Availability Zones."
+      },
+      {
+        "service": "nacl",
+        "text": "Network ACLs add a stateless subnet-level filter on top of security groups."
+      }
+    ],
+    "watchOut": "Direct Connect is not encrypted by default. If encryption is required, add MACsec or run a VPN over the link."
   },
   {
     "id": "security-baseline",
     "title": "Account security baseline",
+    "goal": "security",
     "summary": "Guardrails, audit trails and threat detection every AWS environment should start with.",
     "steps": [
-      { "service": "organizations", "text": "Organizations groups accounts; Service Control Policies set guardrails no one in an account can exceed." },
-      { "service": "iam", "text": "IAM roles grant least-privilege, temporary access — no long-lived access keys." },
-      { "service": "cloudtrail", "links": ["organizations"], "text": "An organization trail records every API call in every account to a central S3 bucket." },
-      { "service": "config", "links": [], "text": "Config tracks how resources change over time and flags anything that breaks your rules." },
-      { "service": "guardduty", "links": ["cloudtrail"], "text": "GuardDuty analyzes CloudTrail, VPC Flow Logs and DNS logs for threats like crypto-mining or leaked keys." },
-      { "service": "eventbridge", "text": "Findings flow to EventBridge to alert the team or trigger automated remediation." },
-      { "service": "kms", "links": [], "text": "KMS keys encrypt data at rest across S3, EBS, RDS and more, with every key use logged." }
-    ]
+      {
+        "service": "organizations",
+        "text": "Organizations groups accounts; Service Control Policies set guardrails no one in an account can exceed."
+      },
+      {
+        "service": "iam",
+        "text": "IAM roles grant least-privilege, temporary access — no long-lived access keys."
+      },
+      {
+        "service": "cloudtrail",
+        "links": [
+          "organizations"
+        ],
+        "text": "An organization trail records every API call in every account to a central S3 bucket."
+      },
+      {
+        "service": "config",
+        "links": [],
+        "text": "Config tracks how resources change over time and flags anything that breaks your rules."
+      },
+      {
+        "service": "guardduty",
+        "links": [
+          "cloudtrail"
+        ],
+        "text": "GuardDuty analyzes CloudTrail, VPC Flow Logs and DNS logs for threats like crypto-mining or leaked keys."
+      },
+      {
+        "service": "eventbridge",
+        "text": "Findings flow to EventBridge to alert the team or trigger automated remediation."
+      },
+      {
+        "service": "kms",
+        "links": [],
+        "text": "KMS keys encrypt data at rest across S3, EBS, RDS and more, with every key use logged."
+      }
+    ],
+    "watchOut": "SCPs never grant permissions, and they do not apply to the management account. Keep workloads out of that account."
+  },
+  {
+    "id": "multi-region-dr",
+    "title": "Multi-Region disaster recovery",
+    "goal": "resilience",
+    "summary": "Keep running when a whole Region fails, using a warm standby with replicated data.",
+    "steps": [
+      {
+        "service": "route53",
+        "text": "Health checks watch the primary Region. When it fails, DNS failover sends users to the standby Region."
+      },
+      {
+        "service": "elb",
+        "text": "Each Region has its own load balancer, so the standby is ready to take traffic."
+      },
+      {
+        "service": "ec2",
+        "text": "A small copy of the application runs in the standby Region all the time. That is what makes this warm standby rather than pilot light."
+      },
+      {
+        "service": "autoscaling",
+        "links": [
+          "ec2"
+        ],
+        "text": "After failover, Auto Scaling grows the standby to full size."
+      },
+      {
+        "service": "aurora",
+        "links": [
+          "ec2"
+        ],
+        "text": "Aurora Global Database replicates to the standby, usually with less than a second of lag, and can be promoted in about a minute."
+      },
+      {
+        "service": "s3",
+        "links": [
+          "ec2"
+        ],
+        "text": "Cross-Region Replication keeps uploads and static files in both Regions."
+      },
+      {
+        "service": "backup",
+        "links": [
+          "aurora"
+        ],
+        "text": "AWS Backup copies recovery points to the second Region and a separate account. Replication alone would copy a deletion or corruption too."
+      },
+      {
+        "service": "arc",
+        "links": [
+          "route53"
+        ],
+        "text": "Application Recovery Controller provides failover switches that work even if the primary Region's control plane does not."
+      },
+      {
+        "service": "fis",
+        "links": [
+          "ec2"
+        ],
+        "text": "Fault Injection Service rehearses the failure, so you know your real recovery time."
+      }
+    ],
+    "watchOut": "Match the strategy to the target. Backup and restore takes hours, pilot light takes tens of minutes, warm standby takes minutes and active-active is close to zero. Cost rises in the same order."
+  },
+  {
+    "id": "private-access",
+    "title": "Private access to AWS services",
+    "goal": "network",
+    "summary": "Let servers in private subnets use AWS services without any path to the internet.",
+    "steps": [
+      {
+        "service": "subnet",
+        "text": "The application runs in a private subnet with no route to an internet gateway or NAT gateway."
+      },
+      {
+        "service": "ec2",
+        "text": "Instances have only private IP addresses."
+      },
+      {
+        "service": "privatelink",
+        "text": "A gateway endpoint adds a free route to S3. Interface endpoints give other services a private IP in your subnet."
+      },
+      {
+        "service": "s3",
+        "text": "The bucket policy accepts requests only from that endpoint, using the aws:SourceVpce condition."
+      },
+      {
+        "service": "secretsmanager",
+        "links": [
+          "privatelink"
+        ],
+        "text": "Database credentials are fetched through an interface endpoint."
+      },
+      {
+        "service": "kms",
+        "links": [
+          "privatelink"
+        ],
+        "text": "Decryption calls to KMS also stay on private addresses."
+      },
+      {
+        "service": "systemsmanager",
+        "links": [
+          "privatelink",
+          "ec2"
+        ],
+        "text": "Session Manager gives administrators a shell without SSH ports or bastion hosts."
+      }
+    ],
+    "watchOut": "Interface endpoints cost money per zone and per hour. With many VPCs, share them from one central VPC. Gateway endpoints cannot be used from on premises."
+  },
+  {
+    "id": "rag-assistant",
+    "title": "AI assistant on your own documents",
+    "goal": "data",
+    "summary": "Retrieval-augmented generation (RAG): a model answers from your documents instead of guessing.",
+    "steps": [
+      {
+        "service": "s3",
+        "text": "Policies, manuals and other documents are uploaded to an S3 bucket."
+      },
+      {
+        "service": "bedrock",
+        "text": "A Bedrock Knowledge Base splits the documents, creates embeddings and keeps them in sync."
+      },
+      {
+        "service": "opensearch",
+        "text": "OpenSearch Serverless stores the vectors and finds the passages closest in meaning to a question."
+      },
+      {
+        "service": "cognito",
+        "links": [],
+        "text": "Employees sign in, and their group decides which documents they may see."
+      },
+      {
+        "service": "apigateway",
+        "links": [
+          "cognito"
+        ],
+        "text": "API Gateway accepts the question and checks the token."
+      },
+      {
+        "service": "lambda",
+        "links": [
+          "apigateway"
+        ],
+        "text": "Lambda asks the knowledge base, which retrieves passages and has a model write an answer with sources."
+      },
+      {
+        "service": "agentcore",
+        "links": [
+          "lambda",
+          "bedrock"
+        ],
+        "text": "If the assistant should also act, such as opening a ticket, AgentCore runs the agent with controlled access to tools."
+      },
+      {
+        "service": "cloudwatch",
+        "links": [
+          "bedrock"
+        ],
+        "text": "CloudWatch records latency, token use and errors. Guardrails in Bedrock block unsafe input and output."
+      }
+    ],
+    "watchOut": "RAG fits facts that change often. Fine-tuning fits style and format. If an exam question mentions up-to-date company data, RAG is almost always the answer."
+  },
+  {
+    "id": "streaming-analytics",
+    "title": "Real-time fraud alerts",
+    "goal": "data",
+    "summary": "Score payments while they happen, alert within seconds and keep the history for analysis.",
+    "steps": [
+      {
+        "service": "apigateway",
+        "text": "Payment events arrive through an API."
+      },
+      {
+        "service": "kinesis",
+        "text": "Kinesis Data Streams keeps them in order per card and lets several consumers read the same data."
+      },
+      {
+        "service": "lambda",
+        "text": "A function reads each batch and calculates simple signals, such as spending speed."
+      },
+      {
+        "service": "sagemaker",
+        "text": "A SageMaker AI endpoint returns a fraud score within milliseconds."
+      },
+      {
+        "service": "dynamodb",
+        "links": [
+          "lambda"
+        ],
+        "text": "Scores and card state are written to DynamoDB for instant lookup."
+      },
+      {
+        "service": "eventbridge",
+        "links": [
+          "lambda"
+        ],
+        "text": "High scores become events, and rules decide what happens next."
+      },
+      {
+        "service": "sns",
+        "text": "SNS alerts the customer and the fraud team."
+      },
+      {
+        "service": "firehose",
+        "links": [
+          "kinesis"
+        ],
+        "text": "Meanwhile, Data Firehose reads the same stream and stores everything in S3."
+      },
+      {
+        "service": "s3",
+        "text": "The archive is used to retrain the model and to answer auditors."
+      }
+    ],
+    "watchOut": "Kinesis suits this because two consumers read the same records. With SQS, a message is gone once one consumer has processed it."
+  },
+  {
+    "id": "migrate-datacenter",
+    "title": "Move a data center to AWS",
+    "goal": "move",
+    "summary": "Servers, databases and files each take their own route into the cloud.",
+    "steps": [
+      {
+        "service": "transform",
+        "text": "AWS Transform discovers what you have, maps dependencies and groups servers into migration waves."
+      },
+      {
+        "service": "directconnect",
+        "links": [],
+        "text": "A Direct Connect link carries replication traffic without crowding the office internet line."
+      },
+      {
+        "service": "mgn",
+        "links": [
+          "transform",
+          "directconnect"
+        ],
+        "text": "Transform MGN replicates servers block by block and allows test launches before cutover. This is rehosting."
+      },
+      {
+        "service": "ec2",
+        "text": "At cutover the servers start as EC2 instances, usually after minutes of downtime."
+      },
+      {
+        "service": "dms",
+        "links": [
+          "directconnect"
+        ],
+        "text": "DMS copies the databases and then streams changes until you are ready to switch."
+      },
+      {
+        "service": "aurora",
+        "text": "Oracle or SQL Server schemas are converted for Aurora PostgreSQL, which removes the license cost. This is replatforming."
+      },
+      {
+        "service": "datasync",
+        "links": [
+          "directconnect"
+        ],
+        "text": "DataSync moves file shares, checks every file and copies only the changes on later runs."
+      },
+      {
+        "service": "fsx",
+        "text": "Windows shares land on FSx for Windows File Server with their permissions intact."
+      },
+      {
+        "service": "computeoptimizer",
+        "links": [
+          "ec2"
+        ],
+        "text": "After a few weeks, Compute Optimizer shows which servers were sized too generously."
+      }
+    ],
+    "watchOut": "Learn the seven strategies: retire, retain, rehost, relocate, repurchase, replatform and refactor. Questions describe the situation and expect you to name the strategy."
+  },
+  {
+    "id": "landing-zone",
+    "title": "Multi-account landing zone",
+    "goal": "security",
+    "summary": "Give every team its own account while security, network and billing stay central.",
+    "steps": [
+      {
+        "service": "organizations",
+        "text": "Accounts are grouped into organizational units such as security, infrastructure, production and sandbox."
+      },
+      {
+        "service": "controltower",
+        "text": "Control Tower builds the landing zone, applies guardrails and creates new accounts from a template."
+      },
+      {
+        "service": "identitycenter",
+        "text": "Staff sign in once and choose an account and role. No IAM users are needed."
+      },
+      {
+        "service": "ram",
+        "links": [
+          "organizations"
+        ],
+        "text": "The network account shares subnets and a transit gateway, so teams do not build their own."
+      },
+      {
+        "service": "transitgateway",
+        "text": "All VPCs connect through the shared transit gateway."
+      },
+      {
+        "service": "networkfirewall",
+        "text": "Outbound traffic passes through a central inspection VPC."
+      },
+      {
+        "service": "securityhub",
+        "links": [
+          "organizations"
+        ],
+        "text": "A security account collects findings from every other account."
+      },
+      {
+        "service": "cloudtrail",
+        "links": [
+          "organizations"
+        ],
+        "text": "An organization trail writes to a log archive account that nobody can edit."
+      },
+      {
+        "service": "budgets",
+        "links": [
+          "organizations"
+        ],
+        "text": "Each account gets a budget, and consolidated billing shares volume discounts."
+      }
+    ],
+    "watchOut": "The account is the strongest isolation boundary in AWS. When a question asks how to separate teams or limit the damage of a mistake, separate accounts usually beat separate VPCs."
+  },
+  {
+    "id": "global-low-latency",
+    "title": "Fast for users worldwide",
+    "goal": "resilience",
+    "summary": "An active-active application that answers from the nearest Region.",
+    "steps": [
+      {
+        "service": "cloudfront",
+        "text": "CloudFront caches images, scripts and cacheable API responses close to every user."
+      },
+      {
+        "service": "waf",
+        "links": [
+          "cloudfront"
+        ],
+        "text": "WAF filters attacks at the edge, before they reach any Region."
+      },
+      {
+        "service": "route53",
+        "links": [
+          "cloudfront"
+        ],
+        "text": "Latency-based routing sends dynamic requests to the Region that answers fastest."
+      },
+      {
+        "service": "apigateway",
+        "text": "Each Region runs its own regional API."
+      },
+      {
+        "service": "lambda",
+        "text": "The same functions are deployed everywhere."
+      },
+      {
+        "service": "dynamodb",
+        "text": "DynamoDB global tables let every Region read and write locally, and replicate changes to the others."
+      },
+      {
+        "service": "dax",
+        "links": [
+          "lambda",
+          "dynamodb"
+        ],
+        "text": "DAX brings reads of popular items down to microseconds."
+      }
+    ],
+    "watchOut": "By default, global tables settle conflicting writes with last writer wins. Design so that one user's data is normally written in one Region."
+  },
+  {
+    "id": "cut-the-bill",
+    "title": "Cut the bill",
+    "goal": "move",
+    "summary": "A practical order for bringing AWS costs down without hurting performance.",
+    "steps": [
+      {
+        "service": "costexplorer",
+        "text": "Start with where the money goes, by service, account and tag."
+      },
+      {
+        "service": "trustedadvisor",
+        "text": "Remove waste first: idle load balancers, unattached disks and unused addresses."
+      },
+      {
+        "service": "computeoptimizer",
+        "text": "Then right-size. Doing this before committing avoids locking in the wrong size."
+      },
+      {
+        "service": "autoscaling",
+        "text": "Match capacity to demand, and run fault-tolerant work on Spot Instances."
+      },
+      {
+        "service": "savingsplans",
+        "text": "Commit to a Savings Plan for the steady baseline that remains."
+      },
+      {
+        "service": "s3",
+        "links": [],
+        "text": "Lifecycle rules or Intelligent-Tiering move data nobody reads to cheaper storage classes."
+      },
+      {
+        "service": "privatelink",
+        "links": [
+          "s3"
+        ],
+        "text": "Gateway endpoints take S3 and DynamoDB traffic off the NAT gateway and its per-gigabyte charge."
+      },
+      {
+        "service": "budgets",
+        "links": [
+          "costexplorer"
+        ],
+        "text": "Set budgets with alerts, so the savings last."
+      }
+    ],
+    "watchOut": "Order matters: remove, right-size, scale, then commit. An exam answer that buys a commitment first is usually the trap."
+  },
+  {
+    "id": "document-pipeline",
+    "title": "Read documents automatically",
+    "goal": "data",
+    "summary": "Turn scanned invoices into database records with managed AI services.",
+    "steps": [
+      {
+        "service": "transferfamily",
+        "text": "Suppliers send PDF invoices by SFTP, as they always have."
+      },
+      {
+        "service": "s3",
+        "text": "Files land in an S3 bucket."
+      },
+      {
+        "service": "eventbridge",
+        "text": "The upload raises an event."
+      },
+      {
+        "service": "stepfunctions",
+        "text": "A workflow coordinates the steps and retries those that fail."
+      },
+      {
+        "service": "textract",
+        "text": "Textract extracts supplier, amounts and line items, with a confidence score for each."
+      },
+      {
+        "service": "comprehend",
+        "links": [
+          "textract"
+        ],
+        "text": "Comprehend finds personal data that needs redacting."
+      },
+      {
+        "service": "dynamodb",
+        "links": [
+          "stepfunctions"
+        ],
+        "text": "Results are saved. Low-confidence documents wait for a person to check them."
+      },
+      {
+        "service": "sns",
+        "links": [
+          "stepfunctions"
+        ],
+        "text": "The finance team is notified."
+      }
+    ],
+    "watchOut": "Prefer a ready-made AI service over training a model whenever the task is common. Least operational effort is the phrase to look for."
   }
 ]

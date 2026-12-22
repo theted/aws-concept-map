@@ -1,22 +1,41 @@
+import { MODES } from '../config/facets';
+import { GROUPINGS } from '../config/groupings';
 import { clampStep, findTour } from '../data/tours';
 import type { AppState } from '../types';
 import type { AppContext } from './context';
 import type { Store } from './store';
-import { isStepChangeOnly, parseHash, sameRoute, toHash, type Route } from './url';
+import { EMPTY_ROUTE, isMinorChange, parseHash, sameRoute, toHash, type Route } from './url';
 
-const routeOf = ({ selected, tour }: AppState): Route => ({ service: selected, tour });
+const routeOf = ({ selected, tour, comparison, mode, grouping, exam }: AppState): Route => ({
+  service: selected,
+  tour,
+  comparison,
+  mode,
+  grouping,
+  exam,
+});
 
 /** Drops unknown ids so a stale or hand-edited link falls back to the overview. */
 export const sanitizeRoute = (route: Route, ctx: AppContext): Route => {
   const tour = findTour(ctx.tours, route.tour?.id);
-  if (tour && route.tour) return { service: null, tour: { id: tour.id, step: clampStep(tour, route.tour.step) } };
-  return { service: route.service && ctx.services[route.service] ? route.service : null, tour: null };
+  const comparison = ctx.comparisons.find(({ id }) => id === route.comparison);
+  // A dropped tour or comparison should not leave its mode behind.
+  const lostContent = (route.tour && !tour) || (route.comparison && !comparison);
+  return {
+    service: route.service && Object.hasOwn(ctx.services, route.service) ? route.service : null,
+    tour: tour && route.tour ? { id: tour.id, step: clampStep(tour, route.tour.step) } : null,
+    comparison: comparison?.id ?? null,
+    mode: !lostContent && Object.hasOwn(MODES, route.mode) ? route.mode : EMPTY_ROUTE.mode,
+    grouping: Object.hasOwn(GROUPINGS, route.grouping) ? route.grouping : EMPTY_ROUTE.grouping,
+    exam: ctx.exams.find(({ id }) => id === route.exam)?.id ?? null,
+  };
 };
 
-const routePatch = (route: Route): Partial<AppState> => ({
-  selected: route.service,
-  tour: route.tour,
+const routePatch = ({ service, ...rest }: Route): Partial<AppState> => ({
+  ...rest,
+  selected: service,
   focusedEdge: null,
+  guideOpen: rest.mode !== EMPTY_ROUTE.mode,
 });
 
 const urlFor = (route: Route): string => `${window.location.pathname}${window.location.search}${toHash(route)}`;
@@ -28,7 +47,8 @@ export const connectRouter = (store: Store<AppState>, ctx: AppContext): void => 
   const applyUrl = (): void => {
     syncingFromUrl = true;
     const route = sanitizeRoute(parseHash(window.location.hash), ctx);
-    store.set(routePatch(route));
+    // As in `setExam`: a quiz does not survive a change of exam.
+    store.set(({ exam }) => ({ ...routePatch(route), ...(exam !== route.exam && { quiz: null }) }));
     syncingFromUrl = false;
     history.replaceState(null, '', urlFor(route));
   };
@@ -37,7 +57,7 @@ export const connectRouter = (store: Store<AppState>, ctx: AppContext): void => 
     const next = routeOf(state);
     const before = routeOf(prev);
     if (syncingFromUrl || sameRoute(next, before)) return;
-    if (isStepChangeOnly(before, next)) history.replaceState(null, '', urlFor(next));
+    if (isMinorChange(before, next)) history.replaceState(null, '', urlFor(next));
     else history.pushState(null, '', urlFor(next));
   });
 

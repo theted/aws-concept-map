@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { baseState, fixtureContext as ctx } from '../test/fixtures';
+import type { AppState, Quiz } from '../types';
 import { deriveMapView } from './derive';
+import { createQuiz } from './quiz';
 
 const statusOf = (state: ReturnType<typeof baseState>, id: string) => deriveMapView(state, ctx).tiles.get(id)!;
 const edgeIds = (state: ReturnType<typeof baseState>) => deriveMapView(state, ctx).edges.map(({ id }) => id);
@@ -82,10 +84,77 @@ describe('deriveMapView — tour', () => {
     ]);
   });
 
-  it('ignores hover and selection while touring', () => {
+  it('ignores hover while touring', () => {
     expect(edgeIds(baseState({ tour: { id: 'api', step: 3 }, hovered: 's3' }))).toEqual([
       'tour:apigw->lambda',
       'tour:lambda->ddb',
     ]);
+  });
+});
+
+describe('deriveMapView: layers', () => {
+  it('shows a service opened on top of a tour with its own links', () => {
+    const state = baseState({ tour: { id: 'api', step: 1 }, selected: 'iam' });
+    expect(edgeIds(state)).toEqual(['iam->lambda']);
+    expect(statusOf(state, 'apigw').step).toBeNull();
+  });
+});
+
+describe('deriveMapView: grouping and exam filter', () => {
+  it('places tiles in the zones of the grouping', () => {
+    const zone = (grouping: AppState['grouping'], id: string) => deriveMapView(baseState({ grouping }), ctx).zones.get(id);
+    expect(zone('architecture', 'lambda')).toBe('compute');
+    expect(zone('scope', 's3')).toBe('global');
+    expect(zone('management', 's3')).toBe('control');
+    expect(['iam', 'ddb', 'apigw', 's3'].map((id) => zone('exam', id))).toEqual([
+      'foundational',
+      'associate',
+      'professional',
+      'beyond',
+    ]);
+  });
+
+  it('hides services outside the exam, and links to them', () => {
+    const state = baseState({ exam: 'clf', selected: 'lambda' });
+    expect(statusOf(state, 'ddb').hidden).toBe(true);
+    expect(statusOf(state, 'iam').hidden).toBe(false);
+    expect(edgeIds(state)).toEqual(['iam->lambda']);
+  });
+
+  it('keeps what the user is working with', () => {
+    expect(statusOf(baseState({ exam: 'clf', selected: 's3' }), 's3').hidden).toBe(false);
+    expect(statusOf(baseState({ exam: 'clf', tour: { id: 'api', step: 0 } }), 'ddb').hidden).toBe(false);
+    expect(statusOf(baseState({ exam: 'clf', comparison: 'stores' }), 's3').hidden).toBe(false);
+  });
+});
+
+describe('deriveMapView: comparison', () => {
+  it('highlights the candidates and dims the rest', () => {
+    const state = baseState({ mode: 'compare', comparison: 'stores' });
+    expect(statusOf(state, 'ddb')).toMatchObject({ preview: true, dimmed: false });
+    expect(statusOf(state, 'lambda').dimmed).toBe(true);
+  });
+});
+
+describe('deriveMapView: practice', () => {
+  const playing = (quiz: Partial<Quiz> = {}, rest: Partial<AppState> = {}) =>
+    baseState({ mode: 'practice', quiz: { ...createQuiz([0, 1]), ...quiz }, ...rest });
+
+  it('gives nothing away before an answer, even on hover', () => {
+    const view = deriveMapView(playing({}, { hovered: 'lambda' }), ctx);
+    expect(view.edges).toEqual([]);
+    expect([...view.tiles.values()].every((t) => !t.dimmed && !t.preview && !t.verdict)).toBe(true);
+  });
+
+  it('narrows to the category on a hint', () => {
+    expect(statusOf(playing({ hint: true }), 'lambda').dimmed).toBe(false);
+    expect(statusOf(playing({ hint: true }), 's3').dimmed).toBe(true);
+  });
+
+  it('marks the right answer and a wrong pick', () => {
+    const state = playing({ picked: 's3' });
+    expect(statusOf(state, 'lambda').verdict).toBe('right');
+    expect(statusOf(state, 's3').verdict).toBe('wrong');
+    expect(statusOf(state, 'iam')).toMatchObject({ verdict: null, dimmed: true });
   });
 });

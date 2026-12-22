@@ -1,55 +1,7 @@
-/* Tour cards (intro) */
-.tour-list {
-    display: grid;
-    gap: 8px;
-}
-
-.tour-card {
-    display: grid;
-    gap: 3px;
-    width: 100%;
-    padding: 11px 13px;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    text-align: left;
-    transition: border-color var(--dur-fast), background var(--dur-fast);
-}
-
-.tour-card:hover {
-    border-color: var(--border-strong);
-    background: var(--surface-3);
-}
-
-.tour-card-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.tour-card-title {
-    font-size: 13.5px;
-    font-weight: 600;
-}
-
-.tour-card-meta {
-    flex: none;
-    font-size: 11px;
-    color: var(--text-faint);
-}
-
-.tour-card-summary {
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--text-muted);
-}
-
 /* Tour view */
 .progress {
     height: 4px;
     margin: 16px 0 6px;
-    border-radius: 999px;
     background: var(--surface-3);
     overflow: hidden;
 }
@@ -57,7 +9,6 @@
 .progress span {
     display: block;
     height: 100%;
-    border-radius: inherit;
     background: var(--accent);
     transition: width var(--dur-slow) var(--ease);
 }
@@ -111,16 +62,16 @@
 }
 
 .step-name {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 14.5px;
+    font-weight: 620;
     color: var(--text-muted);
 }
 
 .step-text {
     margin-top: 2px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.55;
-    color: var(--text-faint);
+    color: var(--text-muted);
 }
 
 .step.is-done .step-num {
@@ -140,24 +91,15 @@
 
 .step.is-current .step-text {
     color: var(--text);
-    font-size: 13.5px;
+    font-size: 14px;
 }
 
 .step-head:hover .step-name {
     color: var(--text);
 }
 
-.text-btn {
+.step .text-btn {
     margin-top: 6px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--text-muted);
-}
-
-.text-btn:hover {
-    color: var(--text);
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }
 
 .tour-nav {
@@ -168,9 +110,7 @@
     gap: 10px;
     padding: 12px 22px;
     border-top: 1px solid var(--border);
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--surface);
 }
 
 .tour-nav .btn {

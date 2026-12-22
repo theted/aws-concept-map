@@ -1,0 +1,459 @@
+{
+  "cloudwatch": {
+    "name": "CloudWatch",
+    "fullName": "Amazon CloudWatch",
+    "tagline": "Metrics, logs, alarms",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need metrics, logs or an alarm. It answers how the system is doing.",
+    "summary": "CloudWatch collects metrics, logs, and events from AWS resources.",
+    "keyPoints": [
+      "Metrics from AWS services",
+      "Create alarms and dashboards",
+      "Collect and analyze logs",
+      "Set up automated actions"
+    ],
+    "extendedDescription": "CloudWatch Metrics: standard metrics (free, 5-min intervals), detailed monitoring (1-min, additional cost), custom metrics (up to 1-second resolution). Alarms can trigger SNS notifications, Auto Scaling actions, or EC2 actions. Composite alarms combine multiple alarms. Logs: collected via CloudWatch agent, Lambda, or API. Log Insights provides SQL-like queries. Metric filters extract metrics from logs. Logs can be exported to S3 or streamed to Kinesis. Dashboards visualize metrics across accounts/regions. Container Insights monitors ECS/EKS. Application Insights auto-detects problems. Synthetics creates canaries for endpoint monitoring. Contributor Insights analyzes high-cardinality data.",
+    "resources": [
+      {
+        "title": "CloudWatch Documentation",
+        "url": "https://docs.aws.amazon.com/cloudwatch/"
+      },
+      {
+        "title": "CloudWatch Metrics",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html"
+      },
+      {
+        "title": "CloudWatch Logs",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/"
+      },
+      {
+        "title": "Tutorials Dojo - CloudWatch Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-cloudwatch/"
+      },
+      {
+        "title": "AWS Observability Workshop",
+        "url": "https://observability.workshop.aws/"
+      }
+    ]
+  },
+  "cloudtrail": {
+    "name": "CloudTrail",
+    "fullName": "AWS CloudTrail",
+    "tagline": "API audit log",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need to know who did what, and when.",
+    "summary": "CloudTrail records AWS API calls and related events for your account.",
+    "keyPoints": [
+      "Logs WHO did WHAT and WHEN",
+      "Tracks API calls across AWS services",
+      "Essential for compliance and auditing",
+      "Stores logs in S3",
+      "Can integrate with CloudWatch",
+      "Enabled by default (90 day history)"
+    ],
+    "extendedDescription": "CloudTrail events: Management events (control plane operations like creating EC2), Data events (data plane operations like S3 GetObject, Lambda Invoke), and Insights events (unusual API activity). Event History provides 90-day free lookup without creating a trail. Trails deliver events to S3 bucket (and optionally CloudWatch Logs). Organization trails aggregate logs from all accounts. Trails can be single-region or all-regions (recommended). Log file integrity validation ensures logs haven't been tampered with. CloudTrail Lake, for SQL queries over events, is closed to new customers; query the S3 logs with Athena instead. CloudTrail integrates with EventBridge for real-time event processing.",
+    "resources": [
+      {
+        "title": "CloudTrail Documentation",
+        "url": "https://docs.aws.amazon.com/cloudtrail/"
+      },
+      {
+        "title": "CloudTrail Events",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html#cloudtrail-concepts-events"
+      },
+      {
+        "title": "Creating a Trail",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail.html"
+      },
+      {
+        "title": "Tutorials Dojo - CloudTrail Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-cloudtrail/"
+      }
+    ]
+  },
+  "xray": {
+    "name": "X-Ray",
+    "fullName": "AWS X-Ray",
+    "tagline": "Distributed tracing",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need to find which part of a distributed request is slow.",
+    "summary": "X-Ray helps debug and analyze distributed applications by tracing requests as they travel through your application.",
+    "keyPoints": [
+      "End-to-end request tracing",
+      "Service map visualization",
+      "Identify performance bottlenecks",
+      "Integrates with Lambda, API Gateway, ECS, EC2",
+      "Sampling rules to control cost",
+      "Trace annotations and metadata"
+    ],
+    "extendedDescription": "X-Ray traces requests across services, creating a service map and trace timeline. Segments represent work done by a service. Subsegments show downstream calls. Instrument applications with OpenTelemetry, through the AWS Distro for OpenTelemetry (ADOT). Lambda and API Gateway have built-in X-Ray integration. Sampling rules control which requests are traced (default: first request/second + 5% after). Annotations are indexed key-value pairs for filtering. Metadata is non-indexed additional data. Groups filter traces using filter expressions. Insights auto-detects performance anomalies. X-Ray integrates with CloudWatch Application Signals for unified observability. Pricing: traces recorded, traces scanned, traces retrieved.",
+    "resources": [
+      {
+        "title": "X-Ray Documentation",
+        "url": "https://docs.aws.amazon.com/xray/"
+      },
+      {
+        "title": "X-Ray Concepts",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html"
+      },
+      {
+        "title": "X-Ray SDK",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-sdk.html"
+      },
+      {
+        "title": "Optimize Application Performance with AWS X-Ray",
+        "url": "https://www.youtube.com/watch?v=5lIdNrrO_o8"
+      },
+      {
+        "title": "Tutorials Dojo - X-Ray Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-x-ray/"
+      }
+    ]
+  },
+  "config": {
+    "name": "AWS Config",
+    "fullName": "AWS Config",
+    "tagline": "Config compliance",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need to know how a resource was configured and whether it follows the rules.",
+    "summary": "AWS Config continuously monitors and records AWS resource configurations.",
+    "keyPoints": [
+      "Records configuration changes over time",
+      "Assess compliance with policies",
+      "Different from CloudTrail (tracks configs vs API calls)",
+      "Can trigger SNS notifications",
+      "Useful for auditing and troubleshooting"
+    ],
+    "extendedDescription": "Config Rules evaluate resource configurations for compliance. Managed rules are pre-built (e.g., 's3-bucket-public-read-prohibited'). Custom rules use Lambda for custom logic. Conformance packs bundle rules for compliance standards (PCI-DSS, HIPAA). Configuration snapshots show point-in-time resource state. Configuration history shows changes over time. Config aggregator collects data from multiple accounts/regions. Remediation actions can automatically fix non-compliant resources using SSM Automation. Config integrates with Security Hub for centralized findings. Pricing: per configuration item recorded and rule evaluation.",
+    "resources": [
+      {
+        "title": "AWS Config Documentation",
+        "url": "https://docs.aws.amazon.com/config/"
+      },
+      {
+        "title": "Config Rules",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html"
+      },
+      {
+        "title": "Managed Rules List",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/managed-rules-by-aws-config.html"
+      },
+      {
+        "title": "AWS re:Invent 2018: Centrally Monitoring Resource Configuration & Compliance (ENT332-R1)",
+        "url": "https://www.youtube.com/watch?v=kErRv4YB_T4"
+      },
+      {
+        "title": "Tutorials Dojo - AWS Config Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-config/"
+      }
+    ]
+  },
+  "systemsmanager": {
+    "name": "Systems Manager",
+    "fullName": "AWS Systems Manager",
+    "tagline": "Fleet operations",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You patch, access or run commands on many servers without SSH.",
+    "summary": "Systems Manager provides operational insights and automates management tasks.",
+    "keyPoints": [
+      "Patch and update EC2 instances",
+      "Run commands across instances",
+      "Store configuration data (Parameter Store)",
+      "Session Manager for secure shell access",
+      "No additional charge for core features"
+    ],
+    "extendedDescription": "SSM Agent enables Systems Manager features on instances. Key capabilities: Run Command (execute scripts remotely), Patch Manager (automate patching), State Manager (maintain desired state), Inventory (collect metadata), Session Manager (secure shell without SSH keys or bastion hosts), Parameter Store (store configuration and secrets, with free standard and paid advanced tiers), Automation (runbooks for common tasks), and OpsCenter (aggregate operations issues). Patch Manager uses patch baselines and maintenance windows. Session Manager logs sessions to CloudTrail and S3. Hybrid Activations manage on-premises servers. Change Manager, Incident Manager and Application Manager are closed to new customers.",
+    "resources": [
+      {
+        "title": "Systems Manager Documentation",
+        "url": "https://docs.aws.amazon.com/systems-manager/"
+      },
+      {
+        "title": "Parameter Store",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html"
+      },
+      {
+        "title": "Session Manager",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
+      },
+      {
+        "title": "What is AWS Systems Manager?",
+        "url": "https://www.youtube.com/watch?v=MK4ZoCs-muo"
+      },
+      {
+        "title": "Tutorials Dojo - Systems Manager Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-systems-manager/"
+      }
+    ]
+  },
+  "cloudformation": {
+    "name": "CloudFormation",
+    "fullName": "AWS CloudFormation",
+    "tagline": "Infrastructure as code",
+    "category": "management",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "Infrastructure should be defined in templates and repeatable.",
+    "summary": "CloudFormation lets you model and provision AWS resources using templates.",
+    "keyPoints": [
+      "Define infrastructure as code (JSON/YAML)",
+      "Version control your infrastructure",
+      "Repeatable deployments",
+      "No additional charge (pay for resources)"
+    ],
+    "extendedDescription": "Templates define resources in YAML or JSON with sections: AWSTemplateFormatVersion, Description, Parameters, Mappings, Conditions, Resources (required), and Outputs. Stacks are instantiated templates. Nested stacks enable modular templates. StackSets deploy stacks across multiple accounts/regions. Change sets preview updates before applying. Drift detection identifies manual changes. Rollback on failure is automatic by default. Intrinsic functions (!Ref, !GetAtt, !Join, etc.) enable dynamic templates. Custom resources extend CloudFormation with Lambda. Resource import adds existing resources to stacks. CloudFormation Registry supports third-party resources.",
+    "resources": [
+      {
+        "title": "CloudFormation Documentation",
+        "url": "https://docs.aws.amazon.com/cloudformation/"
+      },
+      {
+        "title": "Template Reference",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-reference.html"
+      },
+      {
+        "title": "Intrinsic Functions",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference.html"
+      },
+      {
+        "title": "Simplify Your Infrastructure Management Using AWS CloudFormation",
+        "url": "https://www.youtube.com/watch?v=1h-GPXQrLZw"
+      },
+      {
+        "title": "Tutorials Dojo - CloudFormation Cheat Sheet",
+        "url": "https://tutorialsdojo.com/aws-cloudformation/"
+      },
+      {
+        "title": "CloudFormation Examples",
+        "url": "https://github.com/awslabs/aws-cloudformation-templates"
+      }
+    ]
+  },
+  "health": {
+    "name": "Health Dashboard",
+    "fullName": "AWS Health Dashboard",
+    "tagline": "AWS status for you",
+    "category": "management",
+    "scope": "global",
+    "management": "control",
+    "pickWhen": "You ask whether an AWS event affects your resources.",
+    "summary": "The Health Dashboard shows AWS events, outages and planned changes that affect your own resources.",
+    "keyPoints": [
+      "Service health is the public status of AWS",
+      "Account health shows only events affecting your resources",
+      "Sends events to EventBridge for automated alerts",
+      "Organizational view covers all accounts"
+    ],
+    "extendedDescription": "Planned changes such as instance retirement or certificate rotation appear here before they happen. Rules in EventBridge can forward them to a chat channel or start a runbook. The Health API requires a qualifying AWS Support plan. The exam clue is finding out whether an AWS event affects your account.",
+    "resources": [
+      {
+        "title": "What is AWS Health?",
+        "url": "https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
+      },
+      {
+        "title": "Health events in EventBridge",
+        "url": "https://docs.aws.amazon.com/health/latest/ug/cloudwatch-events-health.html"
+      },
+      {
+        "title": "Service health status",
+        "url": "https://health.aws.amazon.com/health/status"
+      }
+    ]
+  },
+  "grafana": {
+    "name": "Managed Grafana",
+    "fullName": "Amazon Managed Grafana",
+    "tagline": "Metrics dashboards",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You want Grafana dashboards over several data sources.",
+    "summary": "Amazon Managed Grafana hosts Grafana dashboards that combine data from many sources.",
+    "keyPoints": [
+      "Reads from CloudWatch, Prometheus, X-Ray, OpenSearch and others",
+      "Sign-in through IAM Identity Center or SAML",
+      "No servers to run or patch",
+      "Billed per active user"
+    ],
+    "extendedDescription": "Use it when a team already knows Grafana or needs one view across AWS and other systems. CloudWatch dashboards are simpler if all your data is in CloudWatch. A common pairing for Kubernetes is Managed Service for Prometheus for storage and Managed Grafana for display.",
+    "resources": [
+      {
+        "title": "What is Managed Grafana?",
+        "url": "https://docs.aws.amazon.com/grafana/latest/userguide/what-is-Amazon-Managed-Service-Grafana.html"
+      },
+      {
+        "title": "Data sources",
+        "url": "https://docs.aws.amazon.com/grafana/latest/userguide/AMG-data-sources.html"
+      },
+      {
+        "title": "Managed Grafana FAQs",
+        "url": "https://aws.amazon.com/grafana/faqs/"
+      }
+    ]
+  },
+  "prometheus": {
+    "name": "Managed Prometheus",
+    "fullName": "Amazon Managed Service for Prometheus",
+    "tagline": "Container metrics",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Containers already expose Prometheus metrics.",
+    "summary": "This service stores and queries Prometheus metrics at scale without servers to run.",
+    "keyPoints": [
+      "Prometheus-compatible, so existing PromQL queries and exporters work",
+      "Common for EKS and self-managed Kubernetes",
+      "Scales with the volume of metrics",
+      "Alert manager can send alerts to SNS"
+    ],
+    "extendedDescription": "You point a Prometheus server, an OpenTelemetry collector or the managed collector for EKS at a workspace. Data is replicated across three Availability Zones. The exam clue is Prometheus or PromQL, usually along with containers and low operational overhead.",
+    "resources": [
+      {
+        "title": "What is Managed Service for Prometheus?",
+        "url": "https://docs.aws.amazon.com/prometheus/latest/userguide/what-is-Amazon-Managed-Service-Prometheus.html"
+      },
+      {
+        "title": "Collect metrics from EKS",
+        "url": "https://docs.aws.amazon.com/prometheus/latest/userguide/AMP-collector.html"
+      },
+      {
+        "title": "Managed Prometheus FAQs",
+        "url": "https://aws.amazon.com/prometheus/faqs/"
+      }
+    ]
+  },
+  "appconfig": {
+    "name": "AppConfig",
+    "fullName": "AWS AppConfig",
+    "tagline": "Feature flags",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You turn features on gradually and roll back on an alarm.",
+    "summary": "AppConfig rolls out configuration changes and feature flags gradually, separately from code.",
+    "keyPoints": [
+      "Switch features on or off without a deployment",
+      "Validates configuration before release",
+      "Rolls back automatically when a CloudWatch alarm fires",
+      "A capability of Systems Manager"
+    ],
+    "extendedDescription": "A deployment strategy sets how quickly a change reaches your fleet, for example 10 percent every few minutes. The AppConfig agent caches values locally, so requests are fast. Secrets Manager is for credentials, Parameter Store for plain settings and AppConfig for settings that need safe, staged rollout.",
+    "resources": [
+      {
+        "title": "What is AppConfig?",
+        "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html"
+      },
+      {
+        "title": "Feature flags",
+        "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-configuration-and-profile-feature-flags.html"
+      },
+      {
+        "title": "Deployment strategies",
+        "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-deployment-strategy.html"
+      }
+    ]
+  },
+  "fis": {
+    "name": "Fault Injection Service",
+    "fullName": "AWS Fault Injection Service",
+    "tagline": "Chaos experiments",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You want proof that failover works before you need it.",
+    "summary": "Fault Injection Service (FIS) runs controlled experiments that break things on purpose, so you can check how your system copes.",
+    "keyPoints": [
+      "Stop instances, add latency, throttle APIs or simulate a zone power loss",
+      "Stop conditions end the experiment when an alarm fires",
+      "Prebuilt scenarios for zone and Region failures",
+      "Finds weak points before a real incident does"
+    ],
+    "extendedDescription": "An experiment template defines actions, targets and stop conditions. Start in a test environment with a clear hypothesis, for example that losing one zone does not raise the error rate. Results show whether alarms, failover and scaling behave as designed. The exam clue is testing resilience or chaos engineering.",
+    "resources": [
+      {
+        "title": "What is FIS?",
+        "url": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Scenario library",
+        "url": "https://docs.aws.amazon.com/fis/latest/userguide/scenario-library.html"
+      },
+      {
+        "title": "FIS FAQs",
+        "url": "https://aws.amazon.com/fis/faqs/"
+      }
+    ]
+  },
+  "resiliencehub": {
+    "name": "Resilience Hub",
+    "fullName": "AWS Resilience Hub",
+    "tagline": "Check RTO and RPO",
+    "category": "management",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "You must show that an app meets its RTO and RPO.",
+    "summary": "Resilience Hub assesses whether an application can meet its recovery time and recovery point targets.",
+    "keyPoints": [
+      "Define target RTO and RPO in a resiliency policy",
+      "Finds gaps and suggests alarms, tests and changes",
+      "Reassess in a pipeline or on a schedule",
+      "Works alongside Fault Injection Service"
+    ],
+    "extendedDescription": "You describe an application from CloudFormation stacks, Terraform state, tags or EKS clusters. The assessment estimates recovery for application, infrastructure, zone and Region disruptions and compares it with your policy. Resilience Hub tells you what should happen, and Fault Injection Service proves it.",
+    "resources": [
+      {
+        "title": "What is Resilience Hub?",
+        "url": "https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Resilience Hub product page",
+        "url": "https://aws.amazon.com/resilience-hub/"
+      },
+      {
+        "title": "Reliability pillar",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html"
+      }
+    ]
+  },
+  "arc": {
+    "name": "Recovery Controller",
+    "fullName": "Amazon Application Recovery Controller",
+    "tagline": "Zone & Region failover",
+    "category": "management",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "You need to move traffic out of a failing zone or Region, reliably.",
+    "summary": "Application Recovery Controller (ARC) moves traffic away from a failing Availability Zone or Region.",
+    "keyPoints": [
+      "Zonal shift moves load balancer traffic out of one zone within minutes",
+      "Zonal autoshift lets AWS do it for you",
+      "Routing controls act as on/off switches for Region failover",
+      "Safety rules prevent switching everything off by mistake"
+    ],
+    "extendedDescription": "Routing controls are Route 53 health checks that you flip yourself, through a highly available data plane spread over five Regions. That removes the dependency on a control plane that may be failing. Zonal shift costs nothing extra. The older readiness check feature is closed to new customers.",
+    "resources": [
+      {
+        "title": "What is ARC?",
+        "url": "https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html"
+      },
+      {
+        "title": "Zonal shift",
+        "url": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html"
+      },
+      {
+        "title": "ARC FAQs",
+        "url": "https://aws.amazon.com/application-recovery-controller/faqs/"
+      }
+    ]
+  }
+}

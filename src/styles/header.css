@@ -1,10 +1,11 @@
-/* Header: brand, search and actions */
+/* Header: brand, modes, search and theme */
 .app-header {
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
-    gap: 20px;
-    padding: 10px 20px;
+    gap: 12px 28px;
+    padding: 0 20px;
+    min-height: 56px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     z-index: 10;
@@ -13,109 +14,64 @@
 .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-width: 0;
+    gap: 10px;
 }
 
 .brand-mark {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     flex: none;
-    border-radius: 9px;
-    background: var(--surface-3);
-    border: 1px solid var(--border);
 }
 
-.brand-mark path {
-    fill: none;
-    stroke: var(--rel-network);
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.brand-node--a { fill: var(--rel-data); }
-.brand-node--b { fill: var(--cat-compute); }
-.brand-node--c { fill: var(--rel-ops); }
-
-.brand-title {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
-    white-space: nowrap;
-}
-
-.brand-sub {
-    font-size: 12px;
-    color: var(--text-muted);
-    white-space: nowrap;
-}
-
-/* Search */
-.search {
-    position: relative;
-    display: flex;
-    align-items: center;
-    flex: 1;
-    max-width: 420px;
-    margin-left: auto;
-}
-
-.search-icon {
-    position: absolute;
-    left: 11px;
-    width: 16px;
-    height: 16px;
+.brand-line {
     fill: none;
     stroke: var(--text-faint);
-    stroke-width: 2;
-    stroke-linecap: round;
-    pointer-events: none;
+    stroke-width: 1.5;
 }
 
-.search input {
-    width: 100%;
-    height: 36px;
-    padding: 0 92px 0 34px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    outline: none;
-    transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+.brand-node--a { fill: var(--cat-compute); }
+.brand-node--b { fill: var(--cat-networking); }
+.brand-node--c { fill: var(--cat-database); }
+
+.brand-title {
+    font-size: 17px;
+    font-weight: 680;
+    font-stretch: 88%;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
 }
 
-.search input::placeholder {
-    color: var(--text-faint);
-}
-
-.search input::-webkit-search-cancel-button {
-    display: none;
-}
-
-.search input:focus {
-    border-color: var(--focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
-}
-
-.search-status {
-    position: absolute;
-    right: 34px;
-    font-size: 11.5px;
-    color: var(--text-muted);
-    pointer-events: none;
-}
-
-.search-kbd {
-    position: absolute;
-    right: 9px;
-    pointer-events: none;
-}
-
-.header-actions {
+.modes {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    align-self: stretch;
+    gap: 4px;
+}
+
+.mode {
+    position: relative;
+    padding: 0 12px;
+    font-weight: 550;
+    color: var(--text-muted);
+    transition: color var(--dur-fast);
+}
+
+.mode:hover,
+.mode[aria-current] {
+    color: var(--text);
+}
+
+.mode[aria-current]::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: -1px;
+    height: 3px;
+    background: var(--text);
+}
+
+.mode:focus-visible {
+    outline-offset: -4px;
 }
 
 [data-theme='dark'] .icon-moon,
@@ -123,47 +79,32 @@
     display: none;
 }
 
-.guide-btn {
-    display: none;
-}
-
-/* The panel isn't docked below this width, so the guide needs a way in. */
-@media (max-width: 1023px) {
-    .guide-btn {
-        display: inline-flex;
-    }
-}
-
-@media (max-width: 679px) {
+@media (max-width: 859px) {
     .app-header {
         flex-wrap: wrap;
-        gap: 10px 12px;
-        padding: 10px 14px;
+        padding: 10px 14px 0;
     }
 
-    .brand-sub {
-        display: none;
+    .brand {
+        order: 0;
+        flex: 1;
+    }
+
+    .app-header > .icon-btn {
+        order: 1;
     }
 
     .search {
-        order: 3;
+        order: 2;
         flex-basis: 100%;
         max-width: none;
     }
 
-    .header-actions {
-        margin-left: auto;
-    }
-
-    .search-kbd {
-        display: none;
-    }
-
-    .search input {
-        padding-right: 80px;
-    }
-
-    .search-status {
-        right: 12px;
+    .modes {
+        order: 3;
+        flex-basis: 100%;
+        height: 40px;
+        margin: -6px -8px 0;
+        justify-content: space-between;
     }
 }

@@ -6,6 +6,10 @@ export const HASH_KEYS = {
   service: 'service',
   tour: 'tour',
   step: 'step',
+  comparison: 'compare',
+  mode: 'view',
+  grouping: 'group',
+  exam: 'exam',
 } as const;
 
 export const THEME_STORAGE_KEY = 'aws-map-theme';
@@ -19,3 +23,10 @@ export const EDGE_GEOMETRY = {
 } as const;
 
 export const SEARCH_SHORTCUT = '/';
+export const MAX_SEARCH_RESULTS = 8;
+
+/** Questions per practice round: short enough to finish in one sitting. */
+export const QUIZ_LENGTH = 10;
+
+/** Duration of the tiles' move when the grouping or exam filter changes. */
+export const REGROUP_MS = 520;

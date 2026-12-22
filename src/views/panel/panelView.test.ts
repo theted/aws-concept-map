@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { baseState, fixtureContext as ctx } from '../../test/fixtures';
+import { createQuiz } from '../../state/quiz';
+import type { Quiz } from '../../types';
 import { createPanelView, panelMode, type PanelCallbacks } from './panelView';
 
 const setup = () => {
@@ -8,10 +10,17 @@ const setup = () => {
   const callbacks: PanelCallbacks = {
     onSelect: vi.fn(),
     onTour: vi.fn(),
+    onComparison: vi.fn(),
+    onExam: vi.fn(),
     onStep: vi.fn(),
     onNext: vi.fn(),
     onPrev: vi.fn(),
     onClose: vi.fn(),
+    onPractice: vi.fn(),
+    onStartQuiz: vi.fn(),
+    onHint: vi.fn(),
+    onReveal: vi.fn(),
+    onNextQuestion: vi.fn(),
     onFocusEdge: vi.fn(),
   };
   const view = createPanelView(root, ctx, callbacks);
@@ -21,10 +30,13 @@ const setup = () => {
 };
 
 describe('panelMode', () => {
-  it('prefers tour over service over intro', () => {
-    expect(panelMode(baseState())).toBe('intro');
-    expect(panelMode(baseState({ selected: 'lambda' }))).toBe('service');
-    expect(panelMode(baseState({ selected: 'lambda', tour: { id: 'api', step: 0 } }))).toBe('tour');
+  it('puts an open service on top of a story, comparison or quiz', () => {
+    const tour = { id: 'api', step: 0 };
+    expect(panelMode(baseState())).toBe('browse');
+    expect(panelMode(baseState({ tour }))).toBe('tour');
+    expect(panelMode(baseState({ selected: 'lambda', tour }))).toBe('service');
+    expect(panelMode(baseState({ comparison: 'stores' }))).toBe('comparison');
+    expect(panelMode(baseState({ mode: 'practice', quiz: createQuiz([0]) }))).toBe('quiz');
   });
 });
 
@@ -34,17 +46,57 @@ describe('createPanelView', () => {
     env = setup();
   });
 
-  it('renders the intro with tours and counts', () => {
+  it('offers exams on the start page, and details once one is active', () => {
     env.view.render(baseState());
-    expect(env.root.dataset.mode).toBe('intro');
-    expect(env.root.querySelectorAll('.tour-card')).toHaveLength(1);
-    expect(env.root.textContent).toContain('5 services · 4 relationships · 1 tours');
+    expect(env.root.dataset.mode).toBe('browse');
+    expect(env.root.textContent).toContain('5 services and 4 relationships');
+    env.click('[data-exam="saa"]');
+    expect(env.callbacks.onExam).toHaveBeenCalledWith('saa');
+
+    env.view.render(baseState({ exam: 'saa' }));
+    expect(env.root.textContent).toContain('SAA-C01');
+    expect(env.root.querySelectorAll('.domain')).toHaveLength(1);
   });
 
-  it('starts a tour from the intro', () => {
-    env.view.render(baseState());
+  it('lists stories by goal and opens one', () => {
+    env.view.render(baseState({ mode: 'stories' }));
+    expect([...env.root.querySelectorAll('.section-title')].map((el) => el.textContent)).toEqual(['Build an app']);
     env.click('[data-tour="api"]');
     expect(env.callbacks.onTour).toHaveBeenCalledWith('api', 0);
+  });
+
+  it('lists comparisons and renders one with its clues', () => {
+    env.view.render(baseState({ mode: 'compare' }));
+    env.click('[data-comparison="stores"]');
+    expect(env.callbacks.onComparison).toHaveBeenCalledWith('stores');
+
+    env.view.render(baseState({ mode: 'compare', comparison: 'stores' }));
+    expect(env.root.querySelectorAll('.trait')).toHaveLength(2);
+    env.click('.clue [data-service="ddb"]');
+    expect(env.callbacks.onSelect).toHaveBeenCalledWith('ddb');
+  });
+
+  it('asks, explains and scores questions', () => {
+    const quiz = createQuiz([1]);
+    const practice = (overrides: Partial<Quiz>) => baseState({ mode: 'practice', quiz: { ...quiz, ...overrides } });
+
+    env.view.render(practice({}));
+    expect(env.root.querySelector('.quiz-prompt')?.textContent).toBe('Fast lookups');
+    expect(env.root.textContent).not.toContain('DynamoDB');
+
+    env.view.render(practice({ picked: 's3', missed: [1] }));
+    expect(env.root.querySelector('.verdict-title')?.textContent).toBe('Not S3');
+    expect(env.root.querySelector('.verdict')?.textContent).toContain('It is a key-value store');
+
+    env.view.render(practice({ index: 1, missed: [1] }));
+    expect(env.root.querySelector('.panel-title')?.textContent).toBe('0 of 1 correct');
+  });
+
+  it('keeps keyboard focus on a control that survives a re-render', () => {
+    env.view.render(baseState({ tour: { id: 'api', step: 0 } }));
+    env.root.querySelector<HTMLElement>('[data-action="next"]')!.focus();
+    env.view.render(baseState({ tour: { id: 'api', step: 1 } }));
+    expect((document.activeElement as HTMLElement).dataset.action).toBe('next');
   });
 
   it('renders service details with relationships as sentences', () => {
@@ -52,8 +104,8 @@ describe('createPanelView', () => {
     expect(env.root.querySelector('.panel-title')?.textContent).toBe('Lambda');
     expect(env.root.querySelector('.full-name')?.textContent).toBe('Amazon Lambda');
     const rows = [...env.root.querySelectorAll('.rel-row')].map((row) => row.textContent?.replace(/\s+/g, ' ').trim());
-    expect(rows).toContain('← API Gateway invokes Lambda');
-    expect(rows).toContain('→ Lambda writes to DynamoDB');
+    expect(rows).toContain('API Gateway invokes Lambda');
+    expect(rows).toContain('Lambda writes to DynamoDB');
     expect(env.root.querySelectorAll('.rel-group')).toHaveLength(3);
   });
 
@@ -82,7 +134,7 @@ describe('createPanelView', () => {
 
   it('renders tour progress and navigation', () => {
     env.view.render(baseState({ tour: { id: 'api', step: 1 } }));
-    expect(env.root.querySelector('.eyebrow')?.textContent).toContain('2 of 4');
+    expect(env.root.querySelector('.panel-context')?.textContent).toBe('Step 2 of 4');
     expect(env.root.querySelector('.step.is-current .step-name')?.textContent).toBe('Lambda');
     expect(env.root.querySelectorAll('.step.is-done')).toHaveLength(1);
 
@@ -97,6 +149,7 @@ describe('createPanelView', () => {
   it('offers Finish on the last step and disables Back on the first', () => {
     env.view.render(baseState({ tour: { id: 'api', step: 3 } }));
     expect(env.root.querySelector('[data-action="close"].btn')?.textContent).toBe('Finish');
+    expect(env.root.textContent).toContain('Mind the cold start');
     env.view.render(baseState({ tour: { id: 'api', step: 0 } }));
     expect(env.root.querySelector<HTMLButtonElement>('[data-action="prev"]')?.disabled).toBe(true);
   });

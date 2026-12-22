@@ -1,0 +1,410 @@
+[
+  {
+    "service": "sqs",
+    "goal": "resilient",
+    "prompt": "Orders arrive in bursts and overwhelm the processing servers. No order may be lost, and processing can lag a little.",
+    "why": "A queue absorbs the burst and holds each order until a worker has finished it."
+  },
+  {
+    "service": "dynamodb",
+    "goal": "performance",
+    "prompt": "A game stores player profiles by ID for millions of users and needs millisecond reads with no servers to manage.",
+    "why": "Known key lookups at large scale with no servers are what DynamoDB is built for."
+  },
+  {
+    "service": "cloudfront",
+    "goal": "performance",
+    "prompt": "A news site in Ireland is slow for readers in Australia. Most of its pages and images are the same for everyone.",
+    "why": "CloudFront caches the content at edge locations near the readers."
+  },
+  {
+    "service": "globalaccelerator",
+    "goal": "performance",
+    "prompt": "A multiplayer game uses UDP. Players worldwide need lower latency, and firewalls must allowlist two fixed IP addresses.",
+    "why": "Global Accelerator handles UDP and provides two static anycast IPs. CloudFront only handles HTTP."
+  },
+  {
+    "service": "natgateway",
+    "goal": "secure",
+    "prompt": "Servers in a private subnet must download updates from the internet but must not be reachable from it.",
+    "why": "A NAT gateway allows outbound connections only."
+  },
+  {
+    "service": "privatelink",
+    "goal": "secure",
+    "prompt": "Instances in a private subnet must reach S3 without the traffic ever using the internet, at the lowest cost.",
+    "why": "A gateway endpoint for S3 is free and keeps traffic on the AWS network."
+  },
+  {
+    "service": "nacl",
+    "goal": "secure",
+    "prompt": "You must block one malicious IP address for every resource in a subnet.",
+    "why": "Network ACLs support deny rules. Security groups can only allow."
+  },
+  {
+    "service": "securitygroup",
+    "goal": "secure",
+    "prompt": "Only the application servers may connect to the database, however many servers there are.",
+    "why": "A security group can name another security group as its source, so new servers are covered automatically."
+  },
+  {
+    "service": "waf",
+    "goal": "secure",
+    "prompt": "A web application behind a load balancer is being probed with SQL injection.",
+    "why": "WAF inspects HTTP requests and has managed rules against SQL injection."
+  },
+  {
+    "service": "shield",
+    "goal": "secure",
+    "prompt": "A company expects large DDoS attacks and wants expert help and protection against the scaling costs.",
+    "why": "Shield Advanced includes the Shield Response Team and cost protection."
+  },
+  {
+    "service": "guardduty",
+    "goal": "secure",
+    "prompt": "Security wants to know if an instance starts talking to known malicious addresses, without installing agents.",
+    "why": "GuardDuty analyzes flow logs, DNS logs and CloudTrail for threats."
+  },
+  {
+    "service": "inspector",
+    "goal": "secure",
+    "prompt": "Which of your EC2 instances and container images contain a known vulnerability (CVE)?",
+    "why": "Inspector scans continuously for known vulnerabilities."
+  },
+  {
+    "service": "macie",
+    "goal": "secure",
+    "prompt": "An auditor asks which S3 buckets contain credit card numbers.",
+    "why": "Macie discovers sensitive data in S3."
+  },
+  {
+    "service": "detective",
+    "goal": "secure",
+    "prompt": "A GuardDuty finding says a role was compromised. You need to trace everything it did over the past weeks.",
+    "why": "Detective links activity over time to show the cause and scope."
+  },
+  {
+    "service": "secretsmanager",
+    "goal": "secure",
+    "prompt": "The database password must change every 30 days without anyone touching the application.",
+    "why": "Secrets Manager rotates credentials automatically, with built-in support for RDS."
+  },
+  {
+    "service": "cloudhsm",
+    "goal": "secure",
+    "prompt": "A regulator requires encryption keys in single-tenant hardware that AWS staff cannot access.",
+    "why": "CloudHSM provides dedicated hardware modules under your sole control."
+  },
+  {
+    "service": "identitycenter",
+    "goal": "secure",
+    "prompt": "Employees should sign in once with their company account and reach 40 AWS accounts.",
+    "why": "IAM Identity Center provides workforce single sign-on across an organization."
+  },
+  {
+    "service": "cognito",
+    "goal": "secure",
+    "prompt": "Shoppers should sign up in your mobile app with an email address or their Google account.",
+    "why": "Cognito user pools handle sign-up and social sign-in for app users."
+  },
+  {
+    "service": "verifiedaccess",
+    "goal": "secure",
+    "prompt": "Contractors need one internal web application. A VPN is not allowed, and device health must be checked.",
+    "why": "Verified Access checks identity and device on each request, without a VPN."
+  },
+  {
+    "service": "organizations",
+    "goal": "secure",
+    "prompt": "No account in the company may ever use Regions outside the EU, not even an administrator.",
+    "why": "A service control policy sets a limit that no one in the member accounts can exceed."
+  },
+  {
+    "service": "controltower",
+    "goal": "operations",
+    "prompt": "A growing company wants dozens of accounts with logging, guardrails and sign-in set up by best practice, quickly.",
+    "why": "Control Tower builds and governs a landing zone for you."
+  },
+  {
+    "service": "ram",
+    "goal": "cost",
+    "prompt": "Ten accounts each run their own NAT gateways and VPC. A central team wants to share one network with them.",
+    "why": "Resource Access Manager shares subnets with other accounts."
+  },
+  {
+    "service": "firewallmanager",
+    "goal": "secure",
+    "prompt": "The same WAF rules must protect every load balancer in 100 accounts, including accounts created later.",
+    "why": "Firewall Manager applies policies across the organization automatically."
+  },
+  {
+    "service": "transitgateway",
+    "goal": "resilient",
+    "prompt": "Thirty VPCs and two data centers must all reach each other, and routing should be managed in one place.",
+    "why": "Transit Gateway is a hub, which avoids a mesh of peering connections."
+  },
+  {
+    "service": "directconnect",
+    "goal": "performance",
+    "prompt": "A bank moves 20 TB a day to AWS and needs steady latency that does not depend on the internet.",
+    "why": "Direct Connect is a dedicated private link with consistent performance."
+  },
+  {
+    "service": "vpngateway",
+    "goal": "resilient",
+    "prompt": "You need an encrypted connection from the office to a VPC by this afternoon.",
+    "why": "A Site-to-Site VPN runs over the existing internet line and is ready in minutes."
+  },
+  {
+    "service": "vpclattice",
+    "goal": "secure",
+    "prompt": "Microservices in many VPCs and accounts must call each other with IAM authorization, without sidecar proxies.",
+    "why": "VPC Lattice connects services at the application layer with auth policies."
+  },
+  {
+    "service": "aurora",
+    "goal": "resilient",
+    "prompt": "A PostgreSQL database must survive the loss of a Region with about a second of data loss at most.",
+    "why": "Aurora Global Database replicates across Regions, typically within a second."
+  },
+  {
+    "service": "rdsproxy",
+    "goal": "performance",
+    "prompt": "During traffic spikes, hundreds of Lambda functions use up all connections to a MySQL database.",
+    "why": "RDS Proxy pools connections and shares them between functions."
+  },
+  {
+    "service": "elasticache",
+    "goal": "performance",
+    "prompt": "The same expensive SQL query runs thousands of times a minute and the result changes once an hour.",
+    "why": "Cache the result in memory and spare the database."
+  },
+  {
+    "service": "dax",
+    "goal": "performance",
+    "prompt": "A DynamoDB table needs microsecond reads, and the team can only make small code changes.",
+    "why": "DAX is API-compatible with DynamoDB and sits in front of the table."
+  },
+  {
+    "service": "neptune",
+    "goal": "performance",
+    "prompt": "You need to find friends of friends who bought the same product, several links deep.",
+    "why": "A graph database follows relationships far faster than SQL joins."
+  },
+  {
+    "service": "redshift",
+    "goal": "performance",
+    "prompt": "Analysts run complex SQL joins over several terabytes of sales history all day long.",
+    "why": "Redshift is a data warehouse made for frequent analytical queries."
+  },
+  {
+    "service": "athena",
+    "goal": "cost",
+    "prompt": "Once a month someone needs to query log files in S3 with SQL. Nothing should run in between.",
+    "why": "Athena charges per query and needs no infrastructure."
+  },
+  {
+    "service": "firehose",
+    "goal": "operations",
+    "prompt": "Streaming logs must end up in S3 as Parquet files, with no code and no servers.",
+    "why": "Data Firehose buffers, converts and delivers the data."
+  },
+  {
+    "service": "kinesis",
+    "goal": "performance",
+    "prompt": "Three applications must read the same ordered clickstream in real time, and one needs to replay yesterday.",
+    "why": "Kinesis Data Streams keeps records so that several consumers can read and replay them."
+  },
+  {
+    "service": "efs",
+    "goal": "performance",
+    "prompt": "Web servers in three Availability Zones must read and write the same files. All run Linux.",
+    "why": "EFS is a shared file system available across zones."
+  },
+  {
+    "service": "fsx",
+    "goal": "performance",
+    "prompt": "A Windows application needs an SMB file share that uses Active Directory permissions.",
+    "why": "FSx for Windows File Server provides exactly that."
+  },
+  {
+    "service": "glacier",
+    "goal": "cost",
+    "prompt": "Medical images must be kept for ten years and are almost never opened. A retrieval time of 12 hours is fine.",
+    "why": "S3 Glacier Deep Archive has the lowest storage price."
+  },
+  {
+    "service": "storagegateway",
+    "goal": "operations",
+    "prompt": "An office wants to replace its physical tapes with cloud storage and keep its current backup software.",
+    "why": "Tape Gateway looks like a tape library and stores the data in S3 Glacier classes."
+  },
+  {
+    "service": "datasync",
+    "goal": "operations",
+    "prompt": "A 60 TB NFS share must be copied to EFS over an existing network link, with integrity checks and a schedule.",
+    "why": "DataSync transfers and verifies files, and copies only what changed."
+  },
+  {
+    "service": "transferfamily",
+    "goal": "operations",
+    "prompt": "Partners upload files by SFTP to a server you no longer want to run. Files should end up in S3.",
+    "why": "Transfer Family provides managed SFTP endpoints backed by S3."
+  },
+  {
+    "service": "dms",
+    "goal": "operations",
+    "prompt": "An Oracle database must move to Aurora PostgreSQL while the application stays online.",
+    "why": "DMS replicates changes continuously until you switch over."
+  },
+  {
+    "service": "drs",
+    "goal": "resilient",
+    "prompt": "On-premises servers must be recoverable in AWS within minutes, at a low cost while everything works.",
+    "why": "Elastic Disaster Recovery keeps a low-cost replica and launches full servers when needed."
+  },
+  {
+    "service": "backup",
+    "goal": "resilient",
+    "prompt": "Recovery points of EBS, RDS and DynamoDB must follow one policy, and nobody may delete them for a year.",
+    "why": "AWS Backup covers them all, and Vault Lock makes backups immutable."
+  },
+  {
+    "service": "batch",
+    "goal": "cost",
+    "prompt": "Thousands of image-processing jobs run for two hours each and can be restarted if interrupted.",
+    "why": "Batch schedules the jobs, and it can use cheap Spot capacity."
+  },
+  {
+    "service": "fargate",
+    "goal": "operations",
+    "prompt": "A team wants to run containers on ECS and never patch or scale an instance.",
+    "why": "Fargate runs the containers without servers to manage."
+  },
+  {
+    "service": "autoscaling",
+    "goal": "resilient",
+    "prompt": "A web tier must replace failed instances and follow the daily traffic pattern on its own.",
+    "why": "An Auto Scaling group does both."
+  },
+  {
+    "service": "savingsplans",
+    "goal": "cost",
+    "prompt": "EC2, Fargate and Lambda usage has been steady for a year. You want a discount but may change instance types.",
+    "why": "Compute Savings Plans apply across all three and to any instance family."
+  },
+  {
+    "service": "computeoptimizer",
+    "goal": "cost",
+    "prompt": "Management suspects that many instances are too large and wants specific recommendations.",
+    "why": "Compute Optimizer analyzes real usage and suggests sizes."
+  },
+  {
+    "service": "budgets",
+    "goal": "cost",
+    "prompt": "You want an email when spending is forecast to exceed 5,000 dollars this month.",
+    "why": "Budgets alerts on actual or forecast cost."
+  },
+  {
+    "service": "cloudtrail",
+    "goal": "secure",
+    "prompt": "A security group was changed last night. Who did it?",
+    "why": "CloudTrail records every API call with the caller and the time."
+  },
+  {
+    "service": "config",
+    "goal": "secure",
+    "prompt": "You need the history of a resource's settings and an alert when a bucket becomes public.",
+    "why": "Config records changes and evaluates them against rules."
+  },
+  {
+    "service": "xray",
+    "goal": "performance",
+    "prompt": "Checkout takes four seconds, and it calls eight microservices. Which one is slow?",
+    "why": "X-Ray traces the request through each service."
+  },
+  {
+    "service": "systemsmanager",
+    "goal": "secure",
+    "prompt": "Administrators need a shell on private instances, with no open SSH port and no bastion host.",
+    "why": "Session Manager, part of Systems Manager, connects through the agent."
+  },
+  {
+    "service": "fis",
+    "goal": "resilient",
+    "prompt": "Before launch, you want to prove that the app survives losing an Availability Zone.",
+    "why": "Fault Injection Service runs controlled failure experiments."
+  },
+  {
+    "service": "stepfunctions",
+    "goal": "resilient",
+    "prompt": "An order process has six steps, needs retries and sometimes waits days for approval.",
+    "why": "Step Functions coordinates steps, retries and long waits."
+  },
+  {
+    "service": "sns",
+    "goal": "resilient",
+    "prompt": "One event must reach an email list, a queue and a function at the same moment.",
+    "why": "SNS pushes each message to all subscribers."
+  },
+  {
+    "service": "eventbridge",
+    "goal": "operations",
+    "prompt": "When any EC2 instance is terminated, a function should run. When Zendesk opens a ticket, another should.",
+    "why": "EventBridge receives events from AWS services and SaaS partners and routes them by rule."
+  },
+  {
+    "service": "mq",
+    "goal": "operations",
+    "prompt": "An older Java application uses JMS with ActiveMQ. It must move to AWS without code changes.",
+    "why": "Amazon MQ runs managed ActiveMQ brokers."
+  },
+  {
+    "service": "bedrock",
+    "goal": "operations",
+    "prompt": "You want to add a chat assistant that answers from company documents, without hosting a model.",
+    "why": "Bedrock offers models through an API, and Knowledge Bases adds your documents."
+  },
+  {
+    "service": "textract",
+    "goal": "operations",
+    "prompt": "Amounts and dates must be read from thousands of scanned forms.",
+    "why": "Textract extracts text, form fields and tables."
+  },
+  {
+    "service": "rekognition",
+    "goal": "operations",
+    "prompt": "User-uploaded photos must be checked for unsafe content automatically.",
+    "why": "Rekognition includes image content moderation."
+  },
+  {
+    "service": "transcribe",
+    "goal": "operations",
+    "prompt": "Support calls must be turned into searchable text.",
+    "why": "Transcribe converts speech to text."
+  },
+  {
+    "service": "lakeformation",
+    "goal": "secure",
+    "prompt": "Analysts may query a customer table in the data lake but must not see the column with ID numbers.",
+    "why": "Lake Formation grants permissions down to the column."
+  },
+  {
+    "service": "codedeploy",
+    "goal": "operations",
+    "prompt": "A new Lambda version should first get 10 percent of traffic and roll back if errors rise.",
+    "why": "CodeDeploy shifts traffic gradually and watches alarms."
+  },
+  {
+    "service": "appconfig",
+    "goal": "operations",
+    "prompt": "You want to turn on a feature for a few users at a time, without deploying code again.",
+    "why": "AppConfig handles feature flags with gradual rollout."
+  },
+  {
+    "service": "acm",
+    "goal": "secure",
+    "prompt": "A public website behind a load balancer needs HTTPS, and nobody wants to renew certificates by hand.",
+    "why": "ACM issues free public certificates and renews them automatically."
+  }
+]

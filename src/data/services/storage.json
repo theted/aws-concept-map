@@ -1,0 +1,249 @@
+{
+  "s3": {
+    "name": "S3",
+    "fullName": "Amazon Simple Storage Service",
+    "tagline": "Object storage",
+    "category": "storage",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You store files, backups, logs, static websites or a data lake.",
+    "summary": "S3 stores data as objects in buckets. Highly durable and available.",
+    "keyPoints": [
+      "99.999999999% (11 9s) durability",
+      "Unlimited total storage; one object can be up to 50 TB",
+      "Different storage classes for cost optimization",
+      "Bucket policies control access",
+      "Can enable versioning and encryption"
+    ],
+    "extendedDescription": "S3 raised its maximum object size from 5 TB to 50 TB in December 2025, so older material differs. S3 storage classes include: S3 Standard (frequently accessed data), S3 Intelligent-Tiering (automatic cost optimization), S3 Standard-IA (infrequent access), S3 One Zone-IA (single AZ), S3 Glacier Instant Retrieval, S3 Glacier Flexible Retrieval, and S3 Glacier Deep Archive. Lifecycle policies can automatically transition objects between classes. S3 supports server-side encryption (SSE-S3, SSE-KMS, SSE-C) and client-side encryption. Access control is managed through bucket policies (resource-based), IAM policies (identity-based), and ACLs (legacy, disabled by default). Every new object is encrypted with SSE-S3 unless you choose otherwise. S3 can host static websites and integrates with CloudFront for global distribution. S3 Transfer Acceleration speeds up uploads using edge locations.",
+    "resources": [
+      {
+        "title": "S3 Documentation",
+        "url": "https://docs.aws.amazon.com/s3/"
+      },
+      {
+        "title": "S3 Storage Classes",
+        "url": "https://aws.amazon.com/s3/storage-classes/"
+      },
+      {
+        "title": "S3 Security Best Practices",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+      },
+      {
+        "title": "AWS re:Invent 2018: Best Practices for Amazon S3 and Amazon S3 Glacier (STG203-R2)",
+        "url": "https://www.youtube.com/watch?v=rHeTn9pHNKo"
+      },
+      {
+        "title": "Tutorials Dojo - S3 Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-s3/"
+      }
+    ]
+  },
+  "ebs": {
+    "name": "EBS",
+    "fullName": "Amazon Elastic Block Store",
+    "tagline": "Disks for EC2",
+    "category": "storage",
+    "scope": "zonal",
+    "management": "managed",
+    "pickWhen": "One EC2 instance needs a fast, persistent disk.",
+    "summary": "EBS provides persistent block storage volumes for EC2 instances.",
+    "keyPoints": [
+      "Attached to EC2 instances",
+      "Automatically replicated in AZ",
+      "Can create snapshots to S3",
+      "Different volume types (SSD, HDD)"
+    ],
+    "extendedDescription": "EBS volume types: gp3/gp2 (General Purpose SSD, balanced price/performance), io2/io1 (Provisioned IOPS SSD, high performance databases), st1 (Throughput Optimized HDD, big data), sc1 (Cold HDD, infrequent access). gp3 is the recommended default with baseline 3,000 IOPS. Volumes are AZ-locked but snapshots are regional and can be copied cross-region. Snapshots are incremental and stored in S3. EBS Multi-Attach allows io1/io2 volumes to attach to multiple instances in the same AZ. Encryption uses KMS keys and encrypts data at rest, in transit, and snapshots. EBS-optimized instances provide dedicated bandwidth to EBS.",
+    "resources": [
+      {
+        "title": "EBS Documentation",
+        "url": "https://docs.aws.amazon.com/ebs/"
+      },
+      {
+        "title": "EBS Volume Types",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+      },
+      {
+        "title": "EBS Snapshots",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html"
+      },
+      {
+        "title": "AWS re:Invent 2019: Deep dive on Amazon EBS (STG303-R1)",
+        "url": "https://www.youtube.com/watch?v=wsMWANWNoqQ"
+      },
+      {
+        "title": "Tutorials Dojo - EBS Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-ebs/"
+      }
+    ]
+  },
+  "efs": {
+    "name": "EFS",
+    "fullName": "Amazon Elastic File System",
+    "tagline": "Shared NFS files",
+    "category": "storage",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Many Linux instances or functions need the same files at the same time.",
+    "summary": "EFS provides scalable file storage that can be shared across multiple EC2 instances.",
+    "keyPoints": [
+      "Shared file system (NFS protocol)",
+      "Can be mounted by multiple EC2 instances",
+      "Automatically scales up/down",
+      "Pay for what you use",
+      "Works across multiple AZs"
+    ],
+    "extendedDescription": "EFS uses NFSv4 protocol and is POSIX-compliant. Performance modes: General Purpose (latency-sensitive) and Max I/O (highly parallel). Throughput modes: Bursting (scales with size), Provisioned (specify throughput), and Elastic (automatically scales). Storage classes: Standard (frequently accessed), Infrequent Access (IA), and Archive. Lifecycle management moves files between classes. EFS can be accessed across AZs in a region, across VPCs via VPC Peering, from on-premises via Direct Connect or VPN. Mount targets are created per AZ. EFS integrates with Lambda for serverless file processing. Encryption at rest uses KMS.",
+    "resources": [
+      {
+        "title": "EFS Documentation",
+        "url": "https://docs.aws.amazon.com/efs/"
+      },
+      {
+        "title": "EFS Performance",
+        "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+      },
+      {
+        "title": "EFS Pricing",
+        "url": "https://aws.amazon.com/efs/pricing/"
+      },
+      {
+        "title": "Tutorials Dojo - EFS Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-efs/"
+      }
+    ]
+  },
+  "fsx": {
+    "name": "FSx",
+    "fullName": "Amazon FSx",
+    "tagline": "Windows & Lustre",
+    "category": "storage",
+    "scope": "vpc",
+    "management": "managed",
+    "pickWhen": "You need Windows file shares, Lustre for HPC, or ONTAP and OpenZFS features.",
+    "summary": "Amazon FSx provides fully managed file systems optimized for different workloads: Windows File Server, Lustre, NetApp ONTAP, and OpenZFS.",
+    "keyPoints": [
+      "FSx for Windows: SMB protocol, AD integration",
+      "FSx for Lustre: High-performance for HPC/ML",
+      "FSx for NetApp ONTAP: Enterprise features",
+      "FSx for OpenZFS: Linux workloads",
+      "Fully managed, highly available",
+      "Integrates with S3 for data repositories"
+    ],
+    "extendedDescription": "FSx for Windows File Server: native Windows compatibility, SMB protocol, Active Directory integration, supports Windows features (DFS, shadow copies, quotas). Multi-AZ for high availability. FSx for Lustre: parallel file system for compute-intensive workloads (ML training, HPC, video processing). Integrates with S3 - can present S3 data as a file system and write results back. Scratch (temporary) and Persistent (long-term) deployment options. FSx for NetApp ONTAP: enterprise-grade with snapshots, cloning, replication, compression, data tiering to S3. Multi-protocol (NFS, SMB, iSCSI). FSx for OpenZFS: powerful Linux file system with snapshots, compression, instant cloning. All FSx types are fully managed with automated backups, patching, and monitoring.",
+    "resources": [
+      {
+        "title": "FSx Documentation",
+        "url": "https://docs.aws.amazon.com/fsx/"
+      },
+      {
+        "title": "FSx for Windows File Server",
+        "url": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/"
+      },
+      {
+        "title": "FSx for Lustre",
+        "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/"
+      },
+      {
+        "title": "Tutorials Dojo - FSx Cheat Sheet",
+        "url": "https://tutorialsdojo.com/amazon-fsx/"
+      }
+    ]
+  },
+  "glacier": {
+    "name": "Glacier",
+    "fullName": "Amazon S3 Glacier storage classes",
+    "tagline": "Low-cost archive",
+    "category": "storage",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Data is rarely read but must be kept for years at the lowest cost.",
+    "summary": "Glacier (S3 storage class) is designed for data archiving with very low cost.",
+    "keyPoints": [
+      "Extremely low cost storage",
+      "For data accessed rarely (archives)",
+      "Retrieval times: minutes to hours",
+      "Three tiers: Instant, Flexible, Deep Archive",
+      "Deep Archive is the cheapest storage in AWS"
+    ],
+    "extendedDescription": "S3 Glacier tiers: Glacier Instant Retrieval (milliseconds, ~$4/TB/month), Glacier Flexible Retrieval (1-5 minutes to 5-12 hours, ~$3.6/TB/month), Glacier Deep Archive (12-48 hours, ~$1/TB/month). Retrieval options for Flexible: Expedited (1-5 min), Standard (3-5 hours), Bulk (5-12 hours). S3 Object Lock enforces write once, read many (WORM) retention for compliance. Minimum storage duration: Instant (90 days), Flexible (90 days), Deep Archive (180 days). S3 Lifecycle policies automate archival. Glacier is ideal for compliance archives, medical records, and digital preservation. The original vault-based Amazon Glacier service is closed to new customers. The S3 Glacier storage classes, used through S3 buckets, are the current way to archive and are fully available.",
+    "resources": [
+      {
+        "title": "Storage Class Comparison",
+        "url": "https://aws.amazon.com/s3/storage-classes/glacier/"
+      },
+      {
+        "title": "Glacier Retrieval Options",
+        "url": "https://docs.aws.amazon.com/amazonglacier/latest/dev/downloading-an-archive-two-steps.html"
+      },
+      {
+        "title": "Glacier storage classes in S3",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html"
+      }
+    ]
+  },
+  "backup": {
+    "name": "Backup",
+    "fullName": "AWS Backup",
+    "tagline": "Central backups",
+    "category": "storage",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Backups across many services and accounts need one policy.",
+    "summary": "AWS Backup schedules, retains and monitors backups across AWS services from one place.",
+    "keyPoints": [
+      "One backup plan covers EBS, EFS, FSx, RDS, Aurora, DynamoDB, S3, EC2 and more",
+      "Copies backups to other Regions and accounts",
+      "Vault Lock makes backups immutable (write once, read many)",
+      "Backup policies apply plans across an organization"
+    ],
+    "extendedDescription": "A backup plan sets frequency, retention and lifecycle to cold storage, and selects resources by tag. Vaults hold the recovery points and can be locked in compliance mode so that nobody, including the root user, can delete them early. Cross-account copies protect against a compromised account, which makes this a common answer for ransomware and compliance scenarios. Restore testing checks that recovery actually works.",
+    "resources": [
+      {
+        "title": "What is AWS Backup?",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+      },
+      {
+        "title": "Vault Lock",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+      },
+      {
+        "title": "Backup FAQs",
+        "url": "https://aws.amazon.com/backup/faqs/"
+      }
+    ]
+  },
+  "drs": {
+    "name": "Elastic Disaster Recovery",
+    "fullName": "AWS Elastic Disaster Recovery",
+    "tagline": "Server failover",
+    "category": "storage",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Whole servers must fail over to AWS within minutes at low standby cost.",
+    "summary": "Elastic Disaster Recovery (DRS) continuously replicates servers to a low-cost staging area so you can launch them in AWS within minutes.",
+    "keyPoints": [
+      "Block-level replication from on premises, other clouds or another Region",
+      "Recovery point in seconds, recovery time typically in minutes",
+      "Staging area uses small instances and low-cost disks until failover",
+      "Run drills without affecting the source servers",
+      "Supports failback once the primary site recovers"
+    ],
+    "extendedDescription": "An agent on each source server replicates disks to a staging subnet. During a drill or a real failover, DRS converts and boots full-size instances at a point in time you choose. This implements the pilot light strategy for whole servers without paying for idle capacity. Use Transform MGN for a one-time migration and DRS for ongoing protection. For native AWS databases, prefer their own replication, such as Aurora Global Database.",
+    "resources": [
+      {
+        "title": "What is Elastic Disaster Recovery?",
+        "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+      },
+      {
+        "title": "Disaster recovery options in the cloud",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+      },
+      {
+        "title": "DRS FAQs",
+        "url": "https://aws.amazon.com/disaster-recovery/faqs/"
+      }
+    ]
+  }
+}

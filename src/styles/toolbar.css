@@ -1,53 +1,93 @@
-/* Toolbar: legend chips double as relationship-type filters */
+/* Map controls: how tiles are grouped, and which exam filters them */
+.control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.control-label {
+    flex: none;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.segments {
+    display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+}
+
+.segment {
+    flex: none;
+    height: 30px;
+    padding: 0 11px;
+    font-size: 13px;
+    font-weight: 550;
+    font-stretch: 92%;
+    color: var(--text-muted);
+}
+
+.segment + .segment {
+    border-left: 1px solid var(--border);
+}
+
+.segment:hover {
+    color: var(--text);
+    background: var(--surface-2);
+}
+
+.segment[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.segment:focus-visible {
+    outline-offset: -3px;
+}
+
+/* Legend: chips double as relationship-type filters */
 .legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-}
-
-.legend-label {
-    margin-right: 4px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-faint);
+    gap: 2px 4px;
 }
 
 .legend-chip {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    height: 28px;
-    padding: 0 11px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    font-size: 12px;
-    font-weight: 500;
+    gap: 8px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--radius);
+    font-size: 13px;
     color: var(--text);
-    transition: opacity var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
 }
 
 .legend-chip:hover {
-    border-color: color-mix(in srgb, var(--rel) 60%, var(--border));
+    background: var(--surface-2);
 }
 
 .legend-chip[aria-pressed='false'] {
-    opacity: 0.45;
-    background: transparent;
+    color: var(--text-faint);
+    text-decoration: line-through;
 }
 
 .legend-chip[aria-pressed='false'] .swatch {
-    background: var(--text-faint);
+    background: var(--border-strong);
 }
 
 .switch {
+    /* Anchors the invisible checkbox; otherwise it stretches the page on phones */
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-muted);
     cursor: pointer;
     user-select: none;
@@ -95,8 +135,13 @@
     outline-offset: 2px;
 }
 
+/* Too many segments for a phone: each control scrolls sideways under its label. */
 @media (max-width: 679px) {
-    .legend-label {
-        display: none;
+    .control {
+        flex-basis: 100%;
+    }
+
+    .control-label {
+        width: 58px;
     }
 }

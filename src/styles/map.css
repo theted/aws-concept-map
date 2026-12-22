@@ -1,144 +1,140 @@
 /*
- * Map grid: security/governance rail | request path | operations rail.
+ * The map is drawn like an AWS architecture diagram: labeled group boxes with a corner tag.
  * Zones must not create stacking contexts, so the edge SVG (z 1) can sit between
  * zone backgrounds and tiles (z 2).
  */
 .map {
     position: relative;
+    padding: 14px 20px 28px;
+}
+
+.frames {
     display: grid;
-    grid-template-columns: minmax(160px, 0.85fr) minmax(0, 3.6fr) minmax(160px, 0.85fr);
     gap: 14px;
-    padding: 8px 20px 32px;
+}
+
+.frames[data-layout='columns'] {
+    grid-template-columns: minmax(0, 2.3fr) minmax(0, 4.4fr) minmax(0, 2.3fr);
 }
 
 .map-column {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     min-width: 0;
 }
 
-.map-column > .zone:last-child {
+/* The last box in each column stretches, so the diagram ends on one line. */
+.map-column > .zone:nth-last-child(1 of :not([hidden])) {
     flex: 1;
 }
 
 .column-caption {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 22px;
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-faint);
-}
-
-.entry-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 12px;
-    border-radius: 999px;
-    border: 1px dashed var(--border-strong);
+    height: 20px;
+    font-size: 13px;
+    line-height: 20px;
+    text-align: center;
     color: var(--text-muted);
 }
 
-.entry-pill::after {
-    content: '↓';
-    font-size: 12px;
-    letter-spacing: 0;
+/* Traffic enters the diagram here. */
+.column-caption--entry {
+    position: relative;
+}
+
+.column-caption--entry::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 21px;
+    height: 12px;
+    border-left: 1px solid var(--text-muted);
 }
 
 .zone {
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     min-width: 0;
-    padding: 17px 10px 10px;
-    border-radius: var(--radius-lg);
-    background: color-mix(in srgb, var(--cat) 5%, var(--surface));
-    border: 1px solid color-mix(in srgb, var(--cat) 20%, var(--border));
+    padding: 0 8px 8px;
+    border: 1px solid var(--zone);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--zone) 4%, var(--bg));
 }
 
-/* Label sits on the zone's top border, like a group label in an architecture diagram. */
+.zone--dashed {
+    border-style: dashed;
+}
+
 .zone-header {
-    position: absolute;
-    z-index: 2;
-    top: 0;
-    left: 10px;
-    right: 10px;
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 8px;
     min-width: 0;
-    transform: translateY(-50%);
-    pointer-events: none;
+    min-height: 24px;
+    margin-left: -8px;
 }
 
-.zone-title,
-.zone-blurb {
-    padding: 0 6px;
-    background: var(--bg);
-    line-height: 18px;
+.zone-icon {
+    width: 24px;
+    height: 24px;
+    flex: none;
+}
+
+.zone-icon--plain {
+    width: 0;
 }
 
 .zone-title {
-    display: flex;
-    align-items: center;
-    gap: 7px;
     flex: none;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--cat) 65%, var(--text));
-}
-
-.zone-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 3px;
-    background: var(--cat);
+    max-width: 100%;
+    font-size: 13.5px;
+    font-weight: 650;
+    line-height: 1.2;
+    color: color-mix(in srgb, var(--zone) var(--ink-mix), var(--text));
 }
 
 .zone-blurb {
     min-width: 0;
-    border-radius: 0 6px 6px 0;
-    margin-left: -6px;
-    font-size: 11.5px;
-    color: var(--text-faint);
-    white-space: nowrap;
     overflow: hidden;
+    font-size: 12.5px;
+    color: var(--text-muted);
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-/* Rails are narrow: the label alone tells you what's inside. */
 .map-column:not([data-column='center']) .zone-blurb {
     display: none;
 }
 
-.map-column:not([data-column='center']) .tile {
-    min-height: 40px;
-    padding-block: 5px;
-}
-
 .zone-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    align-content: start;
+    gap: 2px;
 }
 
-/* Wide screens: roomier tiles instead of more, narrower ones. */
-@container (min-width: 1360px) {
-    .zone-tiles {
-        grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
-    }
+.zone-tiles:empty {
+    display: none;
+}
+
+.frames[data-layout='stack'] .zone-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+}
+
+.frames[data-layout='stack'] .zone {
+    gap: 8px;
+    padding: 0 12px 12px;
+}
+
+.frames[data-layout='stack'] .zone-header {
+    min-height: 28px;
+    margin-left: -12px;
 }
 
 /* Medium: rails dissolve into a two-column grid, request path first. */
-@container (max-width: 960px) {
-    .map {
+@container (max-width: 900px) {
+    .frames[data-layout='columns'] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
     }
@@ -151,29 +147,49 @@
         display: none;
     }
 
-    .zone[data-category='edge'],
-    .zone[data-category='networking'],
-    .zone[data-category='compute'] {
+    .zone[data-zone='edge'],
+    .zone[data-zone='networking'],
+    .zone[data-zone='compute'],
+    .zone[data-zone='security'] {
         grid-column: 1 / -1;
-    }
-
-    .map-column:not([data-column='center']) .zone-blurb {
-        display: block;
     }
 }
 
 @container (max-width: 600px) {
     .map {
+        padding: 12px 12px 28px;
+    }
+
+    .frames[data-layout='columns'] {
         grid-template-columns: minmax(0, 1fr);
-        padding: 12px 14px 32px;
     }
 
-    .zone-tiles {
-        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    .frames .zone-tiles,
+    .frames[data-layout='stack'] .zone-tiles {
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
     }
 
-    .zone-blurb,
-    .map-column:not([data-column='center']) .zone-blurb {
+    .frames[data-layout='columns'] .zone-blurb {
         display: none;
+    }
+
+    /* These blurbs explain the grouping, so they wrap instead of being cut. */
+    .frames[data-layout='stack'] .zone-header {
+        flex-wrap: wrap;
+        gap: 2px 8px;
+    }
+
+    .frames[data-layout='stack'] .zone-blurb {
+        flex-basis: 100%;
+        padding-left: 12px;
+        white-space: normal;
+    }
+
+    .frames[data-layout='stack'] .zone {
+        padding-inline: 7px;
+    }
+
+    .frames[data-layout='stack'] .zone-header {
+        margin-left: -7px;
     }
 }

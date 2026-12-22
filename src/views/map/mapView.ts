@@ -1,12 +1,15 @@
 import type { AppContext } from '../../state/context';
 import type { MapViewModel, TileStatus } from '../../state/derive';
 import { closestWithData, prefersReducedMotion, qs } from '../../utils/dom';
+import { createArrange } from './arrange';
 import { createEdgesView } from './edgesView';
-import { mapHtml } from './mapTemplate';
+import { mapHtml, tileHtml } from './mapTemplate';
 
 export interface MapCallbacks {
   onActivate: (id: string) => void;
   onHover: (id: string | null) => void;
+  /** Tiles have come to rest in a new arrangement */
+  onRegrouped: () => void;
 }
 
 export interface MapView {
@@ -25,18 +28,34 @@ const applyStatus = (tile: HTMLElement, status: TileStatus): void => {
   tile.setAttribute('aria-pressed', String(status.selected));
   if (status.relation) tile.dataset.relation = status.relation;
   else delete tile.dataset.relation;
+  if (status.verdict) tile.dataset.verdict = status.verdict;
+  else delete tile.dataset.verdict;
 
   const badge = tile.querySelector('.tile-step');
   if (badge) badge.textContent = status.step === null ? '' : String(status.step);
 };
 
+const createTiles = ({ services }: AppContext): HTMLElement[] => {
+  const template = document.createElement('ul');
+  template.innerHTML = Object.keys(services).map((id) => tileHtml(id, services)).join('');
+  return [...template.querySelectorAll<HTMLElement>('.tile')];
+};
+
 export const createMapView = (root: HTMLElement, ctx: AppContext, callbacks: MapCallbacks): MapView => {
-  root.innerHTML = mapHtml(ctx.services);
+  root.innerHTML = mapHtml();
   const container = qs(root, '.map');
-  const tiles = new Map(
-    [...container.querySelectorAll<HTMLElement>('.tile')].map((tile) => [tile.dataset.id ?? '', tile])
-  );
+  const tiles = new Map(createTiles(ctx).map((tile) => [tile.dataset.id ?? '', tile]));
+  const slots = new Map([...tiles].map(([id, tile]) => [id, tile.parentElement as HTMLElement]));
   const edges = createEdgesView(container, tiles);
+  const arrange = createArrange(qs(container, '.frames'), slots, {
+    onStart: () => container.classList.add('is-moving'),
+    onSettled: () => {
+      const moved = container.classList.contains('is-moving');
+      container.classList.remove('is-moving');
+      edges.relayout();
+      if (moved) callbacks.onRegrouped();
+    },
+  });
 
   const tileId = (event: Event): string | null => closestWithData(event.target, 'id')?.dataset.id ?? null;
 
@@ -56,6 +75,7 @@ export const createMapView = (root: HTMLElement, ctx: AppContext, callbacks: Map
 
   const render = (model: MapViewModel): void => {
     container.classList.toggle('has-spotlight', model.edges.some(({ emphasis }) => emphasis === 'focus'));
+    arrange(model);
     model.tiles.forEach((status, id) => {
       const tile = tiles.get(id);
       if (tile) applyStatus(tile, status);
