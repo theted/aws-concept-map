@@ -54,7 +54,8 @@
       "Crawlers auto-discover schema",
       "Supports Spark and Python",
       "Integrates with Athena, Redshift, EMR",
-      "Pay only for resources consumed"
+      "Pay only for resources consumed",
+      "DataBrew cleans data visually, without code"
     ],
     "extendedDescription": "Glue Data Catalog is a central metadata repository (like Hive metastore) that stores table definitions, schema, and partition information. Athena, Redshift Spectrum, and EMR can query the catalog directly. Crawlers automatically scan data sources (S3, RDS, DynamoDB, JDBC) and populate the catalog with schema information. Glue ETL jobs run Apache Spark under the hood, using either auto-generated PySpark code or custom scripts. Glue Studio provides visual ETL job authoring. Job bookmarks track processed data for incremental ETL. Glue DataBrew is a visual data preparation tool for cleaning and normalizing data without code. Development endpoints allow interactive ETL development in notebooks.",
     "resources": [
@@ -73,6 +74,10 @@
       {
         "title": "Tutorials Dojo - Glue Cheat Sheet",
         "url": "https://tutorialsdojo.com/aws-glue/"
+      },
+      {
+        "title": "What is Glue DataBrew?",
+        "url": "https://docs.aws.amazon.com/databrew/latest/dg/what-is.html"
       }
     ]
   },
@@ -282,7 +287,7 @@
     "category": "analytics",
     "scope": "regional",
     "management": "serverless",
-    "pickWhen": "Business users need dashboards.",
+    "pickWhen": "Business users need dashboards, or want to ask questions about company data in plain language.",
     "summary": "Quick Sight builds interactive business dashboards. It is now one feature of AWS Quick, an AI assistant for business data.",
     "keyPoints": [
       "Serverless dashboards and reports for business users",
@@ -335,6 +340,42 @@
       {
         "title": "Lake Formation FAQs",
         "url": "https://aws.amazon.com/lake-formation/faqs/"
+      }
+    ]
+  },
+  "dataexchange": {
+    "name": "Data Exchange",
+    "fullName": "AWS Data Exchange",
+    "tagline": "Third-party data",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need licensed data from another organization, such as weather or market data.",
+    "status": {
+      "label": "Ending February 28, 2028",
+      "note": "New subscribers are accepted until January 15, 2027. AWS suggests Data as a Service on AWS Marketplace instead. The exam guides still list it.",
+      "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/data-exchange-end-of-support.html"
+    },
+    "summary": "Data Exchange lets you subscribe to data sets from other organizations and use them in AWS.",
+    "keyPoints": [
+      "Find and subscribe to third-party data through AWS Marketplace",
+      "Delivers files, API access, S3 access or Redshift tables",
+      "New revisions can be exported to your S3 bucket automatically",
+      "Adds outside data to analytics and model training"
+    ],
+    "extendedDescription": "For the exam, connect it to one phrase: data from a third party. If the data already belongs to your company, the answer is Glue, Lake Formation or S3. In AI projects it can fill gaps in your own training data, but check that the license allows training.",
+    "resources": [
+      {
+        "title": "What is AWS Data Exchange?",
+        "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/what-is.html"
+      },
+      {
+        "title": "End of support",
+        "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/data-exchange-end-of-support.html"
+      },
+      {
+        "title": "Data Exchange product page",
+        "url": "https://aws.amazon.com/data-exchange/"
       }
     ]
   },

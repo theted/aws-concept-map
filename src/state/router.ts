@@ -6,10 +6,11 @@ import type { AppContext } from './context';
 import type { Store } from './store';
 import { EMPTY_ROUTE, isMinorChange, parseHash, sameRoute, toHash, type Route } from './url';
 
-const routeOf = ({ selected, tour, comparison, mode, grouping, exam }: AppState): Route => ({
+const routeOf = ({ selected, tour, comparison, concept, mode, grouping, exam }: AppState): Route => ({
   service: selected,
   tour,
   comparison,
+  concept,
   mode,
   grouping,
   exam,
@@ -19,12 +20,14 @@ const routeOf = ({ selected, tour, comparison, mode, grouping, exam }: AppState)
 export const sanitizeRoute = (route: Route, ctx: AppContext): Route => {
   const tour = findTour(ctx.tours, route.tour?.id);
   const comparison = ctx.comparisons.find(({ id }) => id === route.comparison);
-  // A dropped tour or comparison should not leave its mode behind.
-  const lostContent = (route.tour && !tour) || (route.comparison && !comparison);
+  const concept = ctx.concepts.find(({ id }) => id === route.concept);
+  // A dropped tour, comparison or concept should not leave its mode behind.
+  const lostContent = (route.tour && !tour) || (route.comparison && !comparison) || (route.concept && !concept);
   return {
     service: route.service && Object.hasOwn(ctx.services, route.service) ? route.service : null,
     tour: tour && route.tour ? { id: tour.id, step: clampStep(tour, route.tour.step) } : null,
     comparison: comparison?.id ?? null,
+    concept: concept?.id ?? null,
     mode: !lostContent && Object.hasOwn(MODES, route.mode) ? route.mode : EMPTY_ROUTE.mode,
     grouping: Object.hasOwn(GROUPINGS, route.grouping) ? route.grouping : EMPTY_ROUTE.grouping,
     exam: ctx.exams.find(({ id }) => id === route.exam)?.id ?? null,

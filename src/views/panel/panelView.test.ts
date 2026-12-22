@@ -11,11 +11,13 @@ const setup = () => {
     onSelect: vi.fn(),
     onTour: vi.fn(),
     onComparison: vi.fn(),
+    onConcept: vi.fn(),
     onExam: vi.fn(),
     onStep: vi.fn(),
     onNext: vi.fn(),
     onPrev: vi.fn(),
     onClose: vi.fn(),
+    onConcepts: vi.fn(),
     onPractice: vi.fn(),
     onStartQuiz: vi.fn(),
     onHint: vi.fn(),
@@ -36,6 +38,8 @@ describe('panelMode', () => {
     expect(panelMode(baseState({ tour }))).toBe('tour');
     expect(panelMode(baseState({ selected: 'lambda', tour }))).toBe('service');
     expect(panelMode(baseState({ comparison: 'stores' }))).toBe('comparison');
+    expect(panelMode(baseState({ concept: 'state' }))).toBe('concept');
+    expect(panelMode(baseState({ concept: 'state', selected: 'ddb' }))).toBe('service');
     expect(panelMode(baseState({ mode: 'practice', quiz: createQuiz([0]) }))).toBe('quiz');
   });
 });
@@ -74,6 +78,78 @@ describe('createPanelView', () => {
     expect(env.root.querySelectorAll('.trait')).toHaveLength(2);
     env.click('.clue [data-service="ddb"]');
     expect(env.callbacks.onSelect).toHaveBeenCalledWith('ddb');
+  });
+
+  it('describes an exam: what it covers, how it works and where to start', () => {
+    env.view.render(baseState());
+    expect([...env.root.querySelectorAll('.exam-level')].map((el) => el.textContent)).toEqual([
+      'Foundational',
+      'Associate',
+      'Professional',
+    ]);
+    expect(env.root.querySelector('[data-exam="clf"]')?.textContent).toContain('What clf is for');
+
+    env.view.render(baseState({ exam: 'aif' }));
+    expect(env.root.querySelector('.panel-title')?.textContent).toBe('aif exam');
+    expect(env.root.querySelector('.lead')?.textContent).toBe('All about aif');
+    expect(env.root.querySelector('.facts')?.textContent).toContain('65 questions in 90 minutes');
+    env.click('[data-action="concepts"]');
+    expect(env.callbacks.onConcepts).toHaveBeenCalled();
+    env.click('[data-action="practice"]');
+    expect(env.callbacks.onPractice).toHaveBeenCalled();
+
+    env.view.render(baseState({ exam: 'saa' }));
+    expect(env.root.querySelector('[data-action="concepts"]')).toBeNull();
+  });
+
+  it('lists concepts by theme, or by the domains of the chosen exam', () => {
+    env.view.render(baseState({ mode: 'concepts' }));
+    expect([...env.root.querySelectorAll('.theme-name')].map((el) => el.textContent)).toEqual([
+      'Security and governance',
+      'Compute, storage and data',
+    ]);
+    env.view.render(baseState({ mode: 'concepts', exam: 'clf' }));
+    expect(env.root.querySelector('.section-title')?.textContent).toBe('Everything100%');
+    expect([...env.root.querySelectorAll('.card-title')].map((el) => el.textContent)).toEqual(['Access', 'State']);
+    env.click('[data-concept="state"]');
+    expect(env.callbacks.onConcept).toHaveBeenCalledWith('state');
+  });
+
+  it('returns to the same place in a long list', () => {
+    env.view.render(baseState({ mode: 'concepts' }));
+    env.root.querySelector('#theme-data')!.setAttribute('open', '');
+    env.root.scrollTop = 240;
+    env.view.render(baseState({ mode: 'concepts', concept: 'state' }));
+    expect(env.root.scrollTop).toBe(0);
+    env.view.render(baseState({ mode: 'concepts' }));
+    expect(env.root.querySelector<HTMLDetailsElement>('#theme-data')?.open).toBe(true);
+    expect(env.root.querySelector<HTMLDetailsElement>('#theme-security')?.open).toBe(false);
+    expect(env.root.scrollTop).toBe(240);
+  });
+
+  it('renders a concept with its figure, terms, services, hidden answers and the next one', () => {
+    env.view.render(baseState({ mode: 'concepts', concept: 'state', exam: 'aif' }));
+    expect(env.root.querySelector('.panel-context')?.textContent).toBe('Compute, storage and data');
+    expect([...env.root.querySelectorAll('.flow-step .fig-label')].map((el) => el.textContent)).toEqual(['Ask', 'Store']);
+    expect(env.root.querySelector('.flow-return')?.textContent).toBe('Again');
+    expect(env.root.querySelector('.term dt')?.textContent).toBe('Stateless');
+    expect(env.root.querySelector<HTMLDetailsElement>('.check')?.open).toBe(false);
+    expect([...env.root.querySelectorAll('.exam-tag')].map((el) => el.textContent)).toEqual(['CLF-C01 1.2', 'AIF-C01 1.1']);
+    env.click('.trait [data-service="ddb"]');
+    expect(env.callbacks.onSelect).toHaveBeenCalledWith('ddb');
+    env.click('.next-link');
+    expect(env.callbacks.onConcept).toHaveBeenCalledWith('access');
+
+    // Last one of the exam: nothing comes next.
+    env.view.render(baseState({ mode: 'concepts', concept: 'access', exam: 'aif' }));
+    expect(env.root.querySelector('.fig-grid .is-marked')?.textContent).toBe('Yes');
+    expect(env.root.querySelector('.next-link')).toBeNull();
+  });
+
+  it('links a service to the concepts behind it', () => {
+    env.view.render(baseState({ selected: 'iam' }));
+    env.click('.chip[data-concept="access"]');
+    expect(env.callbacks.onConcept).toHaveBeenCalledWith('access');
   });
 
   it('asks, explains and scores questions', () => {

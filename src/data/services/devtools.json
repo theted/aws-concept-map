@@ -247,7 +247,7 @@
       "Spec-driven: requirements and design come before code",
       "Available as an IDE and a command-line tool",
       "Steering files teach it your project conventions",
-      "Listed in the Developer and CloudOps Associate exam guides"
+      "Listed in the AI Practitioner, Developer and CloudOps exam guides"
     ],
     "extendedDescription": "Kiro is the replacement AWS recommends for the Amazon Q Developer IDE plugins, which reach end of support on April 30, 2027. Hooks run agent tasks when files change, and tool access goes through the Model Context Protocol. For the exam, know what AI-assisted tools can do: generate code and tests, review changes and explain errors.",
     "resources": [
@@ -262,6 +262,38 @@
       {
         "title": "DVA-C03 in-scope services",
         "url": "https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/dva-03-in-scope-services.html"
+      }
+    ]
+  },
+  "strands": {
+    "name": "Strands Agents",
+    "fullName": "Strands Agents SDK",
+    "tagline": "Agent code library",
+    "category": "devtools",
+    "scope": "global",
+    "management": "control",
+    "pickWhen": "Developers want to write their own AI agent in code.",
+    "summary": "Strands Agents is an open-source library from AWS for building AI agents in a few lines of code.",
+    "keyPoints": [
+      "An agent is a model, a system prompt and a list of tools",
+      "The model plans the steps, so you do not code every branch",
+      "Uses Bedrock by default and works with other model providers",
+      "Connects to tools through the Model Context Protocol (MCP)",
+      "Supports several agents that work together"
+    ],
+    "extendedDescription": "Strands is a library and not a hosted service. It runs inside your own program: on a laptop, in Lambda, in a container or on AgentCore Runtime. Keep the pair apart for the exam: Strands is how you write the agent, and AgentCore is where you run and control it.",
+    "resources": [
+      {
+        "title": "Strands Agents website",
+        "url": "https://strandsagents.com/"
+      },
+      {
+        "title": "Get started",
+        "url": "https://strandsagents.com/docs/user-guide/sdk/quickstart/overview/"
+      },
+      {
+        "title": "Introducing Strands Agents",
+        "url": "https://strandsagents.com/blog/introducing-strands-agents/"
       }
     ]
   }

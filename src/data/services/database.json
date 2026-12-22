@@ -13,7 +13,8 @@
       "Multi-AZ for high availability",
       "Read replicas scale read-heavy workloads",
       "Lives in private subnets (typically)",
-      "Protected by Security Groups"
+      "Protected by Security Groups",
+      "RDS for PostgreSQL stores embeddings with the pgvector extension"
     ],
     "extendedDescription": "RDS supports MySQL, PostgreSQL, MariaDB, Oracle, SQL Server and Db2, plus Amazon Aurora. Multi-AZ deployments use synchronous replication for high availability with automatic failover. Read Replicas use asynchronous replication to scale read workloads and can be in different regions. Aurora features include: up to 15 Read Replicas, storage that grows on its own up to 256 TiB, Aurora Serverless for variable workloads, and Aurora Global Database for cross-region disaster recovery with sub-second replication. RDS Proxy helps manage database connections for serverless applications. Automated backups are retained 0-35 days; manual snapshots are kept until deleted.",
     "resources": [
@@ -58,7 +59,8 @@
       "6 copies of data across 3 AZs automatically",
       "Serverless v2 scales with load and can pause at zero capacity",
       "Global Database for cross-region replication",
-      "Compatible with MySQL and PostgreSQL"
+      "Compatible with MySQL and PostgreSQL",
+      "Aurora PostgreSQL stores embeddings with pgvector, also for Bedrock Knowledge Bases"
     ],
     "extendedDescription": "Aurora separates compute and storage layers, allowing independent scaling. Storage is distributed across hundreds of storage nodes with automatic replication to 6 copies across 3 AZs. Read Replicas (up to 15) share the same storage volume for near-instant failover. Aurora Serverless v2 scales capacity in fine-grained increments based on demand - ideal for variable workloads. Aurora Global Database replicates to other Regions with a typical lag under one second and can fail over in about a minute. Backtrack allows rewinding the database to a specific point without restoring from backup. Aurora Machine Learning integrates with SageMaker and Comprehend for in-database ML. Parallel Query accelerates analytical queries on transactional data. Blue/Green Deployments enable safe database updates.",
     "resources": [
@@ -182,7 +184,8 @@
       "Choose it for MongoDB workloads that you want managed",
       "Storage grows automatically and keeps six copies across three Availability Zones",
       "Up to 15 read replicas",
-      "Runs inside your VPC"
+      "Runs inside your VPC",
+      "Vector search finds documents by meaning"
     ],
     "extendedDescription": "DocumentDB separates compute from storage in the same way Aurora does, so replicas share one storage volume and failover is quick. JSON documents can be nested and indexed on any field, which DynamoDB is less suited to. Global clusters replicate to other Regions. The exam clue is almost always the word MongoDB.",
     "resources": [
@@ -213,7 +216,7 @@
       "For social networks, fraud rings, recommendations and knowledge graphs",
       "Supports Gremlin, openCypher and SPARQL",
       "Up to 15 read replicas across Availability Zones",
-      "Neptune Analytics runs graph algorithms in memory"
+      "Neptune Analytics runs graph algorithms and vector search in memory"
     ],
     "extendedDescription": "Queries that hop across many relationships are slow as SQL joins and fast as graph traversals. Neptune stores six copies of the data across three Availability Zones and backs up to S3 continuously. A serverless option scales capacity with load. Look for phrases such as highly connected data, friends of friends or fraud patterns.",
     "resources": [

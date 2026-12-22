@@ -17,7 +17,7 @@
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     /* Keeps a revealed tile clear of the sticky bars */
-    scroll-margin: 72px 16px 64px;
+    scroll-margin: 104px 16px 64px;
     transition:
         opacity var(--dur) var(--ease),
         background var(--dur-fast),

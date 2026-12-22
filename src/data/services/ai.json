@@ -11,9 +11,11 @@
     "keyPoints": [
       "Models from Amazon, Anthropic, Meta, Mistral and others",
       "Knowledge Bases provide managed retrieval-augmented generation (RAG)",
-      "Guardrails filter harmful content and sensitive data",
+      "Guardrails filter harmful content, prompt attacks and personal data, and check answers against their source",
       "Your prompts and data are not used to train the base models",
-      "On-demand, batch or provisioned throughput"
+      "On-demand, batch or provisioned throughput",
+      "Evaluations compare models with metrics, a judge model or human reviewers",
+      "Prompt Management stores, versions and compares prompts"
     ],
     "extendedDescription": "Bedrock is the usual answer when a question asks for generative AI with the least operational effort. Knowledge Bases ingest documents from S3, create embeddings, store them in a vector store and add relevant passages to the prompt. Guardrails apply the same safety rules across models. Reach it privately through an interface VPC endpoint and control access per model with IAM. Choose SageMaker AI when you need to train or host your own models. The earlier Bedrock Agents Classic feature is closed to new customers, with AgentCore as the way forward.",
     "resources": [
@@ -35,6 +37,38 @@
       }
     ]
   },
+  "nova": {
+    "name": "Nova",
+    "fullName": "Amazon Nova",
+    "tagline": "Amazon's own models",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You want Amazon's own foundation models at a low price per token.",
+    "summary": "Nova is Amazon's family of foundation models. You call them through Bedrock like any other model.",
+    "keyPoints": [
+      "Nova 2 Lite reads text, images, video and documents, and answers in text",
+      "Nova Sonic listens and speaks, for voice assistants",
+      "Nova Multimodal Embeddings turns text, images, audio and video into vectors",
+      "Nova is the model family and Bedrock is the service that serves it",
+      "Smaller models cost less and answer faster, so start small and move up only if quality requires it"
+    ],
+    "extendedDescription": "Model line-ups change quickly, so learn what each kind does rather than version numbers. Study material from 2025 also mentions Nova Canvas for images and Nova Reel for video. Both reached end of life on September 30, 2026. Titan is Amazon's older model family, and its embedding models are still available.",
+    "resources": [
+      {
+        "title": "What is Amazon Nova 2?",
+        "url": "https://docs.aws.amazon.com/nova/latest/nova2-userguide/what-is-nova-2.html"
+      },
+      {
+        "title": "Nova models",
+        "url": "https://aws.amazon.com/nova/models/"
+      },
+      {
+        "title": "Amazon models in Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-amazon.html"
+      }
+    ]
+  },
   "agentcore": {
     "name": "AgentCore",
     "fullName": "Amazon Bedrock AgentCore",
@@ -49,9 +83,10 @@
       "Runtime isolates each user session",
       "Gateway turns APIs and Lambda functions into tools agents can call",
       "Memory keeps context between sessions",
-      "Identity controls what an agent may do on a user's behalf"
+      "Identity controls what an agent may do on a user's behalf",
+      "Policy checks every tool call through the gateway against fixed rules"
     ],
-    "extendedDescription": "Building an agent prototype is quick, but running it safely takes session isolation, credential handling, tool authorization and tracing. AgentCore offers these as separate building blocks that you can adopt one at a time. Observability data goes to CloudWatch. Both SAP-C03 and DVA-C03 include agent architectures.",
+    "extendedDescription": "Building an agent prototype is quick, but running it safely takes session isolation, credential handling, tool authorization and tracing. AgentCore offers these as separate building blocks that you can adopt one at a time. Observability data goes to CloudWatch. AIF-C01, DVA-C03 and SAP-C03 all include agents, and AIF-C01 names Identity and Policy.",
     "resources": [
       {
         "title": "What is AgentCore?",
@@ -81,9 +116,11 @@
       "Real-time, serverless, asynchronous and batch inference",
       "Managed Spot training reduces training cost",
       "JumpStart offers pretrained models",
-      "Pipelines automate the ML workflow"
+      "Pipelines automate the ML workflow",
+      "Model Cards document intended use, risk rating and results",
+      "Clarify finds bias and explains predictions (closed to new customers)"
     ],
-    "extendedDescription": "Choose the inference option by traffic pattern: real-time endpoints for steady low-latency traffic, serverless for intermittent traffic, asynchronous for large payloads and batch transform for whole datasets. Multi-model endpoints share one instance between many models. If a pretrained AI service such as Rekognition already solves the problem, it takes far less effort.",
+    "extendedDescription": "Choose the inference option by traffic pattern: real-time endpoints for steady low-latency traffic, serverless for intermittent traffic, asynchronous for large payloads and batch transform for whole datasets. Multi-model endpoints share one instance between many models. If a pretrained AI service such as Rekognition already solves the problem, it takes far less effort. Clarify, Model Monitor, Ground Truth and Augmented AI closed to new customers on July 30, 2026. Course material still teaches them, so know what each one did: explain and find bias, watch for drift, label data, and add human review.",
     "resources": [
       {
         "title": "What is SageMaker AI?",
@@ -96,6 +133,46 @@
       {
         "title": "SageMaker AI FAQs",
         "url": "https://aws.amazon.com/sagemaker/ai/faqs/"
+      },
+      {
+        "title": "Model Cards",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html"
+      },
+      {
+        "title": "Features closed to new customers",
+        "url": "https://aws.amazon.com/sagemaker/ai/features/"
+      }
+    ]
+  },
+  "jumpstart": {
+    "name": "JumpStart",
+    "fullName": "Amazon SageMaker JumpStart",
+    "tagline": "Pretrained model hub",
+    "category": "ai",
+    "scope": "regional",
+    "management": "managed",
+    "pickWhen": "You want an open or third-party model running on your own endpoint.",
+    "summary": "JumpStart is a catalog of pretrained models that you can deploy, tune and evaluate in SageMaker AI.",
+    "keyPoints": [
+      "Open-source models and proprietary models from third parties",
+      "Deploy to a SageMaker AI endpoint in a few clicks",
+      "Fine-tune a model on your own data before you deploy it",
+      "Also offers solution templates and example notebooks",
+      "You pay for the instances behind the endpoint, not per token"
+    ],
+    "extendedDescription": "JumpStart sits between Bedrock and building a model yourself. Bedrock hides the servers and charges for tokens. With JumpStart you choose the instance type, and the model runs on an endpoint in your account. That gives more control and a wider choice of open models, but a running endpoint costs money even when nobody uses it. Check the license of each model before commercial use.",
+    "resources": [
+      {
+        "title": "JumpStart pretrained models",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/studio-jumpstart.html"
+      },
+      {
+        "title": "JumpStart foundation models",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-foundation-models.html"
+      },
+      {
+        "title": "JumpStart product page",
+        "url": "https://aws.amazon.com/sagemaker/ai/jumpstart/"
       }
     ]
   },
@@ -311,6 +388,38 @@
       {
         "title": "Lex FAQs",
         "url": "https://aws.amazon.com/lex/faqs/"
+      }
+    ]
+  },
+  "personalize": {
+    "name": "Personalize",
+    "fullName": "Amazon Personalize",
+    "tagline": "Recommendations",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You want product or content recommendations based on what each user does.",
+    "summary": "Personalize trains a private recommendation model on your users' activity and serves the results through an API.",
+    "keyPoints": [
+      "Learns from interactions such as views, clicks and purchases",
+      "Ready-made recommenders for retail and for video streaming",
+      "Real-time recommendations, or batches for email campaigns",
+      "Groups users into segments for marketing",
+      "No machine learning experience needed"
+    ],
+    "extendedDescription": "You import past interactions from S3 and can stream new ones as they happen, so recommendations follow what a user is doing right now. Typical results are \"Recommended for you\" and \"Frequently bought together\". It can also re-rank search results from OpenSearch for each user.",
+    "resources": [
+      {
+        "title": "What is Personalize?",
+        "url": "https://docs.aws.amazon.com/personalize/latest/dg/what-is-personalize.html"
+      },
+      {
+        "title": "How it works",
+        "url": "https://docs.aws.amazon.com/personalize/latest/dg/how-it-works.html"
+      },
+      {
+        "title": "Personalize FAQs",
+        "url": "https://aws.amazon.com/personalize/faqs/"
       }
     ]
   }

@@ -48,8 +48,9 @@
 }
 
 .mode {
+    --pad: 12px;
     position: relative;
-    padding: 0 12px;
+    padding: 0 var(--pad);
     font-weight: 550;
     color: var(--text-muted);
     transition: color var(--dur-fast);
@@ -63,8 +64,8 @@
 .mode[aria-current]::after {
     content: '';
     position: absolute;
-    left: 12px;
-    right: 12px;
+    left: var(--pad);
+    right: var(--pad);
     bottom: -1px;
     height: 3px;
     background: var(--text);
@@ -106,5 +107,17 @@
         height: 40px;
         margin: -6px -8px 0;
         justify-content: space-between;
+    }
+}
+
+/* Five modes have to fit on the narrowest phones. */
+@media (max-width: 439px) {
+    .modes {
+        gap: 0;
+    }
+
+    .mode {
+        --pad: 4px;
+        font-size: clamp(12.5px, 3.9vw, 14px);
     }
 }

@@ -1,5 +1,14 @@
-import type { Comparison, Connection, Exam, Question, ServiceMap, Tour } from '../types';
+import type { Comparison, Concept, ConceptTheme, Connection, Exam, Question, ServiceMap, Tour } from '../types';
 import comparisonsData from './comparisons.json';
+import cloudConcepts from './concepts/cloud.json';
+import costConcepts from './concepts/cost.json';
+import dataConcepts from './concepts/data.json';
+import deliveryConcepts from './concepts/delivery.json';
+import genaiConcepts from './concepts/genai.json';
+import mlConcepts from './concepts/ml.json';
+import networkConcepts from './concepts/network.json';
+import resilienceConcepts from './concepts/resilience.json';
+import securityConcepts from './concepts/security.json';
 import connectionsData from './connections.json';
 import examsData from './exams.json';
 import questionsData from './questions.json';
@@ -18,6 +27,19 @@ import migration from './services/migration.json';
 import networking from './services/networking.json';
 import security from './services/security.json';
 import storage from './services/storage.json';
+
+/** Themes in learning order; each has a file of its own. */
+const conceptsByTheme: Record<ConceptTheme, readonly object[]> = {
+  cloud: cloudConcepts,
+  security: securityConcepts,
+  network: networkConcepts,
+  resilience: resilienceConcepts,
+  data: dataConcepts,
+  cost: costConcepts,
+  delivery: deliveryConcepts,
+  ml: mlConcepts,
+  genai: genaiConcepts,
+};
 
 // JSON imports widen string unions to `string`; data tests guard the narrower types.
 export const services = {
@@ -39,5 +61,8 @@ export const services = {
 export const connections = connectionsData as Connection[];
 export const tours = toursData as Tour[];
 export const comparisons = comparisonsData as Comparison[];
+export const concepts = Object.entries(conceptsByTheme).flatMap(([theme, list]) =>
+  list.map((concept) => ({ ...concept, theme }) as Concept)
+);
 export const exams = examsData as Exam[];
 export const questions = questionsData as Question[];

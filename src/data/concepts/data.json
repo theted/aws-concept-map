@@ -1,0 +1,868 @@
+[
+  {
+    "id": "compute-models",
+    "tasks": {
+      "clf": [
+        "3.3"
+      ],
+      "saa": [
+        "3.2"
+      ]
+    },
+    "title": "Servers, containers or functions",
+    "summary": "The more AWS runs for you, the less you control and the less you have to do.",
+    "figure": {
+      "kind": "scale",
+      "caption": "How much you manage",
+      "measure": "Your work",
+      "steps": [
+        {
+          "label": "Functions",
+          "note": "Lambda: only your code",
+          "level": 1
+        },
+        {
+          "label": "Serverless containers",
+          "note": "Fargate: your image",
+          "level": 2
+        },
+        {
+          "label": "Containers on servers",
+          "note": "ECS or EKS on EC2: image and servers",
+          "level": 3
+        },
+        {
+          "label": "Virtual machines",
+          "note": "EC2: everything above the hardware",
+          "level": 4
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Virtual machine",
+        "meaning": "A whole computer with its own operating system."
+      },
+      {
+        "term": "Container",
+        "meaning": "Your app with all it needs, in one package that runs the same everywhere."
+      },
+      {
+        "term": "Orchestrator",
+        "meaning": "Starts, stops and replaces containers. ECS is simpler, EKS is Kubernetes."
+      },
+      {
+        "term": "Function",
+        "meaning": "Code that runs when something happens, and costs nothing in between."
+      },
+      {
+        "term": "Instance family",
+        "meaning": "The first letter says the strength: C for compute, R for memory, M for balance, I for storage, G and P for graphics chips."
+      },
+      {
+        "term": "Burstable instance",
+        "meaning": "T types save up credits when quiet and use them in short peaks."
+      },
+      {
+        "term": "Graviton",
+        "meaning": "Processors made by AWS. Usually better value, if your software runs on ARM."
+      },
+      {
+        "term": "Placement group",
+        "meaning": "Decides whether instances stand close together for speed, or apart for safety."
+      },
+      {
+        "term": "Batch job",
+        "meaning": "Work without a user waiting. It can run when capacity is cheap."
+      }
+    ],
+    "services": [
+      {
+        "service": "ec2",
+        "role": "Full control."
+      },
+      {
+        "service": "lambda",
+        "role": "Short work that follows events."
+      },
+      {
+        "service": "fargate",
+        "role": "Containers without servers."
+      },
+      {
+        "service": "ecs",
+        "role": "Simple container orchestration."
+      },
+      {
+        "service": "eks",
+        "role": "Managed Kubernetes."
+      },
+      {
+        "service": "batch",
+        "role": "Queues of large jobs."
+      },
+      {
+        "service": "beanstalk",
+        "role": "Upload an app, and AWS sets up the servers."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A job runs for three hours every night. Lambda?",
+        "answer": "No, it is too long for one function. Use Fargate or AWS Batch."
+      },
+      {
+        "question": "A company already runs Kubernetes and wants to keep its tools. ECS or EKS?",
+        "answer": "EKS, because it is standard Kubernetes."
+      }
+    ],
+    "remember": "Start with the option that needs the least work, and move down only if a requirement forces you."
+  },
+  {
+    "id": "lambda-behavior",
+    "tasks": {
+      "dva": [
+        "1.2",
+        "4.3"
+      ]
+    },
+    "title": "How Lambda behaves",
+    "summary": "Lambda starts one environment for each request that is running at the same time. Most of its limits follow from that.",
+    "figure": {
+      "kind": "flow",
+      "caption": "The life of a function",
+      "steps": [
+        {
+          "label": "Event arrives",
+          "note": "From an API, a queue, a bucket and so on"
+        },
+        {
+          "label": "Cold start",
+          "note": "Lambda loads your code and runs the setup part"
+        },
+        {
+          "label": "Handler runs",
+          "note": "One request at a time in each environment",
+          "service": "lambda"
+        },
+        {
+          "label": "Environment waits",
+          "note": "The next request skips the cold start"
+        }
+      ],
+      "loop": "Used again while it is warm"
+    },
+    "terms": [
+      {
+        "term": "Cold start",
+        "meaning": "The extra time when Lambda must create a new environment."
+      },
+      {
+        "term": "Setup outside the handler",
+        "meaning": "Connections and clients made there are used again by later requests."
+      },
+      {
+        "term": "Memory setting",
+        "meaning": "From 128 MB to 10 GB. More memory also gives more CPU, so it can be faster and cheaper."
+      },
+      {
+        "term": "Timeout",
+        "meaning": "At most 30 minutes. It was 15 minutes until late 2026, so older questions may use that number."
+      },
+      {
+        "term": "Concurrency",
+        "meaning": "How many requests run at the same time. An account starts with 1,000 per Region."
+      },
+      {
+        "term": "Reserved concurrency",
+        "meaning": "Sets aside capacity for one function, and is also its upper limit."
+      },
+      {
+        "term": "Provisioned concurrency",
+        "meaning": "Environments kept warm. You pay for them even when they are idle."
+      },
+      {
+        "term": "Event source mapping",
+        "meaning": "Lambda reads from a queue or stream for you, in batches."
+      },
+      {
+        "term": "Destination",
+        "meaning": "Where Lambda sends the result, or the failure, of an asynchronous call."
+      },
+      {
+        "term": "Layer",
+        "meaning": "Shared libraries that several functions use."
+      }
+    ],
+    "services": [
+      {
+        "service": "lambda",
+        "role": "Runs the function."
+      },
+      {
+        "service": "sqs",
+        "role": "Read through an event source mapping."
+      },
+      {
+        "service": "rdsproxy",
+        "role": "Shares database connections between many environments."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Shows duration, errors and throttles."
+      },
+      {
+        "service": "apigateway",
+        "role": "Stops waiting long before a slow function is done."
+      },
+      {
+        "service": "vpc",
+        "role": "Attach a function to reach private resources."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A function in a VPC can reach the database, but no longer the internet. Why?",
+        "answer": "It now uses your network. It needs a private subnet with a route to a NAT gateway."
+      },
+      {
+        "question": "A traffic peak uses up all database connections. What helps?",
+        "answer": "RDS Proxy shares connections. Reserved concurrency can also limit how many functions run."
+      }
+    ],
+    "remember": "Reserved concurrency is a limit and costs nothing extra. Provisioned concurrency is warm capacity and does."
+  },
+  {
+    "id": "storage-types",
+    "tasks": {
+      "clf": [
+        "3.6"
+      ],
+      "saa": [
+        "3.1"
+      ],
+      "soa": [
+        "1.3"
+      ],
+      "sap": [
+        "1.5"
+      ]
+    },
+    "title": "Block, file and object storage",
+    "summary": "Ask how the data is used: as a disk for one server, a shared folder, or files behind a web address.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Three types",
+      "columns": [
+        "Block",
+        "File",
+        "Object"
+      ],
+      "rows": [
+        {
+          "label": "Think of",
+          "cells": [
+            "A disk",
+            "A shared folder",
+            "A web store"
+          ]
+        },
+        {
+          "label": "Used by",
+          "cells": [
+            "One server",
+            "Many servers",
+            "Anything"
+          ]
+        },
+        {
+          "label": "Service",
+          "cells": [
+            "EBS",
+            "EFS, FSx",
+            "S3"
+          ]
+        },
+        {
+          "label": "Lives in",
+          "cells": [
+            "One zone",
+            "Several zones",
+            "Region"
+          ]
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "IOPS",
+        "meaning": "How many reads and writes per second. Matters for databases."
+      },
+      {
+        "term": "Throughput",
+        "meaning": "How many megabytes per second. Matters for large files and logs."
+      },
+      {
+        "term": "SSD volumes",
+        "meaning": "gp3 for most uses, io2 for the most demanding databases."
+      },
+      {
+        "term": "HDD volumes",
+        "meaning": "st1 and sc1 are cheap for large, steady reads. They cannot be a boot disk."
+      },
+      {
+        "term": "Instance store",
+        "meaning": "A disk inside the host. The fastest, but empty after a stop."
+      },
+      {
+        "term": "Snapshot",
+        "meaning": "A copy of a volume, stored in S3. Only changes are saved."
+      },
+      {
+        "term": "Multipart upload",
+        "meaning": "Sends a large object in parts, at the same time. Needed above 5 GB."
+      },
+      {
+        "term": "Transfer Acceleration",
+        "meaning": "Uploads to S3 through the nearest edge location."
+      },
+      {
+        "term": "EFS or FSx",
+        "meaning": "EFS for Linux. FSx for Windows, Lustre, NetApp and OpenZFS."
+      }
+    ],
+    "services": [
+      {
+        "service": "s3",
+        "role": "Objects of any kind, without a size to plan."
+      },
+      {
+        "service": "ebs",
+        "role": "Disks for EC2."
+      },
+      {
+        "service": "efs",
+        "role": "A shared folder for Linux that grows by itself."
+      },
+      {
+        "service": "fsx",
+        "role": "Shared folders for Windows and for fast computing."
+      },
+      {
+        "service": "storagegateway",
+        "role": "Connects your office to cloud storage."
+      },
+      {
+        "service": "datasync",
+        "role": "Moves files quickly."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Ten Linux servers must read and write the same files. Which service?",
+        "answer": "EFS. An EBS volume normally belongs to one instance."
+      },
+      {
+        "question": "A database on EBS is slow, and the volume reached its IOPS limit. What do you do?",
+        "answer": "Raise the IOPS on gp3, or move to io2. You can change this while it is in use."
+      }
+    ],
+    "remember": "Small random reads need IOPS. Large files in a row need throughput."
+  },
+  {
+    "id": "database-types",
+    "tasks": {
+      "clf": [
+        "3.4"
+      ],
+      "saa": [
+        "3.3",
+        "4.3"
+      ],
+      "soa": [
+        "1.3"
+      ],
+      "sap": [
+        "1.5",
+        "3.4"
+      ]
+    },
+    "title": "Choosing a database",
+    "summary": "Start from the questions you will ask of the data, not from the database you know.",
+    "figure": {
+      "kind": "split",
+      "caption": "The first choice",
+      "sides": [
+        {
+          "title": "Relational (SQL)",
+          "items": [
+            "Tables with links",
+            "Flexible questions",
+            "Strict structure",
+            "RDS, Aurora"
+          ]
+        },
+        {
+          "title": "NoSQL",
+          "items": [
+            "Items found by key",
+            "Questions known in advance",
+            "Huge scale, fast",
+            "DynamoDB"
+          ]
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "OLTP and OLAP",
+        "meaning": "OLTP is many small changes, such as orders. OLAP is large reports over much data."
+      },
+      {
+        "term": "Purpose-built database",
+        "meaning": "One for each shape of data: graph, document, time series, in memory."
+      },
+      {
+        "term": "Read replica",
+        "meaning": "A copy for reading. It can be a little behind."
+      },
+      {
+        "term": "Multi-AZ",
+        "meaning": "A copy for safety that takes over after a failure."
+      },
+      {
+        "term": "Connection pooling",
+        "meaning": "Many clients share a few connections. RDS Proxy does this."
+      },
+      {
+        "term": "Serverless database",
+        "meaning": "Capacity follows demand. Good for uneven or unknown traffic."
+      },
+      {
+        "term": "Same or different engine",
+        "meaning": "Oracle to Oracle is homogeneous. Oracle to PostgreSQL is heterogeneous, and the schema must be converted."
+      },
+      {
+        "term": "Database on EC2",
+        "meaning": "Only when you need control over the operating system, or an engine that AWS does not offer."
+      },
+      {
+        "term": "Saving money",
+        "meaning": "Commit to steady use, stop test databases at night, and move cold data out."
+      }
+    ],
+    "services": [
+      {
+        "service": "rds",
+        "role": "Managed SQL databases."
+      },
+      {
+        "service": "aurora",
+        "role": "Faster and more resilient, MySQL and PostgreSQL compatible."
+      },
+      {
+        "service": "dynamodb",
+        "role": "Key-value at any scale."
+      },
+      {
+        "service": "redshift",
+        "role": "Reports over very large data."
+      },
+      {
+        "service": "elasticache",
+        "role": "In memory, in front of a database."
+      },
+      {
+        "service": "neptune",
+        "role": "Data about relationships."
+      },
+      {
+        "service": "documentdb",
+        "role": "JSON documents, MongoDB compatible."
+      },
+      {
+        "service": "dms",
+        "role": "Moves data between databases."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Reports slow down the shop's database during the day. What is the simplest fix?",
+        "answer": "Run the reports on a read replica."
+      },
+      {
+        "question": "A game stores a profile per player, always read by player ID, for millions of players. SQL or NoSQL?",
+        "answer": "NoSQL. DynamoDB fits, because every read uses the key."
+      }
+    ],
+    "remember": "Many links and changing questions point to SQL. One key and huge scale point to DynamoDB."
+  },
+  {
+    "id": "dynamodb-design",
+    "tasks": {
+      "dva": [
+        "1.3"
+      ],
+      "saa": [
+        "3.3"
+      ]
+    },
+    "title": "Designing for DynamoDB",
+    "summary": "In DynamoDB the key decides everything: how data is spread, how fast it is, and which questions you can ask.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Ways to read",
+      "columns": [
+        "Reads",
+        "Cost"
+      ],
+      "rows": [
+        {
+          "label": "GetItem",
+          "cells": [
+            "One item by its key",
+            "Lowest"
+          ]
+        },
+        {
+          "label": "Query",
+          "cells": [
+            "Items with one partition key",
+            "Low"
+          ]
+        },
+        {
+          "label": "Scan",
+          "cells": [
+            "The whole table",
+            "High"
+          ]
+        }
+      ],
+      "mark": [
+        "High"
+      ]
+    },
+    "terms": [
+      {
+        "term": "Partition key",
+        "meaning": "Decides where an item is stored. Choose one with many different values."
+      },
+      {
+        "term": "Sort key",
+        "meaning": "Orders the items that share a partition key, such as orders by date."
+      },
+      {
+        "term": "Hot partition",
+        "meaning": "Too much traffic to one key. Other keys sit idle while this one is throttled."
+      },
+      {
+        "term": "Global secondary index (GSI)",
+        "meaning": "Another key for the same table. Can be added later, and its reads can be slightly behind."
+      },
+      {
+        "term": "Local secondary index (LSI)",
+        "meaning": "Same partition key, other sort key. Only possible when you create the table."
+      },
+      {
+        "term": "Consistency",
+        "meaning": "Reads can be slightly behind by default. Strongly consistent reads cost twice as much."
+      },
+      {
+        "term": "On-demand and provisioned",
+        "meaning": "Pay per request, or set a capacity. Provisioned is cheaper for steady traffic."
+      },
+      {
+        "term": "Time to live (TTL)",
+        "meaning": "Deletes old items by itself, at no cost."
+      },
+      {
+        "term": "Streams",
+        "meaning": "A list of changes that can start a Lambda function."
+      },
+      {
+        "term": "Conditional write",
+        "meaning": "Writes only if something is true. Prevents two users from overwriting each other."
+      }
+    ],
+    "services": [
+      {
+        "service": "dynamodb",
+        "role": "The table."
+      },
+      {
+        "service": "dax",
+        "role": "A cache for it that answers in microseconds."
+      },
+      {
+        "service": "lambda",
+        "role": "Reacts to changes through Streams."
+      },
+      {
+        "service": "s3",
+        "role": "For anything larger than 400 KB, the limit for one item."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A table of votes uses the country as its partition key, and one country is very busy. What is wrong?",
+        "answer": "A hot partition. Use a key with more values, such as country plus a random number."
+      },
+      {
+        "question": "You must find users by email, but the key is the user ID. Scan?",
+        "answer": "No. Add a global secondary index with email as its key."
+      }
+    ],
+    "remember": "If your design needs scans, the keys are wrong."
+  },
+  {
+    "id": "caching",
+    "tasks": {
+      "saa": [
+        "2.1",
+        "3.3",
+        "4.3"
+      ],
+      "dva": [
+        "1.3",
+        "4.3"
+      ],
+      "soa": [
+        "2.1"
+      ],
+      "sap": [
+        "1.5"
+      ]
+    },
+    "title": "Caching",
+    "summary": "Keep answers that are asked for often close to the user. The hard part is knowing when they are out of date.",
+    "figure": {
+      "kind": "flow",
+      "caption": "Places to cache, from user to data",
+      "steps": [
+        {
+          "label": "At the edge",
+          "note": "Images, pages and API answers",
+          "service": "cloudfront"
+        },
+        {
+          "label": "At the API",
+          "note": "Whole responses, for some time",
+          "service": "apigateway"
+        },
+        {
+          "label": "In memory",
+          "note": "Results of queries, sessions",
+          "service": "elasticache"
+        },
+        {
+          "label": "At the database",
+          "note": "DAX, only for DynamoDB",
+          "service": "dax"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Cache hit and miss",
+        "meaning": "A hit is found in the cache. A miss must go to the source."
+      },
+      {
+        "term": "Hit rate",
+        "meaning": "The share of requests that are hits. Low means the cache does little."
+      },
+      {
+        "term": "Lazy loading",
+        "meaning": "Fill the cache when something is asked for. Simple, but the first request is slow and data can get old."
+      },
+      {
+        "term": "Write-through",
+        "meaning": "Update the cache at each write. Always fresh, but it also stores data nobody reads."
+      },
+      {
+        "term": "Time to live (TTL)",
+        "meaning": "How long an entry stays. Short is fresher, long is faster."
+      },
+      {
+        "term": "Invalidation",
+        "meaning": "Removing an entry before its time is up."
+      },
+      {
+        "term": "Eviction",
+        "meaning": "The cache is full and drops old entries. Many evictions mean that it is too small."
+      },
+      {
+        "term": "Session store",
+        "meaning": "Keeps logins outside the servers, so the servers can come and go."
+      }
+    ],
+    "services": [
+      {
+        "service": "elasticache",
+        "role": "Valkey, Redis OSS or Memcached."
+      },
+      {
+        "service": "cloudfront",
+        "role": "Caches near the user."
+      },
+      {
+        "service": "dax",
+        "role": "For DynamoDB, with almost no code changes."
+      },
+      {
+        "service": "apigateway",
+        "role": "Can cache responses."
+      },
+      {
+        "service": "memorydb",
+        "role": "In memory, but safe as a main database."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Product pages are read a thousand times for each change. Does a cache help?",
+        "answer": "Yes, very much. Many reads and few writes are the best case."
+      },
+      {
+        "question": "After a price change some users still see the old price. Why, and what helps?",
+        "answer": "The cache still holds the old answer. Lower the TTL, or remove the entry when the price changes."
+      }
+    ],
+    "remember": "Cache what is read often and changes rarely."
+  },
+  {
+    "id": "data-pipelines",
+    "tasks": {
+      "clf": [
+        "3.7"
+      ],
+      "saa": [
+        "3.5"
+      ],
+      "sap": [
+        "1.1",
+        "1.5"
+      ]
+    },
+    "title": "From raw data to answers",
+    "summary": "Collect data, store it cheaply, shape it, and let people ask questions. Each step can be replaced on its own.",
+    "figure": {
+      "kind": "flow",
+      "caption": "A common pipeline",
+      "steps": [
+        {
+          "label": "Collect",
+          "note": "Streams or files",
+          "service": "firehose"
+        },
+        {
+          "label": "Store",
+          "note": "Raw data in a data lake",
+          "service": "s3"
+        },
+        {
+          "label": "Shape",
+          "note": "Clean it and change the format",
+          "service": "glue"
+        },
+        {
+          "label": "Ask",
+          "note": "SQL on the files",
+          "service": "athena"
+        },
+        {
+          "label": "Show",
+          "note": "Charts for everyone",
+          "service": "quicksight"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Batch and streaming",
+        "meaning": "Batch handles data in groups, for example at night. Streaming handles it as it arrives."
+      },
+      {
+        "term": "Extract, transform, load (ETL)",
+        "meaning": "Take data out, change it, and put it where it is needed."
+      },
+      {
+        "term": "Data lake",
+        "meaning": "All data in its original form, cheap, in S3."
+      },
+      {
+        "term": "Data warehouse",
+        "meaning": "Clean, structured data for fast reports. Redshift is one."
+      },
+      {
+        "term": "Lakehouse",
+        "meaning": "The two together: a warehouse that also reads the lake, often with open table formats such as Apache Iceberg."
+      },
+      {
+        "term": "Data catalog",
+        "meaning": "A list of which data exists and what its columns mean."
+      },
+      {
+        "term": "Columnar format",
+        "meaning": "Files such as Parquet that store by column. Queries read less, so they are faster and cheaper."
+      },
+      {
+        "term": "Partitioning",
+        "meaning": "Splitting files by date or country, so that a query can skip most of them."
+      },
+      {
+        "term": "Shard",
+        "meaning": "One lane of a stream. More shards mean more speed."
+      }
+    ],
+    "services": [
+      {
+        "service": "s3",
+        "role": "The data lake."
+      },
+      {
+        "service": "glue",
+        "role": "ETL and the data catalog."
+      },
+      {
+        "service": "athena",
+        "role": "SQL on files. You pay for the data that it reads."
+      },
+      {
+        "service": "redshift",
+        "role": "The warehouse."
+      },
+      {
+        "service": "kinesis",
+        "role": "Streams with your own readers."
+      },
+      {
+        "service": "firehose",
+        "role": "Delivers a stream to storage without code."
+      },
+      {
+        "service": "emr",
+        "role": "Spark for very large jobs."
+      },
+      {
+        "service": "lakeformation",
+        "role": "Permissions for the data lake."
+      },
+      {
+        "service": "quicksight",
+        "role": "Dashboards."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Athena queries on CSV files are slow and expensive. What are two fixes?",
+        "answer": "Change the files to Parquet and partition them, for example by date."
+      },
+      {
+        "question": "Sensor data must be in S3 within minutes, and nobody wants to write code. Which service?",
+        "answer": "Data Firehose. Kinesis Data Streams would need a reader that you write."
+      }
+    ],
+    "remember": "Data Streams keeps data for your own readers. Data Firehose just delivers it."
+  }
+]

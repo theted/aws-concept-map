@@ -24,13 +24,13 @@ export type Scope = 'global' | 'regional' | 'vpc' | 'zonal' | 'hybrid';
 /** How much capacity and server care is left to you. */
 export type Management = 'self' | 'managed' | 'serverless' | 'control';
 
-export type ExamId = 'clf' | 'saa' | 'dva' | 'soa' | 'sap';
+export type ExamId = 'clf' | 'aif' | 'saa' | 'dva' | 'soa' | 'sap';
 
 /** Ways to arrange the same tiles into zones. */
 export type GroupingId = 'architecture' | 'scope' | 'management' | 'exam';
 
-/** What the side panel offers when no service, story or comparison is open. */
-export type Mode = 'explore' | 'stories' | 'compare' | 'practice';
+/** What the side panel offers when no service, concept, story or comparison is open. */
+export type Mode = 'explore' | 'concepts' | 'stories' | 'compare' | 'practice';
 
 export interface Resource {
   title: string;
@@ -106,16 +106,84 @@ export interface Comparison {
   takeaway: string;
 }
 
+export type ConceptTheme = 'cloud' | 'security' | 'network' | 'resilience' | 'data' | 'cost' | 'delivery' | 'ml' | 'genai';
+
+interface FigureBase {
+  caption: string;
+}
+
+/** Steps in order. `loop` says why the last one leads back to the first. */
+export interface FlowFigure extends FigureBase {
+  kind: 'flow';
+  steps: { label: string; note?: string; service?: string }[];
+  loop?: string;
+}
+
+/** Options along one measure, drawn as bars. Levels only matter relative to each other. */
+export interface ScaleFigure extends FigureBase {
+  kind: 'scale';
+  measure: string;
+  steps: { label: string; note: string; level: number }[];
+}
+
+/** Boxes inside boxes, outermost first. `frame` borrows the look of that group in AWS diagrams. */
+export interface NestFigure extends FigureBase {
+  kind: 'nest';
+  layers: { label: string; note?: string; frame?: 'region' | 'vpc' | 'zone' }[];
+}
+
+export interface SplitFigure extends FigureBase {
+  kind: 'split';
+  sides: { title: string; items: string[] }[];
+}
+
+/** A small table. Cells whose text is in `mark` stand out. */
+export interface GridFigure extends FigureBase {
+  kind: 'grid';
+  columns: string[];
+  rows: { label: string; cells: string[] }[];
+  mark?: string[];
+}
+
+export type Figure = FlowFigure | ScaleFigure | NestFigure | SplitFigure | GridFigure;
+
+/** An idea that exams test apart from any one service, such as RAG or recovery objectives. */
+export interface Concept {
+  id: string;
+  theme: ConceptTheme;
+  /** Task statements it covers in each exam guide, main one first. "2.1" belongs to the second domain. */
+  tasks: Partial<Record<ExamId, string[]>>;
+  title: string;
+  summary: string;
+  figure: Figure;
+  terms: { term: string; meaning: string }[];
+  /** Tiles where the idea shows up in AWS, most important first */
+  services: { service: string; role: string }[];
+  /** Questions to answer in your head before opening the answer */
+  checks: { question: string; answer: string }[];
+  remember: string;
+}
+
 export interface Exam {
   id: ExamId;
   code: string;
   short: string;
   name: string;
   level: 'Foundational' | 'Associate' | 'Professional';
+  /** One line for the list of exams */
+  focus: string;
+  /** What it covers in broad terms, in a few sentences */
+  about: string;
+  /** Experience the official guide expects */
+  experience: string;
+  /** All questions, including the ones that do not count */
+  questions: number;
+  minutes: number;
   passingScore: number;
   scoredQuestions: number;
   url: string;
-  domains: { title: string; weight: number }[];
+  /** `tasks` is the number of task statements in the guide */
+  domains: { title: string; weight: number; tasks: number }[];
   /** Services the official exam guide names, directly or through a parent service */
   services: string[];
 }
@@ -144,7 +212,7 @@ export interface Quiz {
 export type ThemeName = 'light' | 'dark';
 
 /**
- * Panel layers stack: an open service covers a tour, comparison or quiz without ending it,
+ * Panel layers stack: an open service covers a concept, tour, comparison or quiz without ending it,
  * so closing the service returns to where the user was.
  */
 export interface AppState {
@@ -160,6 +228,7 @@ export interface AppState {
   query: string;
   tour: TourPosition | null;
   comparison: string | null;
+  concept: string | null;
   quiz: Quiz | null;
   hiddenTypes: readonly RelationType[];
   showAllEdges: boolean;

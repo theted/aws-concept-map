@@ -18,6 +18,7 @@ const GLYPH_INSET = 11;
 /** Drawn here because the official set has no icon for them. */
 const CUSTOM = {
   securitygroup: `<path fill="#8c4fff" d="M0 0h64v64H0z"/><g fill="none" stroke="#fff" stroke-width="2"><path d="M32 12l17 6v12c0 11-7 18.500-17 22-10-3.500-17-11-17-22V18z"/><path d="M24 32l6 6 11-12"/></g>`,
+  strands: `<path fill="#c925d1" d="M0 0h64v64H0z"/><g fill="none" stroke="#fff" stroke-width="2"><path d="M22 11c0 11 20 10 20 21S22 42 22 53M42 11c0 4-2.700 6.500-6 8.700M28 24.500c-3.300 2.100-6 4.300-6 7.500s2.700 5.400 6 7.500M36 44.300c3.300 2.200 6 4.700 6 8.700"/><path d="M25 15h14M25 49h14"/></g>`,
   appstream: `<path fill="#01a88d" d="M0 0h64v64H0z"/><g fill="none" stroke="#fff" stroke-width="2"><path d="M12 15h40v27H12zM24 51h16M32 42v9M12 22h40"/><path d="M28 27.500l9 5-9 5z"/></g>`,
 };
 

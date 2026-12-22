@@ -1,0 +1,595 @@
+[
+  {
+    "id": "high-availability",
+    "tasks": {
+      "clf": [
+        "3.2"
+      ],
+      "saa": [
+        "2.2"
+      ],
+      "soa": [
+        "2.2"
+      ],
+      "sap": [
+        "4.3"
+      ]
+    },
+    "title": "Staying up when something fails",
+    "summary": "Everything fails at some point. Have a second one in another zone, and switch without a person.",
+    "figure": {
+      "kind": "flow",
+      "caption": "What happens when a zone fails",
+      "steps": [
+        {
+          "label": "A health check fails",
+          "note": "The load balancer notices",
+          "service": "elb"
+        },
+        {
+          "label": "Traffic goes to the healthy zone",
+          "note": "Users notice little or nothing"
+        },
+        {
+          "label": "New servers replace the lost ones",
+          "note": "Auto Scaling keeps the number right",
+          "service": "autoscaling"
+        },
+        {
+          "label": "The standby database takes over",
+          "note": "Same address, usually within a minute or two",
+          "service": "rds"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Single point of failure",
+        "meaning": "One part that stops everything when it breaks."
+      },
+      {
+        "term": "Redundancy",
+        "meaning": "More than one of each part, in different places."
+      },
+      {
+        "term": "High availability",
+        "meaning": "Short interruptions at most. Something else takes over quickly."
+      },
+      {
+        "term": "Fault tolerance",
+        "meaning": "No interruption at all. Costs more, because full spare capacity is always running."
+      },
+      {
+        "term": "Durability",
+        "meaning": "Data is not lost. This is different from being reachable right now."
+      },
+      {
+        "term": "Multi-AZ database",
+        "meaning": "A copy in another zone, kept in sync, that takes over by itself."
+      },
+      {
+        "term": "Health check",
+        "meaning": "A regular test that decides whether a target gets traffic."
+      },
+      {
+        "term": "Static stability",
+        "meaning": "Run enough capacity in advance, so that you need nothing new during a failure."
+      },
+      {
+        "term": "Chaos engineering",
+        "meaning": "Break things on purpose, in a controlled way, to see whether the plan works."
+      }
+    ],
+    "services": [
+      {
+        "service": "elb",
+        "role": "Sends traffic only to healthy targets in several zones."
+      },
+      {
+        "service": "autoscaling",
+        "role": "Replaces failed instances."
+      },
+      {
+        "service": "rds",
+        "role": "Multi-AZ keeps a standby ready."
+      },
+      {
+        "service": "aurora",
+        "role": "Keeps six copies of the data in three zones."
+      },
+      {
+        "service": "route53",
+        "role": "Moves users to another Region."
+      },
+      {
+        "service": "fis",
+        "role": "Runs controlled failures."
+      },
+      {
+        "service": "resiliencehub",
+        "role": "Checks whether you meet your targets."
+      }
+    ],
+    "checks": [
+      {
+        "question": "An app has two servers, both in one zone, behind a load balancer. Is it highly available?",
+        "answer": "No. The zone is a single point of failure. Put the servers in two zones."
+      },
+      {
+        "question": "Does a Multi-AZ standby in RDS make reads faster?",
+        "answer": "Not with one standby. You cannot read from it. For reads, add read replicas."
+      }
+    ],
+    "remember": "Multi-AZ is for availability. Read replicas are for speed."
+  },
+  {
+    "id": "disaster-recovery",
+    "tasks": {
+      "saa": [
+        "2.2"
+      ],
+      "soa": [
+        "2.3"
+      ],
+      "sap": [
+        "4.2",
+        "4.3"
+      ]
+    },
+    "title": "Backup and disaster recovery",
+    "summary": "Two numbers decide the plan: how long you may be down, and how much data you may lose.",
+    "figure": {
+      "kind": "scale",
+      "caption": "Four strategies, from cheap to fast",
+      "measure": "Cost, and speed of recovery",
+      "steps": [
+        {
+          "label": "Backup and restore",
+          "note": "Back in hours",
+          "level": 1
+        },
+        {
+          "label": "Pilot light",
+          "note": "Data is live, servers are off: tens of minutes",
+          "level": 2
+        },
+        {
+          "label": "Warm standby",
+          "note": "A small copy is running: minutes",
+          "level": 3
+        },
+        {
+          "label": "Active-active",
+          "note": "Both sites serve users: near zero",
+          "level": 4
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Recovery time objective (RTO)",
+        "meaning": "The longest time you may be down."
+      },
+      {
+        "term": "Recovery point objective (RPO)",
+        "meaning": "The most data you may lose, measured in time. One hour means the last hour can be gone."
+      },
+      {
+        "term": "Backup and restore",
+        "meaning": "Copy backups to another Region and rebuild from them."
+      },
+      {
+        "term": "Pilot light",
+        "meaning": "Core data is always copied, but the servers are switched off."
+      },
+      {
+        "term": "Warm standby",
+        "meaning": "A small but complete copy is always running, and grows when needed."
+      },
+      {
+        "term": "Active-active",
+        "meaning": "Several Regions serve users all the time."
+      },
+      {
+        "term": "Point-in-time restore",
+        "meaning": "Take a database back to any second in the backup period."
+      },
+      {
+        "term": "Backup lock",
+        "meaning": "Nobody can delete the backups, not even an administrator. This helps against ransomware."
+      },
+      {
+        "term": "Replication is not a backup",
+        "meaning": "A mistake is copied too. Keep older versions as well."
+      }
+    ],
+    "services": [
+      {
+        "service": "backup",
+        "role": "One place for backup plans across services and accounts."
+      },
+      {
+        "service": "drs",
+        "role": "Copies servers all the time, and starts them when needed."
+      },
+      {
+        "service": "aurora",
+        "role": "Global Database copies to other Regions in about a second."
+      },
+      {
+        "service": "dynamodb",
+        "role": "Global tables are active in every Region."
+      },
+      {
+        "service": "s3",
+        "role": "Versioning and cross-Region replication."
+      },
+      {
+        "service": "route53",
+        "role": "Sends users to the other Region."
+      },
+      {
+        "service": "arc",
+        "role": "Controls a failover safely."
+      }
+    ],
+    "checks": [
+      {
+        "question": "RTO is one day, RPO is one day, and money is tight. Which strategy?",
+        "answer": "Backup and restore. It meets both numbers at the lowest cost."
+      },
+      {
+        "question": "Backups run every night at midnight. What is the RPO?",
+        "answer": "Up to 24 hours. A failure just before midnight loses almost a full day."
+      }
+    ],
+    "remember": "RTO looks forward: how long until we are back. RPO looks back: how much did we lose."
+  },
+  {
+    "id": "loose-coupling",
+    "tasks": {
+      "clf": [
+        "3.8"
+      ],
+      "saa": [
+        "2.1"
+      ],
+      "dva": [
+        "1.1"
+      ],
+      "sap": [
+        "1.1"
+      ]
+    },
+    "title": "Loose coupling",
+    "summary": "If one part waits for another, they fail together. Put a queue, a topic or an event between them.",
+    "figure": {
+      "kind": "split",
+      "caption": "Two ways to call another service",
+      "sides": [
+        {
+          "title": "Synchronous",
+          "items": [
+            "The caller waits",
+            "Fails when the other side fails",
+            "For answers a user needs now"
+          ]
+        },
+        {
+          "title": "Asynchronous",
+          "items": [
+            "The caller moves on",
+            "Work waits safely in a queue",
+            "For work that can finish later"
+          ]
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Tight coupling",
+        "meaning": "Parts know each other directly, so a change or failure spreads."
+      },
+      {
+        "term": "Queue",
+        "meaning": "Holds messages until one worker takes each of them. It also evens out peaks."
+      },
+      {
+        "term": "Publish and subscribe",
+        "meaning": "One message goes to many receivers at once."
+      },
+      {
+        "term": "Event",
+        "meaning": "A fact, such as \"order placed\". The sender does not know who listens."
+      },
+      {
+        "term": "Fan-out",
+        "meaning": "One topic feeds several queues, so each system works at its own speed."
+      },
+      {
+        "term": "At-least-once delivery",
+        "meaning": "A message can arrive twice, so handling it twice must be harmless."
+      },
+      {
+        "term": "First in, first out (FIFO)",
+        "meaning": "Keeps the order and removes duplicates, at a lower maximum speed."
+      },
+      {
+        "term": "Stateless service",
+        "meaning": "Keeps nothing between requests, so any copy can answer. State goes to a database or cache."
+      }
+    ],
+    "services": [
+      {
+        "service": "sqs",
+        "role": "The queue."
+      },
+      {
+        "service": "sns",
+        "role": "The topic."
+      },
+      {
+        "service": "eventbridge",
+        "role": "The event bus, with rules that filter and route."
+      },
+      {
+        "service": "stepfunctions",
+        "role": "Keeps track of a process with many steps."
+      },
+      {
+        "service": "apigateway",
+        "role": "The front for synchronous calls."
+      },
+      {
+        "service": "mq",
+        "role": "For existing apps that use standard brokers."
+      },
+      {
+        "service": "kinesis",
+        "role": "Streams that several readers can replay."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Orders arrive faster than the billing system can handle, and some get lost. What helps?",
+        "answer": "A queue between them. Orders wait until billing is ready."
+      },
+      {
+        "question": "One upload must start three different jobs. Queue or topic?",
+        "answer": "A topic with one queue per job. A single queue would give each message to only one worker."
+      }
+    ],
+    "remember": "Queue: one receiver takes the work. Topic: everyone gets a copy. Event bus: rules decide who gets it."
+  },
+  {
+    "id": "handling-failure",
+    "tasks": {
+      "dva": [
+        "1.1"
+      ],
+      "sap": [
+        "5.4"
+      ]
+    },
+    "title": "Handling errors in code",
+    "summary": "Networks fail for a moment all the time. Try again, but slowly, and make sure that trying twice does no harm.",
+    "figure": {
+      "kind": "scale",
+      "caption": "Backoff: wait longer after each try",
+      "measure": "Waiting time",
+      "steps": [
+        {
+          "label": "First retry",
+          "note": "About 1 second",
+          "level": 1
+        },
+        {
+          "label": "Second retry",
+          "note": "About 2 seconds",
+          "level": 2
+        },
+        {
+          "label": "Third retry",
+          "note": "About 4 seconds",
+          "level": 4
+        },
+        {
+          "label": "Give up",
+          "note": "Send it to a dead-letter queue",
+          "level": 0
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Retry with exponential backoff",
+        "meaning": "Double the wait after each failure."
+      },
+      {
+        "term": "Jitter",
+        "meaning": "A random extra wait, so thousands of clients do not all retry at once."
+      },
+      {
+        "term": "Idempotency",
+        "meaning": "Doing it twice has the same result as doing it once. Often done with a unique request ID."
+      },
+      {
+        "term": "Throttling",
+        "meaning": "The service refuses because you call too often. The error code is usually 429."
+      },
+      {
+        "term": "Dead-letter queue (DLQ)",
+        "meaning": "Where messages go after too many failures, so somebody can look at them."
+      },
+      {
+        "term": "Visibility timeout",
+        "meaning": "How long SQS hides a message while a worker handles it. If it is too short, two workers get the same message."
+      },
+      {
+        "term": "Circuit breaker",
+        "meaning": "Stop calling a broken service for a while instead of making it worse."
+      },
+      {
+        "term": "Graceful degradation",
+        "meaning": "Show something simpler when a part is down, such as a page without recommendations."
+      },
+      {
+        "term": "4xx and 5xx errors",
+        "meaning": "4xx means the request is wrong, so do not retry, except when throttled. 5xx means the server failed, so retry."
+      }
+    ],
+    "services": [
+      {
+        "service": "sqs",
+        "role": "Dead-letter queues and visibility timeout."
+      },
+      {
+        "service": "lambda",
+        "role": "Tries again by itself for asynchronous events."
+      },
+      {
+        "service": "stepfunctions",
+        "role": "Retry and catch rules for each step."
+      },
+      {
+        "service": "dynamodb",
+        "role": "A common place to remember request IDs."
+      },
+      {
+        "service": "eventbridge",
+        "role": "Tries again for up to a day, then uses a dead-letter queue."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A payment was charged twice after a retry. What was missing?",
+        "answer": "Idempotency. With a unique ID for each payment, the second try would be ignored."
+      },
+      {
+        "question": "A worker needs five minutes for a message, and the visibility timeout is 30 seconds. What happens?",
+        "answer": "The message shows up again, and another worker starts the same job. Make the timeout longer."
+      }
+    ],
+    "remember": "Retry server errors and throttling. Do not retry a bad request, because it stays bad."
+  },
+  {
+    "id": "scaling",
+    "tasks": {
+      "clf": [
+        "3.3"
+      ],
+      "saa": [
+        "2.1",
+        "3.2"
+      ],
+      "soa": [
+        "2.1"
+      ],
+      "sap": [
+        "1.1",
+        "5.4"
+      ]
+    },
+    "title": "Scaling with demand",
+    "summary": "Add more machines instead of a bigger one, and let a metric decide how many.",
+    "figure": {
+      "kind": "split",
+      "caption": "Two directions",
+      "sides": [
+        {
+          "title": "Scale up (vertical)",
+          "items": [
+            "A bigger machine",
+            "Often needs a restart",
+            "Has an upper limit",
+            "Easy for old apps"
+          ]
+        },
+        {
+          "title": "Scale out (horizontal)",
+          "items": [
+            "More machines",
+            "No interruption",
+            "Survives a failure",
+            "Needs stateless apps"
+          ]
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Target tracking",
+        "meaning": "Keep a metric at a value, such as 50% CPU. The best first choice."
+      },
+      {
+        "term": "Step scaling",
+        "meaning": "Add more the further a limit is passed."
+      },
+      {
+        "term": "Scheduled scaling",
+        "meaning": "For peaks you know in advance."
+      },
+      {
+        "term": "Predictive scaling",
+        "meaning": "Learns daily patterns and starts capacity early."
+      },
+      {
+        "term": "Load balancer",
+        "meaning": "Spreads requests over healthy targets."
+      },
+      {
+        "term": "Application Load Balancer",
+        "meaning": "Understands HTTP and routes by path or host name."
+      },
+      {
+        "term": "Network Load Balancer",
+        "meaning": "Works with TCP and UDP. Very fast, with fixed IP addresses."
+      },
+      {
+        "term": "Cooldown and warm-up",
+        "meaning": "Waiting for new capacity to work before adding more."
+      },
+      {
+        "term": "Scaling a database",
+        "meaning": "Read replicas for reads, more or larger capacity for writes."
+      }
+    ],
+    "services": [
+      {
+        "service": "autoscaling",
+        "role": "Adds and removes EC2 instances."
+      },
+      {
+        "service": "elb",
+        "role": "Spreads the load."
+      },
+      {
+        "service": "ecs",
+        "role": "Scales the number of tasks."
+      },
+      {
+        "service": "lambda",
+        "role": "Scales by itself, one environment per request."
+      },
+      {
+        "service": "dynamodb",
+        "role": "On-demand mode scales without planning."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Supplies the metrics."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Traffic doubles every weekday at 9, and new servers come too late. What do you use?",
+        "answer": "Scheduled or predictive scaling, so capacity is ready before 9."
+      },
+      {
+        "question": "Workers read from a queue. Is CPU a good metric for scaling?",
+        "answer": "Often not. Use the number of waiting messages per worker."
+      }
+    ],
+    "remember": "If sessions are stored on the server, scaling out breaks them. Move them to a cache or a database first."
+  }
+]

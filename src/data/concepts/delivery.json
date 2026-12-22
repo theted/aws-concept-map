@@ -1,0 +1,611 @@
+[
+  {
+    "id": "infrastructure-as-code",
+    "tasks": {
+      "clf": [
+        "3.1"
+      ],
+      "dva": [
+        "3.3"
+      ],
+      "soa": [
+        "3.1"
+      ],
+      "sap": [
+        "5.1"
+      ]
+    },
+    "title": "Infrastructure as code",
+    "summary": "Describe what you want in a file. The tool compares it with what exists, and makes only the changes.",
+    "figure": {
+      "kind": "flow",
+      "caption": "From file to resources",
+      "steps": [
+        {
+          "label": "Write a template",
+          "note": "Or CDK code that creates one",
+          "service": "cdk"
+        },
+        {
+          "label": "Preview the change",
+          "note": "A change set shows what will happen"
+        },
+        {
+          "label": "Deploy the stack",
+          "note": "In the right order",
+          "service": "cloudformation"
+        },
+        {
+          "label": "Failure? Roll back",
+          "note": "Back to the last state that worked"
+        },
+        {
+          "label": "Watch for drift",
+          "note": "Someone changed it by hand",
+          "service": "config"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Template and stack",
+        "meaning": "The template is the file. The stack is the set of real resources made from it."
+      },
+      {
+        "term": "Declarative and imperative",
+        "meaning": "Declarative says what the result is. Imperative says each step."
+      },
+      {
+        "term": "Change set",
+        "meaning": "A preview. Look for \"replacement\", because it can delete data."
+      },
+      {
+        "term": "Drift",
+        "meaning": "The real resource no longer matches the template."
+      },
+      {
+        "term": "StackSets",
+        "meaning": "One template in many accounts and Regions."
+      },
+      {
+        "term": "Parameters and outputs",
+        "meaning": "Values that go into a stack, and values that other stacks can use."
+      },
+      {
+        "term": "Deletion policy",
+        "meaning": "Keeps a database or bucket even when the stack is deleted."
+      },
+      {
+        "term": "Policy as code",
+        "meaning": "Rules that check a template before it is deployed."
+      },
+      {
+        "term": "Immutable infrastructure",
+        "meaning": "Never change a running server. Build a new one and replace it."
+      }
+    ],
+    "services": [
+      {
+        "service": "cloudformation",
+        "role": "Creates and updates stacks."
+      },
+      {
+        "service": "cdk",
+        "role": "Infrastructure in TypeScript, Python and more."
+      },
+      {
+        "service": "sam",
+        "role": "Short templates for serverless apps."
+      },
+      {
+        "service": "servicecatalog",
+        "role": "Approved templates that teams can start themselves."
+      },
+      {
+        "service": "config",
+        "role": "Finds what breaks the rules."
+      },
+      {
+        "service": "systemsmanager",
+        "role": "Holds the values that templates read."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Someone changed a security group in the console. How do you find out?",
+        "answer": "Drift detection in CloudFormation. It compares the resource with the template."
+      },
+      {
+        "question": "The same baseline is needed in 40 accounts. Which feature?",
+        "answer": "CloudFormation StackSets."
+      }
+    ],
+    "remember": "Never store a secret in a template. Refer to Secrets Manager instead."
+  },
+  {
+    "id": "build-and-test",
+    "tasks": {
+      "dva": [
+        "3.1",
+        "3.2"
+      ]
+    },
+    "title": "Packaging and testing",
+    "summary": "Build one package, test it, and use the same one everywhere. Only the settings change.",
+    "figure": {
+      "kind": "flow",
+      "caption": "One package, many environments",
+      "steps": [
+        {
+          "label": "Code",
+          "note": "In a repository"
+        },
+        {
+          "label": "Build once",
+          "note": "Install, compile, test",
+          "service": "codebuild"
+        },
+        {
+          "label": "Store the package",
+          "note": "An image or a zip file, with a version",
+          "service": "ecr"
+        },
+        {
+          "label": "Deploy to test",
+          "note": "With test settings",
+          "service": "appconfig"
+        },
+        {
+          "label": "Deploy to production",
+          "note": "Same package, other settings"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Artifact",
+        "meaning": "The result of a build: a zip file, a package or a container image."
+      },
+      {
+        "term": "Image tag",
+        "meaning": "A label for a container image. Use a version, because \"latest\" can change under you."
+      },
+      {
+        "term": "Lambda version and alias",
+        "meaning": "A version never changes. An alias is a name, such as prod, that points to a version."
+      },
+      {
+        "term": "API stage",
+        "meaning": "A copy of an API, such as test or prod, with its own address and settings."
+      },
+      {
+        "term": "Configuration outside the code",
+        "meaning": "Settings come from Parameter Store, AppConfig or environment variables."
+      },
+      {
+        "term": "Feature flag",
+        "meaning": "Turns a feature on or off without a new deployment."
+      },
+      {
+        "term": "Mock",
+        "meaning": "A fake answer from a service you do not want to call in a test. API Gateway can return one."
+      },
+      {
+        "term": "Unit, integration and end-to-end test",
+        "meaning": "One function, then parts together, then the whole system. Have many of the first and few of the last."
+      },
+      {
+        "term": "Test event",
+        "meaning": "Sample JSON used to try a Lambda function."
+      }
+    ],
+    "services": [
+      {
+        "service": "codebuild",
+        "role": "Builds and tests in a clean environment."
+      },
+      {
+        "service": "ecr",
+        "role": "Stores container images."
+      },
+      {
+        "service": "codeartifact",
+        "role": "Stores packages."
+      },
+      {
+        "service": "sam",
+        "role": "Runs and tests functions on your computer."
+      },
+      {
+        "service": "appconfig",
+        "role": "Settings and feature flags."
+      },
+      {
+        "service": "apigateway",
+        "role": "Stages and mock answers."
+      },
+      {
+        "service": "kiro",
+        "role": "Can write tests with AI."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Why not build again for production after testing?",
+        "answer": "The second build could be different. Test and deploy exactly the same package."
+      },
+      {
+        "question": "A new feature must be switched off in seconds if it causes trouble. What do you use?",
+        "answer": "A feature flag in AppConfig. No deployment is needed."
+      }
+    ],
+    "remember": "Build once, deploy many times. Settings live outside the package."
+  },
+  {
+    "id": "deployment-strategies",
+    "tasks": {
+      "dva": [
+        "3.3"
+      ],
+      "soa": [
+        "3.1"
+      ],
+      "sap": [
+        "5.2"
+      ]
+    },
+    "title": "Releasing safely",
+    "summary": "The less traffic a new version gets at first, the less damage a mistake can do.",
+    "figure": {
+      "kind": "scale",
+      "caption": "How many users meet a mistake at first",
+      "measure": "Users at risk",
+      "steps": [
+        {
+          "label": "All at once",
+          "note": "Fast and simple, with an interruption",
+          "level": 10
+        },
+        {
+          "label": "Rolling",
+          "note": "A group of servers at a time",
+          "level": 5
+        },
+        {
+          "label": "Canary",
+          "note": "10% first, then the rest",
+          "level": 1
+        },
+        {
+          "label": "Blue/green",
+          "note": "None until you switch, then all. Quick way back",
+          "level": 0
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "All at once",
+        "meaning": "Replace everything. Fine for tests."
+      },
+      {
+        "term": "Rolling",
+        "meaning": "Replace some at a time. Old and new run side by side for a while."
+      },
+      {
+        "term": "Blue/green",
+        "meaning": "A complete second environment. Switch traffic, and switch back if needed."
+      },
+      {
+        "term": "Canary",
+        "meaning": "A small share first, then everything."
+      },
+      {
+        "term": "Linear",
+        "meaning": "The same share more every few minutes."
+      },
+      {
+        "term": "Automatic rollback",
+        "meaning": "Goes back by itself when an alarm goes off."
+      },
+      {
+        "term": "Continuous integration (CI)",
+        "meaning": "Every change is built and tested right away."
+      },
+      {
+        "term": "Delivery or deployment",
+        "meaning": "Delivery waits for a person to approve. Deployment goes live by itself."
+      },
+      {
+        "term": "Appspec file",
+        "meaning": "Tells CodeDeploy what to install and which tests to run at each step."
+      }
+    ],
+    "services": [
+      {
+        "service": "codepipeline",
+        "role": "Runs the steps in order."
+      },
+      {
+        "service": "codebuild",
+        "role": "Builds and tests."
+      },
+      {
+        "service": "codedeploy",
+        "role": "Canary, linear, blue/green and rollback."
+      },
+      {
+        "service": "ecs",
+        "role": "Has these strategies built in."
+      },
+      {
+        "service": "lambda",
+        "role": "An alias can split traffic between two versions."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "The alarm that starts a rollback."
+      },
+      {
+        "service": "inspector",
+        "role": "Scans images before a release."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A release must go back within seconds if errors rise. Rolling or blue/green?",
+        "answer": "Blue/green. The old version is still running, so you only switch traffic."
+      },
+      {
+        "question": "You want 10% of Lambda traffic on the new version for ten minutes. What do you use?",
+        "answer": "A canary deployment with CodeDeploy and an alias."
+      }
+    ],
+    "remember": "Lowest cost: rolling. Fastest way back: blue/green. Least risk with real users: canary."
+  },
+  {
+    "id": "observability",
+    "tasks": {
+      "dva": [
+        "4.1",
+        "4.2"
+      ],
+      "soa": [
+        "1.1"
+      ],
+      "sap": [
+        "5.3"
+      ]
+    },
+    "title": "Seeing what your system does",
+    "summary": "Metrics say that something is wrong. Traces say where. Logs say why.",
+    "figure": {
+      "kind": "flow",
+      "caption": "From alarm to cause",
+      "steps": [
+        {
+          "label": "Metric",
+          "note": "The error rate goes up, and an alarm fires",
+          "service": "cloudwatch"
+        },
+        {
+          "label": "Trace",
+          "note": "The slow step is the payment service",
+          "service": "xray"
+        },
+        {
+          "label": "Log",
+          "note": "It says: connection refused",
+          "service": "cloudwatch"
+        },
+        {
+          "label": "Change",
+          "note": "Someone edited a firewall rule at 10:02",
+          "service": "cloudtrail"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Metric",
+        "meaning": "A number over time, such as errors per minute."
+      },
+      {
+        "term": "Log",
+        "meaning": "A line of text about one event. Write it as JSON, so it is easy to search."
+      },
+      {
+        "term": "Trace",
+        "meaning": "The path of one request through all services."
+      },
+      {
+        "term": "CloudWatch agent",
+        "meaning": "Needed for memory and disk use on EC2. CPU and network come without it."
+      },
+      {
+        "term": "Custom metric",
+        "meaning": "A number your own code sends, such as orders per minute."
+      },
+      {
+        "term": "Metric filter",
+        "meaning": "Turns words in logs, such as ERROR, into a metric."
+      },
+      {
+        "term": "Composite alarm",
+        "meaning": "Fires only when several alarms agree, so there is less noise."
+      },
+      {
+        "term": "Logs Insights",
+        "meaning": "A query language for searching logs."
+      },
+      {
+        "term": "Synthetic canary",
+        "meaning": "A script that visits your site like a user, all day."
+      },
+      {
+        "term": "Service level objective (SLO)",
+        "meaning": "A goal you measure, such as 99.9% of requests under one second."
+      }
+    ],
+    "services": [
+      {
+        "service": "cloudwatch",
+        "role": "Metrics, logs, alarms and dashboards."
+      },
+      {
+        "service": "xray",
+        "role": "Traces."
+      },
+      {
+        "service": "cloudtrail",
+        "role": "Who changed what."
+      },
+      {
+        "service": "sns",
+        "role": "Sends the alarm to people."
+      },
+      {
+        "service": "prometheus",
+        "role": "Metrics from containers."
+      },
+      {
+        "service": "grafana",
+        "role": "Dashboards over many sources."
+      },
+      {
+        "service": "opensearch",
+        "role": "Searches very large amounts of logs."
+      }
+    ],
+    "checks": [
+      {
+        "question": "You need an alarm on memory use of an EC2 instance, but there is no such metric. Why?",
+        "answer": "EC2 cannot see inside your system. Install the CloudWatch agent."
+      },
+      {
+        "question": "A request passes six services and is slow. Which tool shows where the time goes?",
+        "answer": "X-Ray, because it follows one request through all of them."
+      }
+    ],
+    "remember": "CloudWatch is about how the system performs. CloudTrail is about who did what."
+  },
+  {
+    "id": "automated-operations",
+    "tasks": {
+      "soa": [
+        "1.2",
+        "3.2"
+      ],
+      "sap": [
+        "5.4"
+      ]
+    },
+    "title": "Letting AWS fix it",
+    "summary": "If a person does the same repair twice, write it down as a runbook and let an event start it.",
+    "figure": {
+      "kind": "flow",
+      "caption": "A repair without a person",
+      "steps": [
+        {
+          "label": "Something happens",
+          "note": "An alarm or a broken rule",
+          "service": "cloudwatch"
+        },
+        {
+          "label": "A rule matches",
+          "note": "It decides what to start",
+          "service": "eventbridge"
+        },
+        {
+          "label": "A runbook runs",
+          "note": "Fixed steps, with limits",
+          "service": "systemsmanager"
+        },
+        {
+          "label": "People are told",
+          "note": "What happened, and what was done",
+          "service": "sns"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Runbook",
+        "meaning": "Written steps for a task. Systems Manager Automation can run them."
+      },
+      {
+        "term": "Event-driven",
+        "meaning": "Work starts because something happened, not because of a clock."
+      },
+      {
+        "term": "Patch baseline",
+        "meaning": "Decides which updates are approved. A maintenance window decides when."
+      },
+      {
+        "term": "Run Command",
+        "meaning": "Runs a command on many servers without logging in to them."
+      },
+      {
+        "term": "Session Manager",
+        "meaning": "A shell in the browser. No open port, no SSH key, and everything can be recorded."
+      },
+      {
+        "term": "Desired state",
+        "meaning": "Say how it should be, and let the service bring it back there."
+      },
+      {
+        "term": "Automatic remediation",
+        "meaning": "Config finds a broken rule and starts the repair."
+      },
+      {
+        "term": "Safety limits",
+        "meaning": "Change a few at a time, and stop after errors, so a bad fix does not spread."
+      },
+      {
+        "term": "Golden image",
+        "meaning": "A tested machine image with everything installed. New servers start from it."
+      }
+    ],
+    "services": [
+      {
+        "service": "systemsmanager",
+        "role": "Runbooks, patches and remote access."
+      },
+      {
+        "service": "eventbridge",
+        "role": "Connects events to actions."
+      },
+      {
+        "service": "lambda",
+        "role": "For a repair that needs code."
+      },
+      {
+        "service": "config",
+        "role": "Finds wrong settings and starts the repair."
+      },
+      {
+        "service": "autoscaling",
+        "role": "Replaces broken servers."
+      },
+      {
+        "service": "health",
+        "role": "Sends events about AWS problems."
+      },
+      {
+        "service": "servicequotas",
+        "role": "Warns before you reach a limit."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Administrators use SSH through an open port 22. What is safer?",
+        "answer": "Session Manager. You can close the port, and access is controlled by IAM."
+      },
+      {
+        "question": "Each time a bucket becomes public, it must be closed at once. How?",
+        "answer": "An AWS Config rule with automatic remediation through a runbook."
+      }
+    ],
+    "remember": "An alarm that always leads to the same action should start the action, not a phone call."
+  }
+]

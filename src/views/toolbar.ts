@@ -42,7 +42,7 @@ export const createToolbarView = (
     ${control('Group by', GROUPING_IDS.map((id) => segment('grouping', id, GROUPINGS[id].label)).join(''))}
     ${control(
       'Exam',
-      segment('exam', ALL_EXAMS, 'All services') +
+      segment('exam', ALL_EXAMS, 'All', 'All services') +
         exams.map(({ id, short, name, code }) => segment('exam', id, short, `${name} (${code})`)).join('')
     )}`;
   const segments = [...root.querySelectorAll<HTMLButtonElement>('.segment')];

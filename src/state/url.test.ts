@@ -33,6 +33,7 @@ describe('toHash', () => {
       route({ service: 'iam' }),
       route({ mode: 'stories', tour: { id: 'three-tier', step: 4 }, exam: 'saa' }),
       route({ mode: 'compare', comparison: 'caching', grouping: 'scope' }),
+      route({ mode: 'concepts', concept: 'rag', exam: 'aif' }),
       route({ mode: 'practice' }),
       EMPTY_ROUTE,
     ];

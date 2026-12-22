@@ -809,5 +809,173 @@
       }
     ],
     "watchOut": "Prefer a ready-made AI service over training a model whenever the task is common. Least operational effort is the phrase to look for."
+  },
+  {
+    "id": "train-a-model",
+    "title": "From raw data to a monitored model",
+    "goal": "data",
+    "summary": "The machine learning lifecycle: prepare data, train, deploy, watch and train again.",
+    "steps": [
+      {
+        "service": "s3",
+        "text": "Years of sales records land in S3, the usual home for training data."
+      },
+      {
+        "service": "glue",
+        "text": "Glue cleans and joins the records. DataBrew does the same visually, for people who do not code."
+      },
+      {
+        "service": "sagemaker",
+        "text": "You split the data in three: most of it trains the model, some tunes it, and some is kept back for a fair final test. SageMaker AI runs the training."
+      },
+      {
+        "service": "lambda",
+        "text": "The approved model runs on an endpoint, and a Lambda function asks it for predictions."
+      },
+      {
+        "service": "cloudwatch",
+        "links": [
+          "sagemaker"
+        ],
+        "text": "CloudWatch tracks latency and errors. Custom metrics compare live data with the training data to reveal drift."
+      },
+      {
+        "service": "eventbridge",
+        "text": "When an alarm reports drift, EventBridge starts the training again with newer data. This loop is the core of MLOps."
+      }
+    ],
+    "watchOut": "A model does not fail loudly. Its accuracy fades as the world changes, so plan monitoring and retraining from the start."
+  },
+  {
+    "id": "call-insights",
+    "title": "Learn from support calls",
+    "goal": "data",
+    "summary": "Five ready-made AI services turn recordings into a dashboard. Nobody trains a model.",
+    "steps": [
+      {
+        "service": "s3",
+        "text": "Every call recording is saved in S3."
+      },
+      {
+        "service": "transcribe",
+        "text": "Transcribe turns the speech into text, marks who said what and can remove personal data."
+      },
+      {
+        "service": "translate",
+        "text": "Translate brings all transcripts into one language."
+      },
+      {
+        "service": "comprehend",
+        "text": "Comprehend scores the sentiment and picks out names of products and places."
+      },
+      {
+        "service": "bedrock",
+        "links": [
+          "translate"
+        ],
+        "text": "A foundation model in Bedrock writes a short summary and lists what was promised to the customer."
+      },
+      {
+        "service": "quicksight",
+        "links": [
+          "comprehend",
+          "bedrock"
+        ],
+        "text": "Managers follow the trends on a dashboard and ask questions about them in plain language."
+      }
+    ],
+    "watchOut": "Use the ready-made service when one fits the task. Train your own model only when none of them is good enough for your data."
+  },
+  {
+    "id": "agent-in-production",
+    "title": "An AI agent that gets work done",
+    "goal": "data",
+    "summary": "A support agent that looks up orders and issues refunds, from first draft to production.",
+    "steps": [
+      {
+        "service": "kiro",
+        "text": "A developer describes the agent, and Kiro drafts the specification, the code and the tests."
+      },
+      {
+        "service": "strands",
+        "text": "In code, Strands Agents ties together a model, a system prompt and a list of tools."
+      },
+      {
+        "service": "bedrock",
+        "text": "For every request, a model in Bedrock decides which step comes next."
+      },
+      {
+        "service": "agentcore",
+        "links": [
+          "strands",
+          "bedrock"
+        ],
+        "text": "AgentCore Runtime hosts the agent and keeps each user's session apart. Memory carries context over to the next visit."
+      },
+      {
+        "service": "lambda",
+        "text": "AgentCore Gateway offers existing functions and APIs as tools, using the Model Context Protocol (MCP)."
+      },
+      {
+        "service": "dynamodb",
+        "text": "The refund function looks up the order and records the refund."
+      },
+      {
+        "service": "cloudwatch",
+        "links": [
+          "agentcore"
+        ],
+        "text": "Every step and tool call is traced, so you can see why the agent acted as it did."
+      }
+    ],
+    "watchOut": "An instruction in the prompt is not a control, because a model can be talked out of it. Policy in AgentCore checks each tool call against fixed rules, outside the model."
+  },
+  {
+    "id": "secure-genai",
+    "title": "Lock down a generative AI app",
+    "goal": "security",
+    "summary": "Who may call the model, what may go in and out, and how you prove it later.",
+    "steps": [
+      {
+        "service": "iam",
+        "text": "The app gets a role that may call one approved model and nothing else."
+      },
+      {
+        "service": "lambda",
+        "text": "The app runs with that role. It treats whatever users type as data, never as instructions."
+      },
+      {
+        "service": "privatelink",
+        "text": "Calls to the model leave through an interface endpoint, so prompts never cross the internet."
+      },
+      {
+        "service": "bedrock",
+        "text": "Guardrails check the input for prompt attacks and the output for harmful content and personal data."
+      },
+      {
+        "service": "s3",
+        "text": "Source documents and the log of prompts and answers are kept in S3."
+      },
+      {
+        "service": "macie",
+        "text": "Macie looks for personal data in those buckets, before a model can repeat it to someone."
+      },
+      {
+        "service": "kms",
+        "links": [
+          "s3",
+          "bedrock"
+        ],
+        "text": "Keys you control encrypt the documents, the logs and any custom model."
+      },
+      {
+        "service": "cloudtrail",
+        "links": [
+          "bedrock"
+        ],
+        "text": "CloudTrail records who called which model and when."
+      }
+    ],
+    "watchOut": "CloudTrail does not keep the text of prompts and answers. Model invocation logging does, and it is off until you turn it on."
   }
 ]

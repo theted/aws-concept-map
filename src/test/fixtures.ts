@@ -1,5 +1,5 @@
 import { createContext } from '../state/context';
-import type { AppState, Comparison, Connection, Exam, Question, Service, ServiceMap, Tour } from '../types';
+import type { AppState, Comparison, Concept, Connection, Exam, Question, Service, ServiceMap, Tour } from '../types';
 
 /** Small, hand-checkable dataset so state/view tests don't depend on the real content. */
 
@@ -62,21 +62,57 @@ export const fixtureComparisons: Comparison[] = [
   },
 ];
 
+export const fixtureConcepts: Concept[] = [
+  {
+    id: 'state',
+    theme: 'data',
+    tasks: { aif: ['1.1'], clf: ['1.2'] },
+    title: 'State',
+    summary: 'What a system remembers',
+    figure: { kind: 'flow', caption: 'A request', steps: [{ label: 'Ask' }, { label: 'Store', service: 'ddb' }], loop: 'Again' },
+    terms: [{ term: 'Stateless', meaning: 'Remembers nothing' }],
+    services: [
+      { service: 'ddb', role: 'Keeps the state' },
+      { service: 'lambda', role: 'Keeps none' },
+    ],
+    checks: [{ question: 'Does a function remember?', answer: 'Not between calls' }],
+    remember: 'Keep state outside the code',
+  },
+  {
+    id: 'access',
+    theme: 'security',
+    tasks: { aif: ['1.2'], clf: ['1.1'] },
+    title: 'Access',
+    summary: 'Who may do what',
+    figure: { kind: 'grid', caption: 'Who', columns: ['May'], rows: [{ label: 'Admin', cells: ['Yes'] }], mark: ['Yes'] },
+    terms: [{ term: 'Role', meaning: 'A set of permissions' }],
+    services: [{ service: 'iam', role: 'Grants it' }],
+    checks: [{ question: 'Who grants access?', answer: 'IAM' }],
+    remember: 'Give as little as possible',
+  },
+];
+
 const exam = (id: Exam['id'], level: Exam['level'], services: string[]): Exam => ({
   id,
   code: `${id.toUpperCase()}-C01`,
   short: id,
   name: `${id} exam`,
   level,
+  focus: `What ${id} is for`,
+  about: `All about ${id}`,
+  experience: 'A year',
+  questions: 65,
+  minutes: 90,
   passingScore: 700,
   scoredQuestions: 50,
   url: 'https://example.com/exam',
-  domains: [{ title: 'Everything', weight: 100 }],
+  domains: [{ title: 'Everything', weight: 100, tasks: 2 }],
   services,
 });
 
 export const fixtureExams: Exam[] = [
   exam('clf', 'Foundational', ['lambda', 'iam']),
+  exam('aif', 'Foundational', ['lambda']),
   exam('saa', 'Associate', ['lambda', 'iam', 'ddb']),
   exam('sap', 'Professional', ['lambda', 'apigw']),
 ];
@@ -92,6 +128,7 @@ export const fixtureContext = createContext({
   connections: fixtureConnections,
   tours: fixtureTours,
   comparisons: fixtureComparisons,
+  concepts: fixtureConcepts,
   exams: fixtureExams,
   questions: fixtureQuestions,
 });
@@ -106,6 +143,7 @@ export const baseState = (overrides: Partial<AppState> = {}): AppState => ({
   query: '',
   tour: null,
   comparison: null,
+  concept: null,
   quiz: null,
   hiddenTypes: [],
   showAllEdges: false,

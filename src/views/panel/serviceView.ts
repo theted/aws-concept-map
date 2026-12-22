@@ -1,7 +1,9 @@
 import { CATEGORIES } from '../../config/categories';
+import { MAX_CONCEPT_LINKS } from '../../config/constants';
 import { MANAGEMENT, SCOPES } from '../../config/facets';
 import { RELATION_TYPES, RELATION_TYPE_IDS } from '../../config/relations';
 import { edgeId, groupByType, type Relation } from '../../data/graph';
+import { conceptsFeaturing } from '../../data/concepts';
 import { toursFeaturing } from '../../data/tours';
 import type { AppContext } from '../../state/context';
 import type { AppState, RelationType, Service } from '../../types';
@@ -64,6 +66,13 @@ const comparisonsSection = (id: string, { comparisons }: AppContext): string => 
   return chips.length ? section('Compare it', chipList(chips)) : '';
 };
 
+const conceptsSection = (id: string, { concepts }: AppContext): string => {
+  const chips = conceptsFeaturing(concepts, id)
+    .slice(0, MAX_CONCEPT_LINKS)
+    .map((c) => `<button type="button" class="chip" data-concept="${esc(c.id)}">${esc(c.title)}</button>`);
+  return chips.length ? section('Ideas behind it', chipList(chips)) : '';
+};
+
 const toursSection = (id: string, ctx: AppContext): string => {
   const chips = toursFeaturing(ctx.tours, id).map(
     ({ tour, step }) =>
@@ -83,9 +92,10 @@ const resourcesSection = ({ resources }: Service): string =>
       );
 
 /** Tells the user what closing this page returns to. */
-const closeLabel = ({ tour, comparison, quiz, mode }: AppState): string => {
+const closeLabel = ({ tour, comparison, concept, quiz, mode }: AppState): string => {
   if (tour) return 'Back to the story';
   if (comparison) return 'Back to the comparison';
+  if (concept) return 'Back to the concept';
   return quiz && mode === 'practice' ? 'Back to practice' : 'Close';
 };
 
@@ -113,6 +123,7 @@ export const serviceView = (id: string, state: AppState, ctx: AppContext): strin
       ${relationsSection(id, ctx)}
       ${comparisonsSection(id, ctx)}
       ${toursSection(id, ctx)}
+      ${conceptsSection(id, ctx)}
       ${service.extendedDescription ? section('In depth', `<p class="prose">${esc(service.extendedDescription)}</p>`) : ''}
       ${resourcesSection(service)}
     </div>`;

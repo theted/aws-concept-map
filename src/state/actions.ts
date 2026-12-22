@@ -14,7 +14,7 @@ export const selectService = (id: string | null): Partial<AppState> => ({
   guideOpen: false,
 });
 
-const LAYERS_CLOSED: Partial<AppState> = { selected: null, tour: null, comparison: null, focusedEdge: null };
+const LAYERS_CLOSED: Partial<AppState> = { selected: null, tour: null, comparison: null, concept: null, focusedEdge: null };
 
 export const startTour = (id: string, step = 0): Partial<AppState> => ({
   ...LAYERS_CLOSED,
@@ -30,13 +30,20 @@ export const openComparison = (id: string): Partial<AppState> => ({
   guideOpen: false,
 });
 
+export const openConcept = (id: string): Partial<AppState> => ({
+  ...LAYERS_CLOSED,
+  mode: 'concepts',
+  concept: id,
+  guideOpen: false,
+});
+
 /** Switches the panel to a mode's start page. A quiz in progress survives a visit elsewhere. */
 export const setMode = (mode: Mode): Partial<AppState> => ({ ...LAYERS_CLOSED, mode, guideOpen: true });
 
-/** Closes the top layer only: a service first, then the tour, comparison or quiz below it. */
+/** Closes the top layer only: a service first, then the concept, tour, comparison or quiz below it. */
 export const closeTop: Transition = (state) => {
   if (state.selected) return selectService(null);
-  if (state.tour || state.comparison) return { ...LAYERS_CLOSED, guideOpen: false };
+  if (state.tour || state.comparison || state.concept) return { ...LAYERS_CLOSED, guideOpen: false };
   return { ...(state.mode === 'practice' && { quiz: null }), guideOpen: false };
 };
 

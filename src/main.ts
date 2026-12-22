@@ -32,6 +32,7 @@ const store = createStore<AppState>({
   query: '',
   tour: null,
   comparison: null,
+  concept: null,
   quiz: null,
   hiddenTypes: [],
   showAllEdges: false,
@@ -41,12 +42,13 @@ const store = createStore<AppState>({
 
 const isDocked = (): boolean => window.matchMedia(`(min-width: ${DOCKED_PANEL_MIN_WIDTH}px)`).matches;
 
-/** The tile to keep in view: the open service, story step, first compared service or revealed quiz answer. */
+/** The tile to keep in view: the open service, story step, first service of a comparison or concept, or revealed quiz answer. */
 const anchorTile = (state: AppState): string | null => {
   if (state.selected) return state.selected;
   if (state.tour) return currentStepService(ctx.tours, state.tour);
-  const comparison = ctx.comparisons.find(({ id }) => id === state.comparison);
-  if (comparison) return comparison.services[0].service;
+  const group =
+    ctx.comparisons.find(({ id }) => id === state.comparison) ?? ctx.concepts.find(({ id }) => id === state.concept);
+  if (group) return group.services[0].service;
   const question = activeQuestion(state, ctx);
   if (!question) return null;
   if (state.quiz?.picked !== null) return question.service;
@@ -101,11 +103,13 @@ const panel = createPanelView(qs(document, '#panel'), ctx, {
   onSelect: (id) => store.set(actions.selectService(id)),
   onTour: (id, step) => store.set(actions.startTour(id, step)),
   onComparison: (id) => store.set(actions.openComparison(id)),
+  onConcept: (id) => store.set(actions.openConcept(id)),
   onExam: (id) => store.set(actions.setExam(id)),
   onStep: (step) => store.set(actions.goToStep(ctx.tours, step)),
   onNext: () => store.set(actions.stepBy(ctx.tours, 1)),
   onPrev: () => store.set(actions.stepBy(ctx.tours, -1)),
   onClose: () => store.set(actions.closeTop),
+  onConcepts: () => store.set(actions.setMode('concepts')),
   onPractice: () => store.set(actions.setMode('practice')),
   onStartQuiz: startRound,
   onHint: () => store.set(actions.showHint),

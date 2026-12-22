@@ -406,5 +406,161 @@
     "goal": "secure",
     "prompt": "A public website behind a load balancer needs HTTPS, and nobody wants to renew certificates by hand.",
     "why": "ACM issues free public certificates and renews them automatically."
+  },
+  {
+    "service": "bedrock",
+    "goal": "secure",
+    "prompt": "A public chat assistant must refuse medical advice and hide personal data, whichever foundation model answers.",
+    "why": "Guardrails in Bedrock apply the same denied topics and privacy filters to every model."
+  },
+  {
+    "service": "bedrock",
+    "goal": "cost",
+    "prompt": "Two million old reviews must be summarized by a foundation model. The results can wait a day, and price matters most.",
+    "why": "Batch inference in Bedrock processes large jobs that can wait, at a lower price per token."
+  },
+  {
+    "service": "bedrock",
+    "goal": "performance",
+    "prompt": "You want to test three foundation models on your own prompts and let another model score the answers.",
+    "why": "Bedrock Evaluations can use a judge model, standard metrics or human reviewers."
+  },
+  {
+    "service": "nova",
+    "goal": "cost",
+    "prompt": "You need a low-cost foundation model made by Amazon that understands text, images and video.",
+    "why": "Nova Lite models read all three and are priced for high volumes. You call them through Bedrock."
+  },
+  {
+    "service": "jumpstart",
+    "goal": "operations",
+    "prompt": "A data team wants to pick an open-source language model from a catalog, tune it and run it on an endpoint with an instance type they choose.",
+    "why": "JumpStart is a hub of pretrained models that deploys to SageMaker AI endpoints. In Bedrock you would not choose instances."
+  },
+  {
+    "service": "sagemaker",
+    "goal": "performance",
+    "prompt": "Data scientists need notebooks, training jobs and hosting for a fraud model they design themselves.",
+    "why": "SageMaker AI covers the whole path for models you build yourself."
+  },
+  {
+    "service": "sagemaker",
+    "goal": "secure",
+    "prompt": "Auditors want one document per model with its intended use, risk rating and test results.",
+    "why": "SageMaker Model Cards record exactly this, and every change creates a new version."
+  },
+  {
+    "service": "personalize",
+    "goal": "operations",
+    "prompt": "An online shop wants to show each visitor products that fit what they viewed and bought before. The team has no data scientists.",
+    "why": "Personalize trains a recommendation model on user activity without machine learning skills."
+  },
+  {
+    "service": "strands",
+    "goal": "operations",
+    "prompt": "Developers want an open-source library to write an AI agent in Python, with the freedom to run it anywhere.",
+    "why": "Strands Agents is a code library. AgentCore would be a place to run the result."
+  },
+  {
+    "service": "agentcore",
+    "goal": "secure",
+    "prompt": "An AI agent may issue refunds, but never above 100 dollars, even if a user tricks the model.",
+    "why": "Policy in AgentCore checks each tool call against fixed rules outside the model."
+  },
+  {
+    "service": "agentcore",
+    "goal": "operations",
+    "prompt": "An AI agent works on a laptop. It now needs hosting with isolated sessions, memory and tracing, without a rewrite in another framework.",
+    "why": "AgentCore runs agents built with any framework and adds memory, identity and observability."
+  },
+  {
+    "service": "kiro",
+    "goal": "operations",
+    "prompt": "Developers want an AI assistant that turns a written specification into code and tests.",
+    "why": "Kiro starts from requirements and design, then writes the code and the tests."
+  },
+  {
+    "service": "comprehend",
+    "goal": "operations",
+    "prompt": "Thousands of written product reviews must be sorted by how happy the customer is.",
+    "why": "Comprehend detects sentiment in text without any training."
+  },
+  {
+    "service": "translate",
+    "goal": "operations",
+    "prompt": "A help center in English must be offered in twelve languages, and product names must stay unchanged.",
+    "why": "Translate supports custom terminology, which keeps names consistent."
+  },
+  {
+    "service": "polly",
+    "goal": "operations",
+    "prompt": "A news site wants to offer every article as audio, read by a natural voice.",
+    "why": "Polly turns text into speech. Transcribe does the opposite."
+  },
+  {
+    "service": "lex",
+    "goal": "operations",
+    "prompt": "Patients should book an appointment by phone or chat with a bot that asks for the missing details.",
+    "why": "Lex collects the details, called slots, and then calls a function to complete the task."
+  },
+  {
+    "service": "quicksight",
+    "goal": "operations",
+    "prompt": "Sales managers who do not know SQL want dashboards, and answers to questions they type in plain language.",
+    "why": "Quick combines Quick Sight dashboards with chat over company data."
+  },
+  {
+    "service": "opensearch",
+    "goal": "performance",
+    "prompt": "An AI assistant must find passages by meaning and by exact keyword across millions of documents.",
+    "why": "OpenSearch combines vector search and full-text search."
+  },
+  {
+    "service": "glue",
+    "goal": "operations",
+    "prompt": "An analyst who does not code must clean messy CSV files in a visual tool before a model is trained on them.",
+    "why": "Glue DataBrew offers more than 250 ready-made steps to clean and normalize data."
+  },
+  {
+    "service": "artifact",
+    "goal": "secure",
+    "prompt": "A customer asks for proof that AWS itself meets ISO 27001 before they approve your AI product.",
+    "why": "Artifact holds the compliance reports of AWS. Evidence about your own app has to come from you."
+  },
+  {
+    "service": "iam",
+    "goal": "secure",
+    "prompt": "One application should be able to call a single approved foundation model and no other.",
+    "why": "An IAM policy can allow the invoke action on that one model."
+  },
+  {
+    "service": "kms",
+    "goal": "secure",
+    "prompt": "Training data and custom models must be encrypted with a key that your company controls and can disable.",
+    "why": "A customer managed key in KMS gives you that control, and its use is logged."
+  },
+  {
+    "service": "cloudwatch",
+    "goal": "cost",
+    "prompt": "You want an alarm as soon as the number of tokens your AI app uses rises sharply.",
+    "why": "Bedrock sends token counts to CloudWatch as metrics, and an alarm can watch them."
+  },
+  {
+    "service": "wellarchitected",
+    "goal": "operations",
+    "prompt": "Before launch, a team wants to review its AI workload against AWS best practices and get a list of risks.",
+    "why": "The Well-Architected Tool asks structured questions and reports the risks. Lenses add questions for specific kinds of workloads."
+  },
+  {
+    "service": "trustedadvisor",
+    "goal": "cost",
+    "prompt": "You want automatic checks of the whole account for idle resources, open ports and limits you are about to reach.",
+    "why": "Trusted Advisor checks cost, security, performance, fault tolerance and service limits."
+  },
+  {
+    "service": "ec2",
+    "goal": "performance",
+    "prompt": "A research lab trains a very large model from scratch and wants full control over servers with AWS Trainium chips.",
+    "why": "Trainium chips come in EC2 instances. Managed services hide this level of control."
   }
 ]

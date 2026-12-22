@@ -13,7 +13,8 @@
       "Unlimited total storage; one object can be up to 50 TB",
       "Different storage classes for cost optimization",
       "Bucket policies control access",
-      "Can enable versioning and encryption"
+      "Can enable versioning and encryption",
+      "S3 Vectors stores embeddings at low cost"
     ],
     "extendedDescription": "S3 raised its maximum object size from 5 TB to 50 TB in December 2025, so older material differs. S3 storage classes include: S3 Standard (frequently accessed data), S3 Intelligent-Tiering (automatic cost optimization), S3 Standard-IA (infrequent access), S3 One Zone-IA (single AZ), S3 Glacier Instant Retrieval, S3 Glacier Flexible Retrieval, and S3 Glacier Deep Archive. Lifecycle policies can automatically transition objects between classes. S3 supports server-side encryption (SSE-S3, SSE-KMS, SSE-C) and client-side encryption. Access control is managed through bucket policies (resource-based), IAM policies (identity-based), and ACLs (legacy, disabled by default). Every new object is encrypted with SSE-S3 unless you choose otherwise. S3 can host static websites and integrates with CloudFront for global distribution. S3 Transfer Acceleration speeds up uploads using edge locations.",
     "resources": [

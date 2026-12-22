@@ -56,7 +56,7 @@
     "services": [
       {
         "service": "lambda",
-        "trait": "Runs a function per event. Scales to zero. Up to 15 minutes per standard invocation."
+        "trait": "Runs a function per event. Scales to zero. Up to 30 minutes per invocation."
       },
       {
         "service": "fargate",
@@ -850,5 +850,291 @@
       }
     ],
     "takeaway": "Tags are what make any of these useful. Activate cost allocation tags early, because they do not apply to the past."
+  },
+  {
+    "id": "ai-services",
+    "title": "Which ready-made AI service",
+    "question": "What goes in, and what should come out?",
+    "services": [
+      {
+        "service": "textract",
+        "trait": "Scanned documents in. Text, form fields and tables out."
+      },
+      {
+        "service": "comprehend",
+        "trait": "Text in. Sentiment, topics, names and personal data out."
+      },
+      {
+        "service": "rekognition",
+        "trait": "Images or video in. Objects, faces and unsafe content out."
+      },
+      {
+        "service": "transcribe",
+        "trait": "Speech in, text out."
+      },
+      {
+        "service": "polly",
+        "trait": "Text in, speech out."
+      },
+      {
+        "service": "translate",
+        "trait": "Text in one language in, another language out."
+      },
+      {
+        "service": "lex",
+        "trait": "A conversation in, a completed task out."
+      },
+      {
+        "service": "personalize",
+        "trait": "User activity in, recommendations out."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Read the totals from scanned invoices",
+        "service": "textract"
+      },
+      {
+        "clue": "Find out whether reviews are positive or negative",
+        "service": "comprehend"
+      },
+      {
+        "clue": "Flag unsafe photos before they are published",
+        "service": "rekognition"
+      },
+      {
+        "clue": "Add subtitles to recorded lectures",
+        "service": "transcribe"
+      },
+      {
+        "clue": "Read articles aloud for blind users",
+        "service": "polly"
+      },
+      {
+        "clue": "Offer the help center in ten languages",
+        "service": "translate"
+      },
+      {
+        "clue": "Let callers change a booking by talking to a bot",
+        "service": "lex"
+      },
+      {
+        "clue": "Show \"customers also bought\" in a shop",
+        "service": "personalize"
+      }
+    ],
+    "takeaway": "Name the input and the output first. That settles most questions. If two services seem to fit, the answer is often a chain, such as Transcribe followed by Comprehend."
+  },
+  {
+    "id": "genai-options",
+    "title": "Ways to build with generative AI",
+    "question": "How much do you want to build and run yourself?",
+    "services": [
+      {
+        "service": "quicksight",
+        "trait": "A finished assistant for business users. Connect company data and start asking."
+      },
+      {
+        "service": "kiro",
+        "trait": "A finished assistant for developers. It plans, writes and tests code."
+      },
+      {
+        "service": "bedrock",
+        "trait": "Models behind one API, billed per token. You build the app, and AWS runs the models."
+      },
+      {
+        "service": "jumpstart",
+        "trait": "A catalog of pretrained models that you deploy on instances you choose."
+      },
+      {
+        "service": "sagemaker",
+        "trait": "Full control to train, tune and host any model. It takes the most skill and time."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Employees without technical skills want to query sales data by chat",
+        "service": "quicksight"
+      },
+      {
+        "clue": "Developers want to turn a specification into code",
+        "service": "kiro"
+      },
+      {
+        "clue": "Add a chat feature to an app with the least operational effort",
+        "service": "bedrock"
+      },
+      {
+        "clue": "Run a specific open-source model on a dedicated endpoint",
+        "service": "jumpstart"
+      },
+      {
+        "clue": "Train a model from scratch on your own data",
+        "service": "sagemaker"
+      }
+    ],
+    "takeaway": "The list runs from least to most work. Stop at the first option that meets the requirement, because each step down adds control but also cost and effort."
+  },
+  {
+    "id": "agent-tools",
+    "title": "Agents, bots and assistants",
+    "question": "Are you writing an agent, running one or just using one?",
+    "services": [
+      {
+        "service": "strands",
+        "trait": "An open-source library for writing an agent in code."
+      },
+      {
+        "service": "agentcore",
+        "trait": "The platform that runs agents: sessions, memory, identity, tools and policy."
+      },
+      {
+        "service": "lex",
+        "trait": "A bot that follows intents you define. Predictable, but it does not plan on its own."
+      },
+      {
+        "service": "quicksight",
+        "trait": "Ready-made agents for business users, working on company data."
+      },
+      {
+        "service": "kiro",
+        "trait": "A ready-made agent for software development."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "A few lines of Python that give a model access to tools",
+        "service": "strands"
+      },
+      {
+        "clue": "Host an agent with an isolated session for every user",
+        "service": "agentcore"
+      },
+      {
+        "clue": "Limit what an agent may do, whatever the model decides",
+        "service": "agentcore"
+      },
+      {
+        "clue": "A phone menu that collects a date and a booking number",
+        "service": "lex"
+      },
+      {
+        "clue": "An analyst wants a cited research report without writing code",
+        "service": "quicksight"
+      }
+    ],
+    "takeaway": "Strands is how you write an agent, and AgentCore is where it runs. They work together, but each also works without the other."
+  },
+  {
+    "id": "vector-stores",
+    "title": "Where to keep embeddings",
+    "question": "Where should a RAG application search for passages with a similar meaning?",
+    "services": [
+      {
+        "service": "opensearch",
+        "trait": "Combines vector search with keyword search at large scale."
+      },
+      {
+        "service": "aurora",
+        "trait": "Keeps vectors next to relational data, with the pgvector extension for PostgreSQL."
+      },
+      {
+        "service": "rds",
+        "trait": "The same pgvector extension, on RDS for PostgreSQL."
+      },
+      {
+        "service": "neptune",
+        "trait": "Combines vectors with the links between facts. This is called GraphRAG."
+      },
+      {
+        "service": "documentdb",
+        "trait": "Vector search for JSON documents in a MongoDB-compatible database."
+      },
+      {
+        "service": "s3",
+        "trait": "S3 Vectors. The low-cost choice when a slightly slower answer is fine."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Search by meaning and by exact keyword together",
+        "service": "opensearch"
+      },
+      {
+        "clue": "The product data is already in Aurora PostgreSQL",
+        "service": "aurora"
+      },
+      {
+        "clue": "Answers depend on how people, companies and contracts are connected",
+        "service": "neptune"
+      },
+      {
+        "clue": "The application already uses MongoDB drivers",
+        "service": "documentdb"
+      },
+      {
+        "clue": "Billions of vectors, searched now and then, at the lowest cost",
+        "service": "s3"
+      }
+    ],
+    "takeaway": "Start with the place your data already is. For a new project, Bedrock Knowledge Bases can create an OpenSearch Serverless store for you."
+  },
+  {
+    "id": "ai-governance",
+    "title": "Who provides the evidence",
+    "question": "An auditor asks how your AI system is controlled. Which service answers?",
+    "services": [
+      {
+        "service": "artifact",
+        "trait": "Reports about AWS itself, such as ISO and SOC."
+      },
+      {
+        "service": "cloudtrail",
+        "trait": "Who called which API, and when."
+      },
+      {
+        "service": "config",
+        "trait": "How resources are set up, and whether that follows your rules."
+      },
+      {
+        "service": "inspector",
+        "trait": "Known software vulnerabilities in instances, containers and functions."
+      },
+      {
+        "service": "macie",
+        "trait": "Personal data in S3 buckets."
+      },
+      {
+        "service": "trustedadvisor",
+        "trait": "General advice on cost, security, performance and limits."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Proof that AWS data centers are certified",
+        "service": "artifact"
+      },
+      {
+        "clue": "Who deleted the training job last night",
+        "service": "cloudtrail"
+      },
+      {
+        "clue": "Every bucket with training data must be encrypted, always",
+        "service": "config"
+      },
+      {
+        "clue": "The container that serves the model has an outdated library",
+        "service": "inspector"
+      },
+      {
+        "clue": "Check training data for ID numbers before it is used",
+        "service": "macie"
+      },
+      {
+        "clue": "A quick check of the whole account for savings and open ports",
+        "service": "trustedadvisor"
+      }
+    ],
+    "takeaway": "Artifact covers the AWS side of the shared responsibility model. All the others help you with your own side."
   }
 ]

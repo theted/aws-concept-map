@@ -85,7 +85,7 @@
       "Automatic scaling",
       "Pay per request and compute time",
       "Can be triggered by many AWS services",
-      "A standard invocation runs for at most 15 minutes"
+      "Runs for at most 30 minutes (15 until November 2026, so exam questions may still say 15)"
     ],
     "extendedDescription": "Lambda functions can be triggered by over 200 AWS services and SaaS applications. Common triggers include API Gateway (HTTP requests), S3 (object events), DynamoDB Streams (table changes), SQS (message processing), EventBridge (scheduled events), and Kinesis (streaming data). Lambda supports multiple runtimes including Node.js, Python, Java, Go, .NET, and Ruby, plus custom runtimes. Memory can be configured from 128MB to 10GB, with CPU allocated proportionally. Lambda@Edge allows running functions at CloudFront edge locations for lower latency. Cold starts can be mitigated using Provisioned Concurrency. Lambda functions can be deployed as container images up to 10GB. Durable functions checkpoint their progress, so a multi-step workflow can pause and resume for up to a year. Lambda Managed Instances run functions on EC2 capacity in your account and allow longer timeouts.",
     "resources": [
@@ -355,7 +355,7 @@
     "summary": "Batch queues, schedules and runs containerized batch jobs, and adds or removes compute to match the work.",
     "keyPoints": [
       "Runs jobs on EC2, Spot, Fargate or EKS",
-      "No time limit, unlike the 15-minute standard Lambda timeout",
+      "No time limit, unlike Lambda with its 30-minute timeout",
       "Job queues with priorities, dependencies and array jobs",
       "No extra charge; you pay for the compute used"
     ],

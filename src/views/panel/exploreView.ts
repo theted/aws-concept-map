@@ -5,20 +5,26 @@ import type { AppState, Exam } from '../../types';
 import { esc } from '../../utils/dom';
 import { legendItem, section, topbar } from './fragments';
 
-const examRow = ({ id, name, code, level }: Exam): string => `
+const examRow = ({ id, name, code, focus }: Exam): string => `
   <li>
     <button type="button" class="exam-row" data-exam="${id}">
       <span class="exam-name">${esc(name)}</span>
-      <span class="exam-meta">${esc(code)}, ${esc(level.toLowerCase())}</span>
+      <span class="exam-meta">${esc(code)}</span>
+      <span class="exam-focus">${esc(focus)}</span>
     </button>
   </li>`;
 
-const examPicker = ({ exams }: AppContext): string =>
-  section(
+const examPicker = ({ exams }: AppContext): string => {
+  const levels = [...new Set(exams.map(({ level }) => level))];
+  const group = (level: Exam['level']): string => `
+    <h4 class="exam-level">${esc(level)}</h4>
+    <ul class="exam-list">${exams.filter((exam) => exam.level === level).map(examRow).join('')}</ul>`;
+  return section(
     'Studying for an exam?',
-    `<p class="prose">Pick one and the map keeps only the services its official guide names.</p>
-     <ul class="exam-list">${exams.map(examRow).join('')}</ul>`
+    `<p class="prose">Pick one to read what it covers. The map then keeps only the services its official guide names.</p>
+     ${levels.map(group).join('')}`
   );
+};
 
 const domainRow = ({ title, weight }: Exam['domains'][number]): string => `
   <li class="domain">
@@ -27,17 +33,35 @@ const domainRow = ({ title, weight }: Exam['domains'][number]): string => `
     <span class="domain-bar" style="--share: ${weight / 100}"></span>
   </li>`;
 
-const examDetails = ({ name, code, services, domains, passingScore, scoredQuestions, url }: Exam): string =>
-  section(
-    `${name} (${code})`,
-    `<p class="prose">The map shows the ${services.length} services from this site that the exam guide names. AWS says its list is not exhaustive.</p>
-     <p class="prose">You need ${passingScore} of 1,000 points. ${scoredQuestions} questions count toward the score, split like this:</p>
-     <ul class="domains">${domains.map(domainRow).join('')}</ul>
-     <div class="button-row">
-       <button type="button" class="btn btn--primary" data-action="practice">Practice for this exam</button>
-       <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Official guide</a>
-     </div>`
-  );
+const fact = (term: string, value: string): string => `<div><dt>${esc(term)}</dt><dd>${value}</dd></div>`;
+
+const examIntro = (exam: Exam, { concepts }: AppContext): string => {
+  const { name, code, level, about, experience, questions, scoredQuestions, minutes, passingScore, url, domains, services } = exam;
+  const hasConcepts = concepts.some(({ tasks }) => tasks[exam.id]);
+  const practice = `<button type="button" class="btn ${hasConcepts ? '' : 'btn--primary'}" data-action="practice">Practice</button>`;
+  return `
+    <p class="exam-code">${esc(code)}, ${esc(level.toLowerCase())}</p>
+    <h2 class="panel-title">${esc(name)}</h2>
+    <p class="lead">${esc(about)}</p>
+    <div class="button-row button-row--even">
+      ${hasConcepts ? '<button type="button" class="btn btn--primary" data-action="concepts">Learn the concepts</button>' : ''}
+      ${practice}
+    </div>
+    <dl class="facts">
+      ${fact('Made for', esc(experience))}
+      ${fact('Exam', `${questions} questions in ${minutes} minutes`)}
+      ${fact('To pass', `${passingScore} of 1,000 points`)}
+      ${fact('Source', `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Official exam guide</a>`)}
+    </dl>
+    ${section('What it tests', `<ul class="domains">${domains.map(domainRow).join('')}</ul>
+      <p class="prose domains-note">${questions - scoredQuestions} of the ${questions} questions do not count. AWS tries them out, and does not say which ones they are.</p>`)}
+    ${section('On the map', `<p class="prose">You now see the ${services.length} services from this site that the exam guide names. AWS says its own list is not complete.</p>`)}`;
+};
+
+const welcome = (ctx: AppContext): string => `
+  <h2 class="panel-title">See how AWS fits together</h2>
+  <p class="lead">${Object.keys(ctx.services).length} services and ${ctx.connections.length} relationships on one map. Colors match the official AWS diagrams.</p>
+  ${examPicker(ctx)}`;
 
 const HOW_TO = `
   <ul class="howto">
@@ -49,14 +73,11 @@ const HOW_TO = `
 export const exploreView = (state: AppState, ctx: AppContext): string => {
   const grouping = GROUPINGS[state.grouping];
   const exam = ctx.exams.find(({ id }) => id === state.exam);
-  const count = Object.keys(ctx.services).length;
 
   return `
     <div class="panel-body">
       ${topbar('Guide', 'Close guide')}
-      <h2 class="panel-title">See how AWS fits together</h2>
-      <p class="lead">${count} services and ${ctx.connections.length} relationships on one map. Colors match the official AWS diagrams.</p>
-      ${exam ? examDetails(exam) : examPicker(ctx)}
+      ${exam ? examIntro(exam, ctx) : welcome(ctx)}
       ${section(`Grouped by ${grouping.label.toLowerCase()}`, `<p class="prose">${esc(grouping.description)}</p>`)}
       ${section('How to use the map', HOW_TO)}
       ${section('What the lines mean', `<ul class="legend-list">${RELATION_TYPE_IDS.map(legendItem).join('')}</ul>`)}

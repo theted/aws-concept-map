@@ -2,28 +2,37 @@
   {
     "id": "clf",
     "code": "CLF-C02",
-    "short": "Practitioner",
+    "short": "Cloud Practitioner",
     "name": "Cloud Practitioner",
     "level": "Foundational",
+    "focus": "What AWS is, what it offers and what it costs.",
+    "about": "A broad first look at AWS: why companies use the cloud, who secures what, which services exist and how the bill works. You need to recognize the right service, not set it up. Coding and architecture design are not asked.",
+    "experience": "Up to 6 months with AWS",
+    "questions": 65,
+    "minutes": 90,
     "passingScore": 700,
     "scoredQuestions": 50,
     "url": "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html",
     "domains": [
       {
         "title": "Cloud concepts",
-        "weight": 24
+        "weight": 24,
+        "tasks": 4
       },
       {
         "title": "Security and compliance",
-        "weight": 30
+        "weight": 30,
+        "tasks": 4
       },
       {
         "title": "Cloud technology and services",
-        "weight": 34
+        "weight": 34,
+        "tasks": 8
       },
       {
         "title": "Billing, pricing, and support",
-        "weight": 12
+        "weight": 12,
+        "tasks": 3
       }
     ],
     "services": [
@@ -136,30 +145,134 @@
     ]
   },
   {
+    "id": "aif",
+    "code": "AIF-C01",
+    "short": "AI Practitioner",
+    "name": "AI Practitioner",
+    "level": "Foundational",
+    "focus": "What AI can do, and how to use it well on AWS.",
+    "about": "What AI, machine learning and generative AI can do, and when they are the wrong tool. It covers foundation models, prompting, RAG, and responsible and secure use. You use AI here. You do not have to build models yourself.",
+    "experience": "Up to 6 months with AI on AWS",
+    "questions": 65,
+    "minutes": 90,
+    "passingScore": 700,
+    "scoredQuestions": 50,
+    "url": "https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html",
+    "domains": [
+      {
+        "title": "Fundamentals of AI and ML",
+        "weight": 20,
+        "tasks": 3
+      },
+      {
+        "title": "Fundamentals of generative AI",
+        "weight": 24,
+        "tasks": 3
+      },
+      {
+        "title": "Applications of foundation models",
+        "weight": 28,
+        "tasks": 4
+      },
+      {
+        "title": "Guidelines for responsible AI",
+        "weight": 14,
+        "tasks": 2
+      },
+      {
+        "title": "Security, compliance and governance for AI",
+        "weight": 14,
+        "tasks": 2
+      }
+    ],
+    "services": [
+      "bedrock",
+      "nova",
+      "agentcore",
+      "sagemaker",
+      "jumpstart",
+      "comprehend",
+      "rekognition",
+      "textract",
+      "transcribe",
+      "polly",
+      "translate",
+      "lex",
+      "personalize",
+      "strands",
+      "kiro",
+      "transform",
+      "dataexchange",
+      "emr",
+      "glue",
+      "lakeformation",
+      "opensearch",
+      "quicksight",
+      "redshift",
+      "budgets",
+      "costexplorer",
+      "ec2",
+      "lambda",
+      "ecs",
+      "eks",
+      "aurora",
+      "documentdb",
+      "dynamodb",
+      "elasticache",
+      "neptune",
+      "rds",
+      "cloudtrail",
+      "cloudwatch",
+      "config",
+      "trustedadvisor",
+      "wellarchitected",
+      "cloudfront",
+      "vpc",
+      "privatelink",
+      "artifact",
+      "iam",
+      "inspector",
+      "kms",
+      "macie",
+      "secretsmanager",
+      "s3",
+      "glacier"
+    ]
+  },
+  {
     "id": "saa",
     "code": "SAA-C03",
     "short": "Architect",
     "name": "Solutions Architect Associate",
     "level": "Associate",
+    "focus": "Designing systems that are secure, resilient, fast and affordable.",
+    "about": "Designing complete systems on AWS. A question describes what a company needs, and you pick the design that meets it with the least cost or effort. It is broad: networks, storage, databases, security and pricing all count.",
+    "experience": "At least 1 year of designing on AWS",
+    "questions": 65,
+    "minutes": 130,
     "passingScore": 720,
     "scoredQuestions": 50,
     "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html",
     "domains": [
       {
         "title": "Design secure architectures",
-        "weight": 30
+        "weight": 30,
+        "tasks": 3
       },
       {
         "title": "Design resilient architectures",
-        "weight": 26
+        "weight": 26,
+        "tasks": 2
       },
       {
         "title": "Design high-performing architectures",
-        "weight": 24
+        "weight": 24,
+        "tasks": 5
       },
       {
         "title": "Design cost-optimized architectures",
-        "weight": 20
+        "weight": 20,
+        "tasks": 4
       }
     ],
     "services": [
@@ -276,7 +389,8 @@
       "storagegateway",
       "mgn",
       "datasync",
-      "transferfamily"
+      "transferfamily",
+      "dataexchange"
     ]
   },
   {
@@ -285,25 +399,34 @@
     "short": "Developer",
     "name": "Developer Associate",
     "level": "Associate",
+    "focus": "Building, testing and debugging applications.",
+    "about": "Writing, testing, deploying and debugging applications on AWS. It goes deep on Lambda, DynamoDB, APIs, permissions and deployment pipelines, and includes AI tools for developers. Designing whole architectures is out of scope.",
+    "experience": "1 year or more of building on AWS",
+    "questions": 65,
+    "minutes": 130,
     "passingScore": 720,
     "scoredQuestions": 50,
     "url": "https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03.html",
     "domains": [
       {
         "title": "Development with AWS services",
-        "weight": 30
+        "weight": 30,
+        "tasks": 3
       },
       {
         "title": "Security",
-        "weight": 26
+        "weight": 26,
+        "tasks": 3
       },
       {
         "title": "Testing and deployment",
-        "weight": 22
+        "weight": 22,
+        "tasks": 3
       },
       {
         "title": "Troubleshooting and optimization",
-        "weight": 22
+        "weight": 22,
+        "tasks": 3
       }
     ],
     "services": [
@@ -374,29 +497,39 @@
     "short": "CloudOps",
     "name": "CloudOps Engineer Associate",
     "level": "Associate",
+    "focus": "Running, monitoring and repairing systems.",
+    "about": "Keeping systems healthy: monitoring, automation, backups, scaling, access and network problems. Many questions start with something that is broken or should run by itself. This exam was called SysOps Administrator before.",
+    "experience": "1 year on AWS, and 1 year in operations",
+    "questions": 65,
+    "minutes": 130,
     "passingScore": 720,
     "scoredQuestions": 50,
     "url": "https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.html",
     "domains": [
       {
         "title": "Monitoring, remediation and performance",
-        "weight": 22
+        "weight": 22,
+        "tasks": 3
       },
       {
         "title": "Reliability and business continuity",
-        "weight": 22
+        "weight": 22,
+        "tasks": 3
       },
       {
         "title": "Deployment, provisioning and automation",
-        "weight": 22
+        "weight": 22,
+        "tasks": 2
       },
       {
         "title": "Security and compliance",
-        "weight": 16
+        "weight": 16,
+        "tasks": 2
       },
       {
         "title": "Networking and content delivery",
-        "weight": 18
+        "weight": 18,
+        "tasks": 3
       }
     ],
     "services": [
@@ -483,29 +616,39 @@
     "short": "Architect Pro",
     "name": "Solutions Architect Professional",
     "level": "Professional",
+    "focus": "Complex designs for large organizations.",
+    "about": "Design for large organizations: many accounts, networks across offices and Regions, migrations, disaster recovery and cost shared between teams. Several answers can work, and the details decide which one is best. It builds on the associate topics.",
+    "experience": "2 years or more of designing on AWS",
+    "questions": 75,
+    "minutes": 180,
     "passingScore": 750,
     "scoredQuestions": 65,
     "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html",
     "domains": [
       {
         "title": "Architecture design and implementation",
-        "weight": 25
+        "weight": 25,
+        "tasks": 5
       },
       {
         "title": "Security, compliance and governance",
-        "weight": 25
+        "weight": 25,
+        "tasks": 5
       },
       {
         "title": "Cost-optimized architecture design",
-        "weight": 15
+        "weight": 15,
+        "tasks": 4
       },
       {
         "title": "Resilience, migration and continuity",
-        "weight": 15
+        "weight": 15,
+        "tasks": 3
       },
       {
         "title": "Operational excellence and automation",
-        "weight": 20
+        "weight": 20,
+        "tasks": 4
       }
     ],
     "services": [

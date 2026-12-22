@@ -6,6 +6,7 @@ export interface Route {
   service: string | null;
   tour: TourPosition | null;
   comparison: string | null;
+  concept: string | null;
   mode: Mode;
   grouping: GroupingId;
   exam: ExamId | null;
@@ -15,6 +16,7 @@ export const EMPTY_ROUTE: Route = {
   service: null,
   tour: null,
   comparison: null,
+  concept: null,
   mode: 'explore',
   grouping: 'architecture',
   exam: null,
@@ -28,28 +30,32 @@ const parseTour = (params: URLSearchParams): TourPosition | null => {
 };
 
 /**
- * Parses `#service=lambda`, `#tour=data-lake&step=2` (1-based), `#compare=caching` or `#view=stories`,
+ * Parses `#service=lambda`, `#tour=data-lake&step=2` (1-based), `#compare=caching`, `#concept=rag` or `#view=stories`,
  * each optionally followed by `&group=…&exam=…`. Values are not validated here; the router does that.
  */
 export const parseHash = (hash: string): Route => {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
   const tour = parseTour(params);
   const comparison = tour ? null : params.get(HASH_KEYS.comparison) || null;
+  const concept = tour || comparison ? null : params.get(HASH_KEYS.concept) || null;
+  const layerMode = tour ? 'stories' : comparison ? 'compare' : concept ? 'concepts' : null;
   return {
-    service: tour || comparison ? null : params.get(HASH_KEYS.service) || null,
+    service: layerMode ? null : params.get(HASH_KEYS.service) || null,
     tour,
     comparison,
-    mode: tour ? 'stories' : comparison ? 'compare' : ((params.get(HASH_KEYS.mode) || EMPTY_ROUTE.mode) as Mode),
+    concept,
+    mode: layerMode ?? ((params.get(HASH_KEYS.mode) || EMPTY_ROUTE.mode) as Mode),
     grouping: (params.get(HASH_KEYS.grouping) || EMPTY_ROUTE.grouping) as GroupingId,
     exam: (params.get(HASH_KEYS.exam) || null) as ExamId | null,
   };
 };
 
 /** What the panel shows. A service covers the layers below it, so only the service is recorded. */
-const contentParams = ({ service, tour, comparison, mode }: Route): [string, string][] => {
+const contentParams = ({ service, tour, comparison, concept, mode }: Route): [string, string][] => {
   if (service) return [[HASH_KEYS.service, service]];
   if (tour) return [[HASH_KEYS.tour, tour.id], [HASH_KEYS.step, String(tour.step + 1)]];
   if (comparison) return [[HASH_KEYS.comparison, comparison]];
+  if (concept) return [[HASH_KEYS.concept, concept]];
   return mode === EMPTY_ROUTE.mode ? [] : [[HASH_KEYS.mode, mode]];
 };
 

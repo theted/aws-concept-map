@@ -100,6 +100,20 @@ describe('deriveMapView: layers', () => {
   });
 });
 
+describe('deriveMapView: concept', () => {
+  const state = baseState({ mode: 'concepts', concept: 'state' });
+
+  it('lights up the services of the concept and the links between them', () => {
+    expect(statusOf(state, 'ddb')).toMatchObject({ preview: true, dimmed: false });
+    expect(statusOf(state, 'iam').dimmed).toBe(true);
+    expect(edgeIds(state).sort()).toEqual(['ddb->lambda', 'lambda->ddb']);
+  });
+
+  it('keeps its services on the map when the exam filter leaves them out', () => {
+    expect(statusOf({ ...state, exam: 'clf' }, 'ddb').hidden).toBe(false);
+  });
+});
+
 describe('deriveMapView: grouping and exam filter', () => {
   it('places tiles in the zones of the grouping', () => {
     const zone = (grouping: AppState['grouping'], id: string) => deriveMapView(baseState({ grouping }), ctx).zones.get(id);
@@ -112,6 +126,13 @@ describe('deriveMapView: grouping and exam filter', () => {
       'professional',
       'beyond',
     ]);
+  });
+
+  it('gives what AI Practitioner adds to Cloud Practitioner its own zone', () => {
+    const exams = ctx.exams.map((exam) => (exam.id === 'aif' ? { ...exam, services: ['lambda', 'ddb'] } : exam));
+    const { zones } = deriveMapView(baseState({ grouping: 'exam' }), { ...ctx, exams });
+    expect(zones.get('lambda')).toBe('foundational');
+    expect(zones.get('ddb')).toBe('ai-practitioner');
   });
 
   it('hides services outside the exam, and links to them', () => {

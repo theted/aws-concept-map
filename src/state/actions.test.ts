@@ -5,6 +5,7 @@ import {
   closeTop,
   goToStep,
   openComparison,
+  openConcept,
   selectService,
   setExam,
   setMode,
@@ -26,9 +27,11 @@ describe('opening content', () => {
     expect(patch).not.toHaveProperty('comparison');
   });
 
-  it('a story or comparison replaces whatever was open and switches mode', () => {
+  it('a story, comparison or concept replaces whatever was open and switches mode', () => {
     expect(startTour('api', 2)).toMatchObject({ mode: 'stories', tour: { id: 'api', step: 2 }, selected: null, comparison: null });
     expect(openComparison('stores')).toMatchObject({ mode: 'compare', comparison: 'stores', selected: null, tour: null });
+    expect(openConcept('state')).toMatchObject({ mode: 'concepts', concept: 'state', selected: null, comparison: null });
+    expect(startTour('api')).toMatchObject({ concept: null });
   });
 
   it('switching mode shows its start page but keeps a running quiz', () => {
@@ -47,6 +50,7 @@ describe('closeTop', () => {
     expect(closeTop(both)).toMatchObject({ selected: null });
     expect(closeTop(both)).not.toHaveProperty('tour');
     expect(closeTop(inTour(1))).toMatchObject({ tour: null });
+    expect(closeTop(baseState({ mode: 'concepts', concept: 'state' }))).toMatchObject({ concept: null });
   });
 
   it('ends a quiz only from practice', () => {
@@ -116,5 +120,6 @@ describe('sanitizeRoute', () => {
     expect(sanitizeRoute(bad, ctx)).toEqual(EMPTY_ROUTE);
     expect(sanitizeRoute(route({ mode: 'stories', tour: { id: 'nope', step: 0 } }), ctx)).toEqual(EMPTY_ROUTE);
     expect(sanitizeRoute(route({ mode: 'compare', comparison: 'nope' }), ctx)).toEqual(EMPTY_ROUTE);
+    expect(sanitizeRoute(route({ mode: 'concepts', concept: 'nope' }), ctx)).toEqual(EMPTY_ROUTE);
   });
 });

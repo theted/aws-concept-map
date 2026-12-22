@@ -1,0 +1,822 @@
+[
+  {
+    "id": "shared-responsibility",
+    "tasks": {
+      "clf": [
+        "2.1"
+      ],
+      "saa": [
+        "1.1"
+      ]
+    },
+    "title": "Who secures what",
+    "summary": "AWS protects the cloud itself. You protect what you put in it. The line moves with the service you choose.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Who takes care of it",
+      "columns": [
+        "EC2",
+        "RDS",
+        "Lambda"
+      ],
+      "rows": [
+        {
+          "label": "Your data and access",
+          "cells": [
+            "You",
+            "You",
+            "You"
+          ]
+        },
+        {
+          "label": "Your code or queries",
+          "cells": [
+            "You",
+            "You",
+            "You"
+          ]
+        },
+        {
+          "label": "Operating system patches",
+          "cells": [
+            "You",
+            "AWS",
+            "AWS"
+          ]
+        },
+        {
+          "label": "Hardware and buildings",
+          "cells": [
+            "AWS",
+            "AWS",
+            "AWS"
+          ]
+        }
+      ],
+      "mark": [
+        "You"
+      ]
+    },
+    "terms": [
+      {
+        "term": "Security of the cloud",
+        "meaning": "The part of AWS: buildings, hardware, the network and the virtualization layer."
+      },
+      {
+        "term": "Security in the cloud",
+        "meaning": "Your part: data, identities, settings, and the operating system if you run one."
+      },
+      {
+        "term": "Shared controls",
+        "meaning": "Both do their share, such as patching, configuration and training."
+      },
+      {
+        "term": "Inherited controls",
+        "meaning": "You get them fully from AWS, such as locks and guards at the data center."
+      },
+      {
+        "term": "Managed service",
+        "meaning": "Moves more work to AWS, such as patches and backups."
+      },
+      {
+        "term": "Always yours",
+        "meaning": "Your data, who may access it, and whether it is encrypted."
+      }
+    ],
+    "services": [
+      {
+        "service": "ec2",
+        "role": "You patch the guest operating system."
+      },
+      {
+        "service": "rds",
+        "role": "AWS patches the system and the database. You control access."
+      },
+      {
+        "service": "lambda",
+        "role": "AWS runs everything under your code."
+      },
+      {
+        "service": "s3",
+        "role": "AWS keeps it durable. You decide who can read it."
+      },
+      {
+        "service": "artifact",
+        "role": "Proof that AWS does its part."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A bucket with customer data was open to the public. Whose mistake?",
+        "answer": "The customer's. Access settings are always your side."
+      },
+      {
+        "question": "Who installs security updates on the operating system under an RDS database?",
+        "answer": "AWS. On an EC2 instance it would be you."
+      }
+    ],
+    "remember": "AWS is responsible for security of the cloud. You are responsible for security in the cloud."
+  },
+  {
+    "id": "identity-access",
+    "tasks": {
+      "clf": [
+        "2.3"
+      ],
+      "saa": [
+        "1.1"
+      ],
+      "dva": [
+        "2.1"
+      ],
+      "soa": [
+        "4.1"
+      ],
+      "sap": [
+        "2.1"
+      ]
+    },
+    "title": "Who can do what",
+    "summary": "Every request starts as denied. A policy must allow it, and one deny is enough to stop it.",
+    "figure": {
+      "kind": "flow",
+      "caption": "How AWS decides on a request",
+      "steps": [
+        {
+          "label": "Is there an explicit deny?",
+          "note": "Yes: denied, whatever else says"
+        },
+        {
+          "label": "Do the organization's limits allow it?",
+          "note": "Service and resource control policies",
+          "service": "organizations"
+        },
+        {
+          "label": "Does a policy allow it?",
+          "note": "On the identity or on the resource",
+          "service": "iam"
+        },
+        {
+          "label": "Allowed",
+          "note": "Without an allow, the answer stays no"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Root user",
+        "meaning": "The owner of the account. Protect it with MFA, and use it only for the few tasks that need it."
+      },
+      {
+        "term": "User and group",
+        "meaning": "A person or program with long-term credentials. Groups give the same permissions to many users."
+      },
+      {
+        "term": "Role",
+        "meaning": "An identity that is taken on for a while. It has no password, only temporary credentials."
+      },
+      {
+        "term": "Policy",
+        "meaning": "A document that allows or denies actions on resources, sometimes with conditions."
+      },
+      {
+        "term": "Identity and resource policies",
+        "meaning": "One is attached to who asks, the other to what is asked for, such as a bucket."
+      },
+      {
+        "term": "Least privilege",
+        "meaning": "Give only the permissions that the task needs."
+      },
+      {
+        "term": "Permissions boundary",
+        "meaning": "The most an identity can ever get. It limits, but it does not grant."
+      },
+      {
+        "term": "Cross-account access",
+        "meaning": "A role in one account that a trusted account may take on."
+      },
+      {
+        "term": "Access Analyzer",
+        "meaning": "Finds resources that outsiders can reach, and permissions nobody uses."
+      }
+    ],
+    "services": [
+      {
+        "service": "iam",
+        "role": "Holds users, roles and policies."
+      },
+      {
+        "service": "sts",
+        "role": "Hands out the temporary credentials."
+      },
+      {
+        "service": "identitycenter",
+        "role": "One sign-in for people, across all accounts."
+      },
+      {
+        "service": "organizations",
+        "role": "Sets the limits for whole accounts."
+      },
+      {
+        "service": "cloudtrail",
+        "role": "Shows who did what, also when access was denied."
+      }
+    ],
+    "checks": [
+      {
+        "question": "An app on EC2 must read from S3. Do you store access keys on the server?",
+        "answer": "No. Give the instance a role. It gets temporary credentials that renew themselves."
+      },
+      {
+        "question": "One policy allows deleting a bucket and another denies it. What happens?",
+        "answer": "It is denied. An explicit deny always wins."
+      }
+    ],
+    "remember": "People and programs should use roles. Long-term access keys are the last choice."
+  },
+  {
+    "id": "sign-in",
+    "tasks": {
+      "dva": [
+        "2.1"
+      ],
+      "sap": [
+        "2.1"
+      ]
+    },
+    "title": "Signing in people and apps",
+    "summary": "First find out who is asking on behalf of whom. Employees, customers and programs each have their own way in.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Who signs in, and where",
+      "columns": [
+        "Use",
+        "They get"
+      ],
+      "rows": [
+        {
+          "label": "Employees",
+          "cells": [
+            "Identity Center",
+            "Role in an account"
+          ]
+        },
+        {
+          "label": "App customers",
+          "cells": [
+            "Cognito",
+            "Token for your app"
+          ]
+        },
+        {
+          "label": "Code on AWS",
+          "cells": [
+            "IAM role",
+            "Temporary keys"
+          ]
+        },
+        {
+          "label": "Servers outside AWS",
+          "cells": [
+            "Roles Anywhere",
+            "Temporary keys"
+          ]
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Authentication",
+        "meaning": "Proving who you are."
+      },
+      {
+        "term": "Authorization",
+        "meaning": "Deciding what you may do."
+      },
+      {
+        "term": "Federation",
+        "meaning": "Signing in with an account from another system, such as a company directory."
+      },
+      {
+        "term": "SAML and OpenID Connect (OIDC)",
+        "meaning": "Two standards for federation. SAML is common in companies, OIDC in apps."
+      },
+      {
+        "term": "User pool",
+        "meaning": "The Cognito directory that signs in your app's users and returns tokens."
+      },
+      {
+        "term": "Identity pool",
+        "meaning": "The Cognito part that swaps a token for temporary AWS credentials."
+      },
+      {
+        "term": "JSON Web Token (JWT)",
+        "meaning": "A signed text that says who the user is. API Gateway can check it."
+      },
+      {
+        "term": "Presigned URL",
+        "meaning": "A link that allows one action on one S3 object for a short time."
+      },
+      {
+        "term": "External ID",
+        "meaning": "An extra value that stops another customer from misusing a vendor's role in your account."
+      }
+    ],
+    "services": [
+      {
+        "service": "cognito",
+        "role": "Sign-up and sign-in for app users."
+      },
+      {
+        "service": "identitycenter",
+        "role": "Sign-in for employees across accounts."
+      },
+      {
+        "service": "sts",
+        "role": "Creates temporary credentials."
+      },
+      {
+        "service": "apigateway",
+        "role": "Checks tokens before a request reaches your code."
+      },
+      {
+        "service": "verifiedpermissions",
+        "role": "Decides fine-grained permissions inside your app."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A mobile app must let its users upload photos straight to S3. What do you need?",
+        "answer": "An identity pool that gives temporary credentials, or a presigned URL made by your backend."
+      },
+      {
+        "question": "A company has 500 employees in its own directory and 20 AWS accounts. How do they sign in?",
+        "answer": "Connect the directory to IAM Identity Center. Do not create 500 IAM users."
+      }
+    ],
+    "remember": "User pool means who are you. Identity pool means here are AWS credentials."
+  },
+  {
+    "id": "multi-account",
+    "tasks": {
+      "saa": [
+        "1.1"
+      ],
+      "soa": [
+        "4.1"
+      ],
+      "sap": [
+        "2.3"
+      ]
+    },
+    "title": "Many accounts, one set of rules",
+    "summary": "Separate accounts keep mistakes small. An organization keeps the rules the same in all of them.",
+    "figure": {
+      "kind": "nest",
+      "caption": "An organization",
+      "layers": [
+        {
+          "label": "Organization",
+          "note": "One bill and one set of rules"
+        },
+        {
+          "label": "Organizational unit (OU)",
+          "note": "A group of accounts, such as Production"
+        },
+        {
+          "label": "Account",
+          "note": "A hard wall around resources and cost"
+        },
+        {
+          "label": "Roles and resources",
+          "note": "Permissions are granted here"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Why many accounts",
+        "meaning": "Keep production apart from testing, limit the damage of a mistake, and see cost per team."
+      },
+      {
+        "term": "Organizational unit (OU)",
+        "meaning": "A group of accounts that share rules."
+      },
+      {
+        "term": "Service control policy (SCP)",
+        "meaning": "The most that identities in an account may do. It never grants anything."
+      },
+      {
+        "term": "Resource control policy (RCP)",
+        "meaning": "The most that anyone may do with resources in your accounts, also people from outside."
+      },
+      {
+        "term": "Landing zone",
+        "meaning": "A ready set of accounts with logging, security and network in place."
+      },
+      {
+        "term": "Guardrails, or controls",
+        "meaning": "Rules that prevent a mistake or detect it."
+      },
+      {
+        "term": "Delegated administrator",
+        "meaning": "An account that manages one service for all others, so the management account is rarely used."
+      },
+      {
+        "term": "Resource sharing",
+        "meaning": "Use one subnet or transit gateway in many accounts instead of copying it."
+      }
+    ],
+    "services": [
+      {
+        "service": "organizations",
+        "role": "Groups accounts and applies the policies."
+      },
+      {
+        "service": "controltower",
+        "role": "Builds and watches a landing zone."
+      },
+      {
+        "service": "identitycenter",
+        "role": "One sign-in for all accounts."
+      },
+      {
+        "service": "ram",
+        "role": "Shares resources between accounts."
+      },
+      {
+        "service": "cloudtrail",
+        "role": "One trail can record every account."
+      },
+      {
+        "service": "cloudformation",
+        "role": "StackSets roll out the same setup everywhere."
+      }
+    ],
+    "checks": [
+      {
+        "question": "An SCP allows S3, but a user has no policy. Can the user open a bucket?",
+        "answer": "No. An SCP only sets the limit. The user still needs a policy that allows it."
+      },
+      {
+        "question": "How do you stop every team from using Regions outside Europe?",
+        "answer": "An SCP on the organization that denies other Regions, with exceptions for global services."
+      }
+    ],
+    "remember": "SCPs limit and IAM policies grant. An action needs both."
+  },
+  {
+    "id": "encryption",
+    "tasks": {
+      "clf": [
+        "2.2"
+      ],
+      "saa": [
+        "1.3"
+      ],
+      "dva": [
+        "2.2"
+      ],
+      "soa": [
+        "4.2"
+      ],
+      "sap": [
+        "2.2"
+      ]
+    },
+    "title": "Encryption, keys and secrets",
+    "summary": "Encrypt data where it rests and while it moves. After that, the question is who controls the key.",
+    "figure": {
+      "kind": "flow",
+      "caption": "Envelope encryption",
+      "steps": [
+        {
+          "label": "Ask for a data key",
+          "note": "KMS returns it twice: readable and encrypted",
+          "service": "kms"
+        },
+        {
+          "label": "Encrypt the data",
+          "note": "With the readable data key"
+        },
+        {
+          "label": "Throw the readable key away",
+          "note": "Keep the encrypted one next to the data",
+          "service": "s3"
+        },
+        {
+          "label": "To read, ask KMS to decrypt the key",
+          "note": "KMS checks permission and records the call",
+          "service": "cloudtrail"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "At rest and in transit",
+        "meaning": "At rest means on a disk. In transit means over a network, protected by TLS."
+      },
+      {
+        "term": "AWS managed key",
+        "meaning": "AWS makes and rotates it. You cannot change its policy."
+      },
+      {
+        "term": "Customer managed key",
+        "meaning": "You set the policy and the rotation, and you can turn the key off."
+      },
+      {
+        "term": "Envelope encryption",
+        "meaning": "A data key encrypts the data, and a KMS key encrypts the data key."
+      },
+      {
+        "term": "Key policy",
+        "meaning": "Decides who may use a key. Reading encrypted data needs access to both the data and the key."
+      },
+      {
+        "term": "Server-side and client-side",
+        "meaning": "Server-side means AWS encrypts when it stores. Client-side means you encrypt before sending."
+      },
+      {
+        "term": "Certificate",
+        "meaning": "Proves the identity of a server and makes TLS possible."
+      },
+      {
+        "term": "Secret rotation",
+        "meaning": "Changing a password regularly, so a leaked one stops working."
+      },
+      {
+        "term": "Hardware security module (HSM)",
+        "meaning": "A device that never lets keys out. CloudHSM gives you one of your own."
+      }
+    ],
+    "services": [
+      {
+        "service": "kms",
+        "role": "Creates and controls keys."
+      },
+      {
+        "service": "acm",
+        "role": "Issues and renews certificates."
+      },
+      {
+        "service": "secretsmanager",
+        "role": "Stores secrets and rotates them."
+      },
+      {
+        "service": "systemsmanager",
+        "role": "Parameter Store keeps settings and simple secrets."
+      },
+      {
+        "service": "cloudhsm",
+        "role": "For rules that demand your own hardware."
+      },
+      {
+        "service": "macie",
+        "role": "Finds sensitive data in S3."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A user may read an encrypted object in S3 but still gets \"access denied\". Why?",
+        "answer": "The user probably may not use the KMS key. Access to the object is not enough."
+      },
+      {
+        "question": "A database password must change every 30 days without downtime. Which service?",
+        "answer": "Secrets Manager. It can rotate database passwords for you."
+      }
+    ],
+    "remember": "Who controls the key matters more than how it encrypts. For control and an audit trail, use a customer managed key."
+  },
+  {
+    "id": "defense-layers",
+    "tasks": {
+      "clf": [
+        "2.4"
+      ],
+      "saa": [
+        "1.2"
+      ],
+      "soa": [
+        "4.2",
+        "5.1"
+      ]
+    },
+    "title": "Layers of defense",
+    "summary": "No single control stops everything. Block what you can at the edge, and watch for what gets through.",
+    "figure": {
+      "kind": "flow",
+      "caption": "A request meets one layer after another",
+      "steps": [
+        {
+          "label": "Absorb floods",
+          "note": "Shield stops DDoS attacks",
+          "service": "shield"
+        },
+        {
+          "label": "Filter web requests",
+          "note": "WAF blocks SQL injection and bots",
+          "service": "waf"
+        },
+        {
+          "label": "Filter network traffic",
+          "note": "Security groups and network ACLs",
+          "service": "securitygroup"
+        },
+        {
+          "label": "Find weak spots",
+          "note": "Inspector scans for known flaws",
+          "service": "inspector"
+        },
+        {
+          "label": "Watch for attackers",
+          "note": "GuardDuty reads the logs",
+          "service": "guardduty"
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Defense in depth",
+        "meaning": "Several layers, so one failure is not the end."
+      },
+      {
+        "term": "DDoS attack",
+        "meaning": "A flood of traffic from many places that tries to take you offline."
+      },
+      {
+        "term": "SQL injection",
+        "meaning": "Text typed into a form that tries to run as a database command."
+      },
+      {
+        "term": "Prevent, detect, respond",
+        "meaning": "First block, then notice, then act. You need all three."
+      },
+      {
+        "term": "Vulnerability",
+        "meaning": "A known weakness in software, usually fixed by a patch."
+      },
+      {
+        "term": "Threat detection",
+        "meaning": "Looks for signs of an attack in progress, such as calls from a strange country."
+      },
+      {
+        "term": "Finding",
+        "meaning": "One reported problem, with a severity."
+      },
+      {
+        "term": "Smaller attack surface",
+        "meaning": "Fewer open ports and public addresses mean fewer ways in."
+      }
+    ],
+    "services": [
+      {
+        "service": "waf",
+        "role": "Blocks bad web requests."
+      },
+      {
+        "service": "shield",
+        "role": "Protects against DDoS. The standard level is free."
+      },
+      {
+        "service": "guardduty",
+        "role": "Detects threats from logs."
+      },
+      {
+        "service": "inspector",
+        "role": "Finds vulnerabilities in servers, images and functions."
+      },
+      {
+        "service": "securityhub",
+        "role": "Brings all findings together."
+      },
+      {
+        "service": "firewallmanager",
+        "role": "Applies firewall rules in every account."
+      },
+      {
+        "service": "networkfirewall",
+        "role": "Inspects traffic for a whole VPC."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A website is hit by SQL injection attempts. Shield, WAF or GuardDuty?",
+        "answer": "WAF. It looks inside web requests. Shield handles floods, and GuardDuty only reports."
+      },
+      {
+        "question": "You want to know which servers miss security patches. Which service?",
+        "answer": "Inspector finds the vulnerabilities. Systems Manager can then install the patches."
+      }
+    ],
+    "remember": "Inspector finds open windows. GuardDuty finds the burglar. Macie finds the valuables."
+  },
+  {
+    "id": "compliance",
+    "tasks": {
+      "clf": [
+        "2.2"
+      ],
+      "soa": [
+        "4.1"
+      ],
+      "sap": [
+        "2.4"
+      ]
+    },
+    "title": "Proving that you follow the rules",
+    "summary": "Compliance is security with evidence. Record what happens, check it all the time, and keep the proof.",
+    "figure": {
+      "kind": "split",
+      "caption": "Whose proof is it?",
+      "sides": [
+        {
+          "title": "About AWS",
+          "items": [
+            "Artifact: audit reports",
+            "Certifications such as ISO and PCI",
+            "Covers buildings and services"
+          ]
+        },
+        {
+          "title": "About you",
+          "items": [
+            "CloudTrail: who did what",
+            "Config: how things are set",
+            "Covers your own use of AWS"
+          ]
+        }
+      ]
+    },
+    "terms": [
+      {
+        "term": "Audit trail",
+        "meaning": "A record of actions that cannot be changed afterward."
+      },
+      {
+        "term": "Configuration history",
+        "meaning": "How a resource looked at any moment in the past."
+      },
+      {
+        "term": "Conformance pack",
+        "meaning": "A set of Config rules for one standard, used as a whole."
+      },
+      {
+        "term": "Data residency",
+        "meaning": "Data must stay in a certain country or Region."
+      },
+      {
+        "term": "Data classification",
+        "meaning": "Labeling data by how sensitive it is, so the right protection follows."
+      },
+      {
+        "term": "Retention",
+        "meaning": "How long records must be kept."
+      },
+      {
+        "term": "Write once, read many (WORM)",
+        "meaning": "Data that nobody can change or delete for a set time. S3 Object Lock does this."
+      },
+      {
+        "term": "Threat modeling",
+        "meaning": "Thinking through what could go wrong before you build."
+      }
+    ],
+    "services": [
+      {
+        "service": "artifact",
+        "role": "Download the compliance reports of AWS."
+      },
+      {
+        "service": "cloudtrail",
+        "role": "Records API calls."
+      },
+      {
+        "service": "config",
+        "role": "Checks settings against rules and keeps their history."
+      },
+      {
+        "service": "securityhub",
+        "role": "Scores your accounts against security standards."
+      },
+      {
+        "service": "s3",
+        "role": "Object Lock keeps records unchanged."
+      },
+      {
+        "service": "macie",
+        "role": "Finds personal data."
+      }
+    ],
+    "checks": [
+      {
+        "question": "An auditor asks for the PCI report of AWS. Where is it?",
+        "answer": "In AWS Artifact."
+      },
+      {
+        "question": "Someone opened a port last Tuesday. Which service shows who, and which shows what the rule was before?",
+        "answer": "CloudTrail shows who made the call. Config shows the earlier setting."
+      }
+    ],
+    "remember": "CloudTrail answers who did it. Config answers what changed. Artifact answers what AWS can prove."
+  }
+]
