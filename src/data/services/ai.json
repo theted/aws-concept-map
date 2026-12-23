@@ -8,6 +8,7 @@
     "management": "serverless",
     "pickWhen": "You want generative AI in an app without hosting a model.",
     "summary": "Bedrock gives you foundation models from several providers through one API, with no infrastructure to manage.",
+    "example": "A travel site adds a button \"Plan my trip\". It sends the wishes to a foundation model through one API call, and has no servers for it.",
     "keyPoints": [
       "Models from Amazon, Anthropic, Meta, Mistral and others",
       "Knowledge Bases provide managed retrieval-augmented generation (RAG)",
@@ -15,7 +16,8 @@
       "Your prompts and data are not used to train the base models",
       "On-demand, batch or provisioned throughput",
       "Evaluations compare models with metrics, a judge model or human reviewers",
-      "Prompt Management stores, versions and compares prompts"
+      "Prompt Management stores, versions and compares prompts",
+      "Custom Model Import runs models that you trained elsewhere"
     ],
     "extendedDescription": "Bedrock is the usual answer when a question asks for generative AI with the least operational effort. Knowledge Bases ingest documents from S3, create embeddings, store them in a vector store and add relevant passages to the prompt. Guardrails apply the same safety rules across models. Reach it privately through an interface VPC endpoint and control access per model with IAM. Choose SageMaker AI when you need to train or host your own models. The earlier Bedrock Agents Classic feature is closed to new customers, with AgentCore as the way forward.",
     "resources": [
@@ -46,6 +48,7 @@
     "management": "serverless",
     "pickWhen": "You want Amazon's own foundation models at a low price per token.",
     "summary": "Nova is Amazon's family of foundation models. You call them through Bedrock like any other model.",
+    "example": "A shop needs short descriptions for 50,000 products. A small Nova model writes them for little money, and a person checks a sample.",
     "keyPoints": [
       "Nova 2 Lite reads text, images, video and documents, and answers in text",
       "Nova Sonic listens and speaks, for voice assistants",
@@ -78,6 +81,7 @@
     "management": "serverless",
     "pickWhen": "An AI agent must run in production with memory, tools and access control.",
     "summary": "AgentCore provides the runtime, memory, identity and tool access needed to run AI agents in production.",
+    "example": "A bank's assistant can look up accounts and block cards. AgentCore keeps each customer's session apart, and checks each action against a policy.",
     "keyPoints": [
       "Works with any agent framework and any model",
       "Runtime isolates each user session",
@@ -111,6 +115,7 @@
     "management": "managed",
     "pickWhen": "You train, tune or host your own model.",
     "summary": "SageMaker AI covers building, training, tuning and hosting your own machine learning models.",
+    "example": "A power company trains its own model on ten years of use and weather. SageMaker AI trains it, hosts it, and keeps each version.",
     "keyPoints": [
       "Managed notebooks, training jobs and model hosting",
       "Real-time, serverless, asynchronous and batch inference",
@@ -118,7 +123,11 @@
       "JumpStart offers pretrained models",
       "Pipelines automate the ML workflow",
       "Model Cards document intended use, risk rating and results",
-      "Clarify finds bias and explains predictions (closed to new customers)"
+      "Clarify finds bias and explains predictions (closed to new customers)",
+      "Feature Store serves the same features for training and live use",
+      "Model Registry keeps versions and their approval",
+      "Automatic model tuning looks for the best settings",
+      "Hosts MLflow to track experiments"
     ],
     "extendedDescription": "Choose the inference option by traffic pattern: real-time endpoints for steady low-latency traffic, serverless for intermittent traffic, asynchronous for large payloads and batch transform for whole datasets. Multi-model endpoints share one instance between many models. If a pretrained AI service such as Rekognition already solves the problem, it takes far less effort. Clarify, Model Monitor, Ground Truth and Augmented AI closed to new customers on July 30, 2026. Course material still teaches them, so know what each one did: explain and find bias, watch for drift, label data, and add human review.",
     "resources": [
@@ -141,6 +150,18 @@
       {
         "title": "Features closed to new customers",
         "url": "https://aws.amazon.com/sagemaker/ai/features/"
+      },
+      {
+        "title": "Inference options",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html"
+      },
+      {
+        "title": "Deployment guardrails",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/deployment-guardrails.html"
+      },
+      {
+        "title": "Feature Store",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/feature-store.html"
       }
     ]
   },
@@ -153,6 +174,7 @@
     "management": "managed",
     "pickWhen": "You want an open or third-party model running on your own endpoint.",
     "summary": "JumpStart is a catalog of pretrained models that you can deploy, tune and evaluate in SageMaker AI.",
+    "example": "A team wants an open model that runs in its own VPC. It picks one in JumpStart, and an hour later it has an endpoint.",
     "keyPoints": [
       "Open-source models and proprietary models from third parties",
       "Deploy to a SageMaker AI endpoint in a few clicks",
@@ -176,6 +198,76 @@
       }
     ]
   },
+  "kendra": {
+    "name": "Kendra",
+    "fullName": "Amazon Kendra",
+    "tagline": "Enterprise search",
+    "category": "ai",
+    "scope": "regional",
+    "management": "managed",
+    "pickWhen": "You already use it. New projects should look at Bedrock Knowledge Bases.",
+    "status": {
+      "label": "Closed to new customers",
+      "note": "Kendra stopped accepting new customers on July 30, 2026. AWS suggests Bedrock Knowledge Bases instead.",
+      "url": "https://docs.aws.amazon.com/kendra/latest/dg/kendra-availability-change.html"
+    },
+    "summary": "Kendra searches company documents and answers questions in plain language. It is now limited to existing customers.",
+    "example": "A consultant asks \"How many days of parental leave do we have?\" Kendra finds the sentence in a PDF from HR that the consultant may read.",
+    "keyPoints": [
+      "Finds answers in documents, not only matching words",
+      "Connectors for S3, SharePoint, Confluence, databases and more",
+      "Respects who may read which document",
+      "Can supply passages for RAG",
+      "DEA-C01 still lists it"
+    ],
+    "extendedDescription": "In older exam questions, \"search across internal documents with natural language\" points to Kendra. OpenSearch is the answer when you build search into your own application and want to control it. Today AWS sends new customers to Bedrock Knowledge Bases, which have connectors, ranking and answers with sources.",
+    "resources": [
+      {
+        "title": "What is Amazon Kendra?",
+        "url": "https://docs.aws.amazon.com/kendra/latest/dg/what-is-kendra.html"
+      },
+      {
+        "title": "Kendra availability change",
+        "url": "https://docs.aws.amazon.com/kendra/latest/dg/kendra-availability-change.html"
+      },
+      {
+        "title": "Bedrock Knowledge Bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      }
+    ]
+  },
+  "healthlake": {
+    "name": "HealthLake",
+    "fullName": "AWS HealthLake",
+    "tagline": "Health records store",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You must bring medical records from many systems into one standard format.",
+    "summary": "HealthLake stores health data in the FHIR standard, and makes it ready for search, analysis and machine learning.",
+    "example": "A hospital group gets records from eight systems. In HealthLake, a doctor sees all medicines of a patient in one list.",
+    "keyPoints": [
+      "Stores records in FHIR, the common format for health data",
+      "Pulls diagnoses and medicines out of doctors' notes",
+      "Query it through FHIR APIs, or with SQL in Athena",
+      "Eligible for HIPAA"
+    ],
+    "extendedDescription": "Hospitals, laboratories and insurers often keep the same patient in different formats. HealthLake brings these together, and reads free text with medical language models. Comprehend Medical is the smaller tool: it finds medical terms in a text that you send, and stores nothing. MLA-C02 lists both, so know which one is a store and which one is an API.",
+    "resources": [
+      {
+        "title": "What is AWS HealthLake?",
+        "url": "https://docs.aws.amazon.com/healthlake/latest/devguide/what-is.html"
+      },
+      {
+        "title": "HealthLake FAQs",
+        "url": "https://aws.amazon.com/healthlake/faqs/"
+      },
+      {
+        "title": "Comprehend Medical",
+        "url": "https://docs.aws.amazon.com/comprehend-medical/latest/dev/comprehendmedical-welcome.html"
+      }
+    ]
+  },
   "comprehend": {
     "name": "Comprehend",
     "fullName": "Amazon Comprehend",
@@ -185,11 +277,13 @@
     "management": "serverless",
     "pickWhen": "You need sentiment, entities or personal data found in text.",
     "summary": "Comprehend finds sentiment, entities, key phrases, language and personal data in text.",
+    "example": "A phone company gets 10,000 comments a day. Comprehend marks the angry ones and the products they name, so that these are answered first.",
     "keyPoints": [
       "Sentiment analysis of reviews and support tickets",
       "Detects and redacts personal data",
       "Custom classification and entity recognition without ML expertise",
-      "Real-time or batch processing"
+      "Real-time or batch processing",
+      "Comprehend Medical finds diagnoses and medicines in medical text"
     ],
     "extendedDescription": "A typical pipeline puts documents in S3, extracts text with Textract and passes it to Comprehend for analysis. For audio, Transcribe comes first. The topic modeling, event detection and prompt safety classification features are closed to new customers, but the core text analysis is not affected.",
     "resources": [
@@ -216,6 +310,7 @@
     "management": "serverless",
     "pickWhen": "You need to recognize objects, faces or unsafe content in images or video.",
     "summary": "Rekognition detects objects, faces, text and unsafe content in images and video.",
+    "example": "A holiday site gets 20,000 photos a day from its guests. Rekognition finds the ones with nudity or violence, and a person decides about those.",
     "keyPoints": [
       "Label detection, face comparison and content moderation",
       "Works on images in S3 and on stored video",
@@ -247,6 +342,7 @@
     "management": "serverless",
     "pickWhen": "You need text, forms or tables out of scanned documents.",
     "summary": "Textract reads printed and handwritten text, forms and tables from scanned documents.",
+    "example": "An insurer gets 3,000 photographed forms a day. Textract returns name, date and amount as fields, and unclear ones go to a person.",
     "keyPoints": [
       "Goes beyond OCR: returns form fields and table structure",
       "Ready-made analysis for invoices, receipts and identity documents",
@@ -277,6 +373,7 @@
     "management": "serverless",
     "pickWhen": "You need speech turned into text.",
     "summary": "Transcribe turns speech into text, live or from recordings.",
+    "example": "A call center turns its recorded calls into text, with a label for who is speaking and with card numbers left out.",
     "keyPoints": [
       "Streaming or batch transcription",
       "Identifies speakers and can redact personal data",
@@ -308,6 +405,7 @@
     "management": "serverless",
     "pickWhen": "You need text read aloud.",
     "summary": "Polly turns text into lifelike speech in many languages.",
+    "example": "A news app reads its articles aloud. Polly makes an audio file per article when it is published, and the app plays it as often as it wants.",
     "keyPoints": [
       "Standard, neural, long-form and generative voices",
       "SSML controls pronunciation, pauses and emphasis",
@@ -339,6 +437,7 @@
     "management": "serverless",
     "pickWhen": "You need text in another language.",
     "summary": "Translate provides neural machine translation between languages, in real time or in batches.",
+    "example": "A travel forum has guests from 30 countries. Each reads the posts in their own language, and a list of terms keeps hotel names as they are.",
     "keyPoints": [
       "Real-time API or batch jobs on documents in S3",
       "Custom terminology keeps brand names consistent",
@@ -369,6 +468,7 @@
     "management": "serverless",
     "pickWhen": "You build a chatbot or voice menu that completes defined tasks.",
     "summary": "Lex builds conversational interfaces that understand what a user wants from text or speech.",
+    "example": "A caller says \"I want to move my appointment to Friday.\" Lex understands the wish and the day, and a Lambda function changes the calendar.",
     "keyPoints": [
       "Intents, slots and utterances define a conversation",
       "Lambda fulfills the request",
@@ -400,6 +500,7 @@
     "management": "serverless",
     "pickWhen": "You want product or content recommendations based on what each user does.",
     "summary": "Personalize trains a private recommendation model on your users' activity and serves the results through an API.",
+    "example": "A bookshop wants \"you may also like\" without a data science team. It sends clicks and purchases, and gets a list per reader back.",
     "keyPoints": [
       "Learns from interactions such as views, clicks and purchases",
       "Ready-made recommenders for retail and for video streaming",

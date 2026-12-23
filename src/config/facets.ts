@@ -37,9 +37,11 @@ export const CONCEPT_THEMES: Readonly<Record<ConceptTheme, FacetMeta>> = {
   network: { label: 'Networking', blurb: 'Private networks, connections, DNS and the edge' },
   resilience: { label: 'Resilience and scaling', blurb: 'Surviving failure and growing with demand' },
   data: { label: 'Compute, storage and data', blurb: 'Choosing what runs your code and keeps your data' },
+  pipelines: { label: 'Data engineering', blurb: 'Pipelines, lakes and warehouses, and data you can trust' },
   cost: { label: 'Cost', blurb: 'What you pay for, and how to pay less' },
   delivery: { label: 'Build and operate', blurb: 'Releasing, watching and repairing systems' },
   ml: { label: 'Machine learning', blurb: 'How models learn, and how to judge them' },
+  mlops: { label: 'Models in production', blurb: 'Serving, releasing, watching and protecting models' },
   genai: { label: 'Generative AI', blurb: 'Foundation models, prompts, RAG and agents' },
 };
 

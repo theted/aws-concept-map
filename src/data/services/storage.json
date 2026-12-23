@@ -8,13 +8,15 @@
     "management": "serverless",
     "pickWhen": "You store files, backups, logs, static websites or a data lake.",
     "summary": "S3 stores data as objects in buckets. Highly durable and available.",
+    "example": "A photo service stores 300 million pictures. Each has its own address, new ones are open to the app at once, and nobody plans disk space.",
     "keyPoints": [
       "99.999999999% (11 9s) durability",
       "Unlimited total storage; one object can be up to 50 TB",
       "Different storage classes for cost optimization",
       "Bucket policies control access",
       "Can enable versioning and encryption",
-      "S3 Vectors stores embeddings at low cost"
+      "S3 Vectors stores embeddings at low cost",
+      "S3 Tables stores Apache Iceberg tables and compacts them for you"
     ],
     "extendedDescription": "S3 raised its maximum object size from 5 TB to 50 TB in December 2025, so older material differs. S3 storage classes include: S3 Standard (frequently accessed data), S3 Intelligent-Tiering (automatic cost optimization), S3 Standard-IA (infrequent access), S3 One Zone-IA (single AZ), S3 Glacier Instant Retrieval, S3 Glacier Flexible Retrieval, and S3 Glacier Deep Archive. Lifecycle policies can automatically transition objects between classes. S3 supports server-side encryption (SSE-S3, SSE-KMS, SSE-C) and client-side encryption. Access control is managed through bucket policies (resource-based), IAM policies (identity-based), and ACLs (legacy, disabled by default). Every new object is encrypted with SSE-S3 unless you choose otherwise. S3 can host static websites and integrates with CloudFront for global distribution. S3 Transfer Acceleration speeds up uploads using edge locations.",
     "resources": [
@@ -37,6 +39,10 @@
       {
         "title": "Tutorials Dojo - S3 Cheat Sheet",
         "url": "https://tutorialsdojo.com/amazon-s3/"
+      },
+      {
+        "title": "S3 Tables",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables.html"
       }
     ]
   },
@@ -49,6 +55,7 @@
     "management": "managed",
     "pickWhen": "One EC2 instance needs a fast, persistent disk.",
     "summary": "EBS provides persistent block storage volumes for EC2 instances.",
+    "example": "A database server has a 500 GB disk with 6,000 IOPS. When the server is replaced, the volume is attached to the new one with all its data.",
     "keyPoints": [
       "Attached to EC2 instances",
       "Automatically replicated in AZ",
@@ -88,6 +95,7 @@
     "management": "serverless",
     "pickWhen": "Many Linux instances or functions need the same files at the same time.",
     "summary": "EFS provides scalable file storage that can be shared across multiple EC2 instances.",
+    "example": "Ten web servers show the same uploaded pictures. All of them mount one EFS folder, and it grows by itself.",
     "keyPoints": [
       "Shared file system (NFS protocol)",
       "Can be mounted by multiple EC2 instances",
@@ -124,6 +132,7 @@
     "management": "managed",
     "pickWhen": "You need Windows file shares, Lustre for HPC, or ONTAP and OpenZFS features.",
     "summary": "Amazon FSx provides fully managed file systems optimized for different workloads: Windows File Server, Lustre, NetApp ONTAP, and OpenZFS.",
+    "example": "A design office moves its Windows file server to AWS. With FSx for Windows, the drive letter, the permissions and the programs stay the same.",
     "keyPoints": [
       "FSx for Windows: SMB protocol, AD integration",
       "FSx for Lustre: High-performance for HPC/ML",
@@ -161,6 +170,7 @@
     "management": "serverless",
     "pickWhen": "Data is rarely read but must be kept for years at the lowest cost.",
     "summary": "Glacier (S3 storage class) is designed for data archiving with very low cost.",
+    "example": "A TV station keeps 40 years of broadcasts. They cost very little in Deep Archive, and it accepts that an old show takes 12 hours to come back.",
     "keyPoints": [
       "Extremely low cost storage",
       "For data accessed rarely (archives)",
@@ -193,6 +203,7 @@
     "management": "serverless",
     "pickWhen": "Backups across many services and accounts need one policy.",
     "summary": "AWS Backup schedules, retains and monitors backups across AWS services from one place.",
+    "example": "One plan copies all databases, disks and file systems with the tag \"production\" each night, keeps them for 35 days, and stores a copy in another account.",
     "keyPoints": [
       "One backup plan covers EBS, EFS, FSx, RDS, Aurora, DynamoDB, S3, EC2 and more",
       "Copies backups to other Regions and accounts",
@@ -224,6 +235,7 @@
     "management": "serverless",
     "pickWhen": "Whole servers must fail over to AWS within minutes at low standby cost.",
     "summary": "Elastic Disaster Recovery (DRS) continuously replicates servers to a low-cost staging area so you can launch them in AWS within minutes.",
+    "example": "A company copies the disks of its own servers to AWS all the time. When its server room floods, it starts them on EC2 within minutes.",
     "keyPoints": [
       "Block-level replication from on premises, other clouds or another Region",
       "Recovery point in seconds, recovery time typically in minutes",

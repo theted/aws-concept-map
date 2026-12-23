@@ -46,6 +46,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "A web app needs servers that visitors can reach, and a database that nobody outside may reach.",
+      "solution": "Make a VPC with two zones. In each zone, a public subnet holds the load balancer, and private subnets hold the servers and the database. The security group of the database allows only the security group of the servers, on port 5432."
+    },
     "terms": [
       {
         "term": "CIDR block",
@@ -179,6 +183,10 @@
           ]
         }
       ]
+    },
+    "example": {
+      "situation": "A factory wants to send machine data to AWS. The private line takes two months to arrive.",
+      "solution": "Start with a Site-to-Site VPN over the internet, which works the same day. When Direct Connect is ready, move the traffic there and keep the VPN as a backup."
     },
     "terms": [
       {
@@ -316,6 +324,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "A shop runs in Ireland and in Virginia. If Ireland fails, European users should go to Virginia.",
+      "solution": "Use latency routing with a health check on each Region. Users go to the faster one. When the check on Ireland fails, Route 53 stops giving out that address. With a TTL of 60 seconds, most users have moved within a few minutes."
+    },
     "terms": [
       {
         "term": "Hosted zone",
@@ -427,6 +439,10 @@
           "service": "ec2"
         }
       ]
+    },
+    "example": {
+      "situation": "A Lambda function cannot reach a database in the same VPC. It waits, and then times out.",
+      "solution": "Follow the path. Is the function attached to the VPC? Yes. Does its subnet have a route? Yes, local. Does its security group allow traffic out? Yes. Does the database allow the function's security group in? No. One rule fixes it. Reachability Analyzer would have named it."
     },
     "terms": [
       {

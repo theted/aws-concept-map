@@ -1,4 +1,37 @@
 {
+  "codecommit": {
+    "name": "CodeCommit",
+    "fullName": "AWS CodeCommit",
+    "tagline": "Private Git",
+    "category": "devtools",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Your Git repositories must stay inside AWS, with access controlled by IAM.",
+    "summary": "CodeCommit hosts private Git repositories in your AWS account.",
+    "example": "A government agency may not store code outside its AWS account. Its developers use normal Git commands, and sign in with their AWS roles.",
+    "keyPoints": [
+      "Normal Git: clone, branch, merge, pull request",
+      "Access through IAM instead of separate accounts",
+      "Encrypted at rest with KMS",
+      "Changes can start a pipeline",
+      "Open to new customers again since November 2025"
+    ],
+    "extendedDescription": "AWS closed CodeCommit to new customers in July 2024, and opened it again in November 2025. Study material from that time may tell you to avoid it. If your code is on GitHub, GitLab or Bitbucket, CodeConnections links it to CodePipeline, and you do not need CodeCommit.",
+    "resources": [
+      {
+        "title": "What is CodeCommit?",
+        "url": "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html"
+      },
+      {
+        "title": "CodeCommit returns to general availability",
+        "url": "https://aws.amazon.com/blogs/devops/aws-codecommit-returns-to-general-availability/"
+      },
+      {
+        "title": "CodeCommit pricing",
+        "url": "https://aws.amazon.com/codecommit/pricing/"
+      }
+    ]
+  },
   "codepipeline": {
     "name": "CodePipeline",
     "fullName": "AWS CodePipeline",
@@ -8,6 +41,7 @@
     "management": "serverless",
     "pickWhen": "Every change should pass through build, test and deploy on its own.",
     "summary": "CodePipeline automates the build, test, and deploy phases of your release process every time there is a code change.",
+    "example": "A developer pushes a change. It is built, tested and put on a test site. After one click by the product owner, it goes live.",
     "keyPoints": [
       "Automate CI/CD pipeline",
       "Integrates with CodeBuild, CodeDeploy, GitHub, Jenkins",
@@ -45,6 +79,7 @@
     "management": "serverless",
     "pickWhen": "You need builds and tests without build servers.",
     "summary": "CodeBuild compiles source code, runs tests, and produces software packages ready to deploy.",
+    "example": "A team had a build server that was busy ten minutes a day. CodeBuild starts a fresh one for each build and bills only those minutes.",
     "keyPoints": [
       "Fully managed - no build servers to manage",
       "Scales automatically",
@@ -82,6 +117,7 @@
     "management": "serverless",
     "pickWhen": "You roll out new versions gradually, with automatic rollback.",
     "summary": "CodeDeploy automates software deployments to EC2, Lambda, ECS, and on-premises servers.",
+    "example": "A new version goes to 2 of 20 servers first. The alarm on errors stays quiet for ten minutes, so the other 18 follow.",
     "keyPoints": [
       "Deploy to EC2, Lambda, ECS, on-premises",
       "In-place or Blue/Green deployment",
@@ -119,6 +155,7 @@
     "management": "control",
     "pickWhen": "Developers prefer a programming language over templates.",
     "summary": "The CDK defines infrastructure in TypeScript, Python, Java, C# or Go and turns it into CloudFormation.",
+    "example": "A developer writes 15 lines of TypeScript for a function, a table and their permissions. CDK turns them into 300 lines of CloudFormation.",
     "keyPoints": [
       "Constructs package resources with sensible defaults",
       "cdk synth generates a template and cdk deploy applies it",
@@ -150,6 +187,7 @@
     "management": "control",
     "pickWhen": "You build a small serverless app and want to test it locally.",
     "summary": "SAM is a short template syntax and a CLI for building serverless applications.",
+    "example": "A developer describes an API with one function in 20 lines, runs it on a laptop with sam local, and then deploys it.",
     "keyPoints": [
       "Extends CloudFormation with resources such as AWS::Serverless::Function",
       "sam local runs functions on your machine",
@@ -181,6 +219,7 @@
     "management": "serverless",
     "pickWhen": "Builds need private or approved npm, pip or Maven packages.",
     "summary": "CodeArtifact stores and shares software packages for your builds.",
+    "example": "A bad version of a public package appears. The company's builds do not get it, because they only use packages it has approved.",
     "keyPoints": [
       "Works with npm, pip, Maven, Gradle, NuGet, Cargo and others",
       "Proxies and caches public registries",
@@ -203,6 +242,44 @@
       }
     ]
   },
+  "codeguru": {
+    "name": "CodeGuru",
+    "fullName": "Amazon CodeGuru",
+    "tagline": "Finds slow code",
+    "category": "devtools",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "A running application uses too much CPU, and you want to know which lines cause it.",
+    "status": {
+      "label": "Partly closed",
+      "note": "CodeGuru Reviewer takes no new repositories since November 7, 2025. CodeGuru Profiler is a separate part.",
+      "url": "https://docs.aws.amazon.com/codeguru/latest/reviewer-ug/codeguru-reviewer-availability-change.html"
+    },
+    "summary": "CodeGuru Profiler shows where a running application spends its time. CodeGuru Reviewer checks code, but takes no new repositories.",
+    "example": "A service needs 12 servers. Profiler shows that a third of the CPU time goes to writing logs. After a small change, 8 are enough.",
+    "keyPoints": [
+      "Profiler finds the most expensive lines in a live application",
+      "Works on EC2, containers and Lambda",
+      "Supports Java, other JVM languages and Python",
+      "Reviewer has taken no new repositories since November 7, 2025",
+      "For security checks of code, look at Inspector"
+    ],
+    "extendedDescription": "The exam guide for MLA-C02 mentions CodeGuru for finding weaknesses in code before release. That part has moved on: Inspector now scans code and containers. Know the idea behind both halves. Reviewer looked at code before it ran, and Profiler looks at it while it runs.",
+    "resources": [
+      {
+        "title": "What is CodeGuru Profiler?",
+        "url": "https://docs.aws.amazon.com/codeguru/latest/profiler-ug/what-is-codeguru-profiler.html"
+      },
+      {
+        "title": "CodeGuru Reviewer availability change",
+        "url": "https://docs.aws.amazon.com/codeguru/latest/reviewer-ug/codeguru-reviewer-availability-change.html"
+      },
+      {
+        "title": "Inspector code security",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/code-security-assessments.html"
+      }
+    ]
+  },
   "amplify": {
     "name": "Amplify",
     "fullName": "AWS Amplify",
@@ -212,6 +289,7 @@
     "management": "serverless",
     "pickWhen": "A front-end team wants hosting and a backend quickly.",
     "summary": "Amplify builds and hosts full-stack web and mobile apps with little AWS configuration.",
+    "example": "Three people build an app with React. Each push to Git gets its own preview address, and sign-in and storage come from the same setup.",
     "keyPoints": [
       "Git-based hosting with a preview for each branch",
       "Supports static sites and server-rendered frameworks such as Next.js",
@@ -243,6 +321,7 @@
     "management": "serverless",
     "pickWhen": "You want an AI assistant that plans, writes and tests code.",
     "summary": "Kiro is an AI development environment from AWS that turns specifications into code, tests and documentation.",
+    "example": "A developer describes a feature. Kiro writes requirements and a plan first, then code and tests, and the developer approves each step.",
     "keyPoints": [
       "Spec-driven: requirements and design come before code",
       "Available as an IDE and a command-line tool",
@@ -274,6 +353,7 @@
     "management": "control",
     "pickWhen": "Developers want to write their own AI agent in code.",
     "summary": "Strands Agents is an open-source library from AWS for building AI agents in a few lines of code.",
+    "example": "A developer gives an agent three Python functions as tools. In about 30 lines, it can look up orders, change them and explain the result.",
     "keyPoints": [
       "An agent is a model, a system prompt and a list of tools",
       "The model plans the steps, so you do not code every branch",

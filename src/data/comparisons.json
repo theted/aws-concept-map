@@ -1136,5 +1136,321 @@
       }
     ],
     "takeaway": "Artifact covers the AWS side of the shared responsibility model. All the others help you with your own side."
+  },
+  {
+    "id": "streaming",
+    "title": "Tools for streams",
+    "question": "Do you keep the stream, deliver it, or calculate with it?",
+    "services": [
+      {
+        "service": "kinesis",
+        "trait": "Keeps an ordered stream that your own programs read, and read again."
+      },
+      {
+        "service": "msk",
+        "trait": "The same idea, for programs that use Kafka."
+      },
+      {
+        "service": "firehose",
+        "trait": "Delivers a stream to a store. No code, no replay."
+      },
+      {
+        "service": "flink",
+        "trait": "Calculates over windows of time while the data arrives."
+      },
+      {
+        "service": "kinesisvideo",
+        "trait": "Takes in live video from cameras."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Deliver clicks to S3 as Parquet, without code",
+        "service": "firehose"
+      },
+      {
+        "clue": "Average per sensor over the last five minutes",
+        "service": "flink"
+      },
+      {
+        "clue": "Three programs read the same events, and one must start again from yesterday",
+        "service": "kinesis"
+      },
+      {
+        "clue": "Existing producers and consumers use the Kafka API",
+        "service": "msk"
+      },
+      {
+        "clue": "Watch and store video from doorbells",
+        "service": "kinesisvideo"
+      }
+    ],
+    "takeaway": "They often work together: Kinesis keeps the stream, Flink calculates, and Firehose stores the result."
+  },
+  {
+    "id": "orchestration",
+    "title": "Conductors for pipelines",
+    "question": "What starts the steps, and who remembers how far they are?",
+    "services": [
+      {
+        "service": "stepfunctions",
+        "trait": "Calls AWS services in order, with retries and branches. Serverless."
+      },
+      {
+        "service": "mwaa",
+        "trait": "Runs Airflow, for workflows in Python."
+      },
+      {
+        "service": "eventbridge",
+        "trait": "Starts things by time or by event. Does not follow what happens next."
+      },
+      {
+        "service": "glue",
+        "trait": "Has simple workflows for its own jobs and crawlers."
+      },
+      {
+        "service": "codepipeline",
+        "trait": "Moves code from a commit to production."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Move existing Airflow DAGs to AWS",
+        "service": "mwaa"
+      },
+      {
+        "clue": "Run three services in order with the least effort",
+        "service": "stepfunctions"
+      },
+      {
+        "clue": "Start a job each time a file arrives",
+        "service": "eventbridge"
+      },
+      {
+        "clue": "Run a crawler, then two ETL jobs, and nothing else",
+        "service": "glue"
+      },
+      {
+        "clue": "Test and release a new version of the pipeline code",
+        "service": "codepipeline"
+      }
+    ],
+    "takeaway": "EventBridge says \"now\". Step Functions and MWAA say \"and then\"."
+  },
+  {
+    "id": "transforming",
+    "title": "Where to transform data",
+    "question": "How large is the job, and how much do you want to look after?",
+    "services": [
+      {
+        "service": "glue",
+        "trait": "Spark without servers. The usual choice for ETL."
+      },
+      {
+        "service": "emr",
+        "trait": "Spark, Hive and others, with full control over the cluster."
+      },
+      {
+        "service": "lambda",
+        "trait": "Small changes to a file or a record, up to 30 minutes."
+      },
+      {
+        "service": "redshift",
+        "trait": "SQL on data that is already in the warehouse."
+      },
+      {
+        "service": "flink",
+        "trait": "Changes and joins a stream while it arrives."
+      },
+      {
+        "service": "batch",
+        "trait": "Any program in a container, as a job."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Serverless ETL from CSV to Parquet each night",
+        "service": "glue"
+      },
+      {
+        "clue": "Existing Hadoop jobs with special libraries",
+        "service": "emr"
+      },
+      {
+        "clue": "Resize or clean one small file when it is uploaded",
+        "service": "lambda"
+      },
+      {
+        "clue": "Load first, then build summary tables with SQL",
+        "service": "redshift"
+      },
+      {
+        "clue": "Add customer data to each event within a second",
+        "service": "flink"
+      },
+      {
+        "clue": "Run a C++ simulation 10,000 times",
+        "service": "batch"
+      }
+    ],
+    "takeaway": "If the question says \"least operational overhead\", start with Glue or Lambda. If it says \"control\" or \"existing Hadoop\", think of EMR."
+  },
+  {
+    "id": "data-governance",
+    "title": "Find, protect and share data",
+    "question": "Is the question about finding data, allowing access, or working with others?",
+    "services": [
+      {
+        "service": "glue",
+        "trait": "Technical catalog: tables, columns and where the files are."
+      },
+      {
+        "service": "unifiedstudio",
+        "trait": "Business catalog: meaning, owners and requests for access."
+      },
+      {
+        "service": "lakeformation",
+        "trait": "Permissions on tables, columns and rows."
+      },
+      {
+        "service": "macie",
+        "trait": "Finds personal data in S3."
+      },
+      {
+        "service": "cleanrooms",
+        "trait": "Lets companies compare data without showing it."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Find out which columns new files in S3 have",
+        "service": "glue"
+      },
+      {
+        "clue": "A department offers its data to others, with a description and an approval",
+        "service": "unifiedstudio"
+      },
+      {
+        "clue": "Hide the salary column from everyone except HR",
+        "service": "lakeformation"
+      },
+      {
+        "clue": "Find buckets with passport numbers",
+        "service": "macie"
+      },
+      {
+        "clue": "Two companies count their shared customers",
+        "service": "cleanrooms"
+      }
+    ],
+    "takeaway": "Glue knows how data looks, SageMaker Catalog knows what it means, and Lake Formation knows who may see it."
+  },
+  {
+    "id": "model-hosting",
+    "title": "Where to run a model",
+    "question": "Whose model is it, and who should look after the servers?",
+    "services": [
+      {
+        "service": "bedrock",
+        "trait": "Foundation models through an API. No servers, pay per token."
+      },
+      {
+        "service": "sagemaker",
+        "trait": "Your own model, with every way to serve it."
+      },
+      {
+        "service": "jumpstart",
+        "trait": "An open model on an endpoint of your own."
+      },
+      {
+        "service": "ecs",
+        "trait": "Your own container and server program, next to your other services."
+      },
+      {
+        "service": "lambda",
+        "trait": "A very small model that is used now and then."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Add text generation to an app this week",
+        "service": "bedrock"
+      },
+      {
+        "clue": "Host an XGBoost model with a canary release and automatic scaling",
+        "service": "sagemaker"
+      },
+      {
+        "clue": "Run an open model in your own VPC and change its settings",
+        "service": "jumpstart"
+      },
+      {
+        "clue": "The company runs everything in containers and wants no exception",
+        "service": "ecs"
+      },
+      {
+        "clue": "Classify a short text a few times per day",
+        "service": "lambda"
+      }
+    ],
+    "takeaway": "Bedrock when someone else trained the model, SageMaker AI when you did."
+  },
+  {
+    "id": "code-tools",
+    "title": "The Code services",
+    "question": "Which step between writing code and running it?",
+    "services": [
+      {
+        "service": "codecommit",
+        "trait": "Stores source code in Git."
+      },
+      {
+        "service": "codeartifact",
+        "trait": "Stores packages, such as npm and pip."
+      },
+      {
+        "service": "codebuild",
+        "trait": "Builds and tests."
+      },
+      {
+        "service": "ecr",
+        "trait": "Stores container images."
+      },
+      {
+        "service": "codedeploy",
+        "trait": "Puts a new version on servers, containers or functions, in steps."
+      },
+      {
+        "service": "codepipeline",
+        "trait": "Connects all steps from commit to release."
+      }
+    ],
+    "clues": [
+      {
+        "clue": "Private Git repositories with IAM access",
+        "service": "codecommit"
+      },
+      {
+        "clue": "Only approved open-source packages in builds",
+        "service": "codeartifact"
+      },
+      {
+        "clue": "Run unit tests on each change",
+        "service": "codebuild"
+      },
+      {
+        "clue": "Send 10% of the traffic to the new version first",
+        "service": "codedeploy"
+      },
+      {
+        "clue": "A manual approval between test and production",
+        "service": "codepipeline"
+      },
+      {
+        "clue": "Keep the image that ECS will run",
+        "service": "ecr"
+      }
+    ],
+    "takeaway": "Pipeline is the conveyor belt. Build, deploy and the stores are the stations along it."
   }
 ]

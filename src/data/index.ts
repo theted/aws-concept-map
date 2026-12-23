@@ -6,7 +6,9 @@ import dataConcepts from './concepts/data.json';
 import deliveryConcepts from './concepts/delivery.json';
 import genaiConcepts from './concepts/genai.json';
 import mlConcepts from './concepts/ml.json';
+import mlopsConcepts from './concepts/mlops.json';
 import networkConcepts from './concepts/network.json';
+import pipelinesConcepts from './concepts/pipelines.json';
 import resilienceConcepts from './concepts/resilience.json';
 import securityConcepts from './concepts/security.json';
 import connectionsData from './connections.json';
@@ -35,9 +37,11 @@ const conceptsByTheme: Record<ConceptTheme, readonly object[]> = {
   network: networkConcepts,
   resilience: resilienceConcepts,
   data: dataConcepts,
+  pipelines: pipelinesConcepts,
   cost: costConcepts,
   delivery: deliveryConcepts,
   ml: mlConcepts,
+  mlops: mlopsConcepts,
   genai: genaiConcepts,
 };
 

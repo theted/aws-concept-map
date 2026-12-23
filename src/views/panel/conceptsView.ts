@@ -1,7 +1,7 @@
 import { CONCEPT_THEMES } from '../../config/facets';
 import { conceptsFor, examTask, nextConcept } from '../../data/concepts';
 import type { AppContext } from '../../state/context';
-import type { AppState, Concept, ConceptTheme, Exam } from '../../types';
+import type { AppState, Concept, ConceptTheme, Exam, Snippet } from '../../types';
 import { esc } from '../../utils/dom';
 import { figureHtml } from './figures';
 import { card, section, serviceLink, topbar } from './fragments';
@@ -63,11 +63,23 @@ export const conceptListView = ({ exam: examId }: AppState, ctx: AppContext): st
   return exam ? examList(exam, ctx) : themeList(ctx);
 };
 
+/** Focusable, because long lines scroll sideways and keyboard users must reach them too. */
+const snippetHtml = ({ caption, language, code }: Snippet): string => `
+  <figure class="snippet">
+    <figcaption>${esc(caption)} <span class="snippet-language">${esc(language)}</span></figcaption>
+    <pre tabindex="0" role="region" aria-label="${esc(caption)}"><code>${esc(code)}</code></pre>
+  </figure>`;
+
 const checkItem = ({ question, answer }: Concept['checks'][number]): string => `
   <details class="check">
     <summary>${esc(question)}</summary>
     <p>${esc(answer)}</p>
   </details>`;
+
+const exampleHtml = ({ example: { situation, solution }, snippet }: Concept): string => `
+  <p class="prose">${esc(situation)}</p>
+  <p class="solution">${esc(solution)}</p>
+  ${snippet ? snippetHtml(snippet) : ''}`;
 
 const guideTags = ({ tasks }: Concept, { exams }: AppContext): string =>
   exams
@@ -98,6 +110,7 @@ export const conceptView = (concept: Concept, { exam }: AppState, ctx: AppContex
       <p class="lead">${esc(summary)}</p>
       ${figureHtml(figure)}
       <p class="callout"><strong>Remember.</strong> ${esc(remember)}</p>
+      ${section('Example', exampleHtml(concept))}
       ${section('Key terms', `<dl class="terms">${termRows}</dl>`)}
       ${section('Where it shows up on the map', `<ul class="traits">${roles}</ul>`)}
       ${section('Check yourself', checks.map(checkItem).join(''))}

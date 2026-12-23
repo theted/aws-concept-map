@@ -10,6 +10,9 @@
       ],
       "sap": [
         "3.1"
+      ],
+      "mla": [
+        "4.2"
       ]
     },
     "title": "Ways to pay for compute",
@@ -40,6 +43,10 @@
           "level": 90
         }
       ]
+    },
+    "example": {
+      "situation": "A company always needs 10 servers. During the day it needs up to 25, and at night it runs jobs that can start again.",
+      "solution": "Cover the 10 with a Savings Plan. Run the daily peak On-Demand. Run the night jobs on Spot. Each part of the load gets the price that fits its promise."
     },
     "terms": [
       {
@@ -129,6 +136,9 @@
       ],
       "sap": [
         "3.4"
+      ],
+      "dea": [
+        "2.3"
       ]
     },
     "title": "S3 storage classes",
@@ -164,6 +174,15 @@
           "level": 0.5
         }
       ]
+    },
+    "example": {
+      "situation": "A hospital keeps 100 TB of scans. A scan is opened often in its first month, and perhaps once in the ten years after that. When a doctor needs an old one, it must open at once.",
+      "solution": "Keep new scans in Standard, and move them to Glacier Instant Retrieval after 90 days. It costs far less to store and still opens in milliseconds. Deep Archive would be cheaper, but takes hours."
+    },
+    "snippet": {
+      "caption": "Move scans after 90 days, delete them after 10 years",
+      "language": "JSON, S3 lifecycle rule",
+      "code": "{\n  \"Rules\": [{\n    \"ID\": \"scans\", \"Status\": \"Enabled\",\n    \"Filter\": { \"Prefix\": \"scans/\" },\n    \"Transitions\": [\n      { \"Days\": 90, \"StorageClass\": \"GLACIER_IR\" }\n    ],\n    \"Expiration\": { \"Days\": 3650 }\n  }]\n}"
     },
     "terms": [
       {
@@ -279,6 +298,10 @@
           "level": 9
         }
       ]
+    },
+    "example": {
+      "situation": "A busy app has its servers in zone A and its database in zone B. They exchange 50 TB per month.",
+      "solution": "Traffic between zones costs about 0.01 US dollars per GB in each direction, so this is about 1,000 dollars per month. Let each server read from a replica in its own zone. Do not give up the second zone to save this money."
     },
     "terms": [
       {
@@ -405,6 +428,10 @@
           ]
         }
       ]
+    },
+    "example": {
+      "situation": "The bill rose by 30% in March, and four teams each say that it was not them.",
+      "solution": "Group Cost Explorer by the team tag, then by service. The rise is in one team, in data transfer, and it started on March 9. A budget per team would have sent them an email on March 12."
     },
     "terms": [
       {

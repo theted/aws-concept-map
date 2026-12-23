@@ -1,6 +1,6 @@
 # AWS Services Map
 
-An interactive map of 151 AWS services **and how they fit together**, drawn like a real architecture diagram. Built for preparing for the Cloud Practitioner, AI Practitioner, Solutions Architect (Associate and Professional), Developer and CloudOps Engineer exams.
+An interactive map of 161 AWS services **and how they fit together**, drawn like a real architecture diagram. Built for preparing for eight AWS exams: both Foundational ones, all five Associate ones (Solutions Architect, Developer, CloudOps Engineer, Data Engineer and Machine Learning Engineer) and Solutions Architect Professional.
 
 Live: https://aws-concept-map.sundbergsolutions.se
 
@@ -8,7 +8,7 @@ Live: https://aws-concept-map.sundbergsolutions.se
 
 ## What you can do
 
-- **Explore.** Hover a tile to see what it connects to. Select it for when to pick it, where it lives, what you manage, which exams name it, key facts and links.
+- **Explore.** Hover a tile to see what it connects to. Select it for when to pick it, a concrete example, where it lives, what you manage, which exams name it, key facts and links.
 - **Regroup.** The same tiles rearrange to answer different questions:
   | Group by | Shows |
   |----------|-------|
@@ -17,10 +17,10 @@ Live: https://aws-concept-map.sundbergsolutions.se
   | What you manage | From "you run the servers" to "nothing to size" |
   | Exam level | What each certification level adds, with AI Practitioner as a branch of its own |
 - **Filter by exam.** Keeps the services the official guide names, and describes the exam: what it covers, who it is for, domain weights and the passing score.
-- **Learn concepts.** 56 pages on ideas that exams test apart from any one service, such as disaster recovery, loose coupling and RAG. Each has a diagram, key terms, self-check questions and the tiles where the idea shows up. Together they touch every task statement of all six exam guides. Browse them by theme, or by the domains of one exam.
-- **Follow stories.** 20 architectures drawn step by step, each ending with the trade-off to remember.
-- **Compare.** 21 sets of similar services with the clues that point to each one.
-- **Practice.** 94 scenarios, answered by selecting a tile on the map.
+- **Learn concepts.** 87 pages on ideas that exams test apart from any one service, such as disaster recovery, loose coupling and RAG. Each has a diagram, a worked example (often with numbers or a piece of code), key terms, self-check questions and the tiles where the idea shows up. Together they touch every task statement of all eight exam guides. Browse them by theme, or by the domains of one exam.
+- **Follow stories.** 24 architectures drawn step by step, each ending with the trade-off to remember.
+- **Compare.** 27 sets of similar services with the clues that point to each one.
+- **Practice.** 128 scenarios, answered by selecting a tile on the map.
 
 Also: search (<kbd>/</kbd>), <kbd>Esc</kbd> to go back, <kbd>←</kbd>/<kbd>→</kbd> in stories, light and dark themes, a bottom sheet on small screens, full keyboard access and reduced-motion support.
 
@@ -28,7 +28,7 @@ URLs are shareable: `#service=lambda`, `#tour=data-lake&step=3`, `#compare=cachi
 
 ### Relationships with meaning
 
-Each of the 363 relationships is directed, typed and reads as a sentence: _"API Gateway **invokes** Lambda"_.
+Each of the 414 relationships is directed, typed and reads as a sentence: _"API Gateway **invokes** Lambda"_.
 
 | Type | Color | Meaning |
 |------|-------|---------|
@@ -56,6 +56,7 @@ scripts/                    # Icon sprite builder and its service → icon map
 src/
 ├── main.ts                 # Wires store, views, router and keyboard shortcuts
 ├── types.ts                # Domain + app state types
+├── conceptTypes.ts         # Concept page and figure types
 ├── assets/aws-icons.svg    # Generated icon sprite
 ├── config/                 # Categories, groupings, facets, relationship types, constants
 ├── data/
@@ -96,6 +97,7 @@ Rendering is plain DOM + SVG, with no framework and no canvas. `derive.ts` compu
   "management": "serverless",
   "pickWhen": "The situation that calls for it.",
   "summary": "One or two sentences.",
+  "example": "Someone specific uses it for something specific.",
   "keyPoints": ["Exam-relevant fact"],
   "extendedDescription": "Deeper explanation.",
   "resources": [{ "title": "Docs", "url": "https://docs.aws.amazon.com/..." }]
@@ -116,7 +118,7 @@ Then give it an icon in `scripts/icon-map.json`, rebuild the sprite (commands ar
 
 **Add a story** to `src/data/tours.json`. Each step links from the previous one unless `links` says otherwise (`[]` for none).
 
-**Add a concept** to the file of its theme in `src/data/concepts/`. `tasks` names the task statements it covers per exam, main one first, such as `{ "saa": ["2.2"], "sap": ["4.2", "4.3"] }`. The first number is the domain it is listed under. Every concept has a `figure`:
+**Add a concept** to the file of its theme in `src/data/concepts/`. `tasks` names the task statements it covers per exam, main one first, such as `{ "saa": ["2.2"], "sap": ["4.2", "4.3"] }`. The first number is the domain it is listed under. Every concept has an `example` with a `situation` and a `solution`, and may have a `snippet` with a `caption`, a `language` and `code`. Every concept also has a `figure`:
 
 | `kind` | Draws |
 |--------|-------|
@@ -129,6 +131,8 @@ Then give it an icon in `scripts/icon-map.json`, rebuild the sprite (commands ar
 The data tests (`src/data/data.test.ts`) catch dangling ids, invalid values, missing icons, long taglines, services with no relationships, questions that name their own answer and task statements that no concept covers.
 
 ### Exam scope
+
+Machine Learning Engineer follows MLA-C02, which was still in beta in December 2026. An exam can carry a `status`, like a service, and shows it as a notice. Remove it once the exam is final, and check `questions` and `minutes` then.
 
 `exams.json` follows the in-scope lists and domain pages of the official exam guides. AWS calls those lists non-exhaustive. Features count with their parent service, such as subnets with VPC. AI Practitioner is the exception: its guide names only VPC and PrivateLink, so the filter leaves out the other VPC features.
 

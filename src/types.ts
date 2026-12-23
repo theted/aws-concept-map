@@ -24,7 +24,7 @@ export type Scope = 'global' | 'regional' | 'vpc' | 'zonal' | 'hybrid';
 /** How much capacity and server care is left to you. */
 export type Management = 'self' | 'managed' | 'serverless' | 'control';
 
-export type ExamId = 'clf' | 'aif' | 'saa' | 'dva' | 'soa' | 'sap';
+export type ExamId = 'clf' | 'aif' | 'saa' | 'dva' | 'soa' | 'dea' | 'mla' | 'sap';
 
 /** Ways to arrange the same tiles into zones. */
 export type GroupingId = 'architecture' | 'scope' | 'management' | 'exam';
@@ -37,8 +37,8 @@ export interface Resource {
   url: string;
 }
 
-/** Shown when AWS has limited or ended access to a service. */
-export interface ServiceStatus {
+/** Shown when AWS has limited or ended access to a service, or is replacing an exam. */
+export interface Status {
   label: string;
   note: string;
   url: string;
@@ -54,8 +54,10 @@ export interface Service {
   management: Management;
   /** The situation that calls for this service, in one sentence */
   pickWhen: string;
-  status?: ServiceStatus;
+  status?: Status;
   summary: string;
+  /** One concrete use, with a who and a what */
+  example: string;
   keyPoints: string[];
   extendedDescription: string;
   resources: Resource[];
@@ -106,63 +108,7 @@ export interface Comparison {
   takeaway: string;
 }
 
-export type ConceptTheme = 'cloud' | 'security' | 'network' | 'resilience' | 'data' | 'cost' | 'delivery' | 'ml' | 'genai';
-
-interface FigureBase {
-  caption: string;
-}
-
-/** Steps in order. `loop` says why the last one leads back to the first. */
-export interface FlowFigure extends FigureBase {
-  kind: 'flow';
-  steps: { label: string; note?: string; service?: string }[];
-  loop?: string;
-}
-
-/** Options along one measure, drawn as bars. Levels only matter relative to each other. */
-export interface ScaleFigure extends FigureBase {
-  kind: 'scale';
-  measure: string;
-  steps: { label: string; note: string; level: number }[];
-}
-
-/** Boxes inside boxes, outermost first. `frame` borrows the look of that group in AWS diagrams. */
-export interface NestFigure extends FigureBase {
-  kind: 'nest';
-  layers: { label: string; note?: string; frame?: 'region' | 'vpc' | 'zone' }[];
-}
-
-export interface SplitFigure extends FigureBase {
-  kind: 'split';
-  sides: { title: string; items: string[] }[];
-}
-
-/** A small table. Cells whose text is in `mark` stand out. */
-export interface GridFigure extends FigureBase {
-  kind: 'grid';
-  columns: string[];
-  rows: { label: string; cells: string[] }[];
-  mark?: string[];
-}
-
-export type Figure = FlowFigure | ScaleFigure | NestFigure | SplitFigure | GridFigure;
-
-/** An idea that exams test apart from any one service, such as RAG or recovery objectives. */
-export interface Concept {
-  id: string;
-  theme: ConceptTheme;
-  /** Task statements it covers in each exam guide, main one first. "2.1" belongs to the second domain. */
-  tasks: Partial<Record<ExamId, string[]>>;
-  title: string;
-  summary: string;
-  figure: Figure;
-  terms: { term: string; meaning: string }[];
-  /** Tiles where the idea shows up in AWS, most important first */
-  services: { service: string; role: string }[];
-  /** Questions to answer in your head before opening the answer */
-  checks: { question: string; answer: string }[];
-  remember: string;
-}
+export type * from './conceptTypes';
 
 export interface Exam {
   id: ExamId;
@@ -182,6 +128,7 @@ export interface Exam {
   passingScore: number;
   scoredQuestions: number;
   url: string;
+  status?: Status;
   /** `tasks` is the number of task statements in the guide */
   domains: { title: string; weight: number; tasks: number }[];
   /** Services the official exam guide names, directly or through a parent service */

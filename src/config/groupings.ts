@@ -104,7 +104,7 @@ export const GROUPINGS: Readonly<Record<GroupingId, Grouping>> = {
     zones: [
       { id: 'foundational', label: 'Foundational', blurb: 'Named in Cloud Practitioner', color: 'var(--cat-storage)' },
       { id: 'ai-practitioner', label: 'Added in AI Practitioner', blurb: 'Some of these return in later exams', color: 'var(--cat-ai)' },
-      { id: 'associate', label: 'Added at Associate', blurb: 'Solutions Architect, Developer or CloudOps Engineer', color: 'var(--cat-networking)' },
+      { id: 'associate', label: 'Added at Associate', blurb: 'One or more of the five Associate exams', color: 'var(--cat-networking)' },
       { id: 'professional', label: 'Added at Professional', blurb: 'Solutions Architect Professional', color: 'var(--cat-compute)' },
       { id: 'beyond', label: 'Not named in these exams', blurb: 'Useful to know', color: 'var(--frame-site)' },
     ],

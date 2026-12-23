@@ -42,6 +42,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "One server is up 99% of the time. That sounds good, but it is 3.6 days down per year.",
+      "solution": "Put two of them in different zones behind a load balancer. Both are down at the same time in 1% of 1% of cases, which is 99.99%, or less than an hour per year. That is only true if they do not share anything, such as one database."
+    },
     "terms": [
       {
         "term": "Single point of failure",
@@ -165,6 +169,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "A web shop loses 10,000 euros per hour when it is down. A warm standby in another Region costs 3,000 euros per month. Restoring from backups takes 12 hours.",
+      "solution": "One disaster with backups alone costs 120,000 euros. With the warm standby it is about half an hour, or 5,000. The standby costs 36,000 per year, so it pays if you expect such a disaster at least once in three years."
+    },
     "terms": [
       {
         "term": "Recovery time objective (RTO)",
@@ -285,6 +293,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "A shop's order page calls billing, stock and email, one after the other. When email is slow, customers cannot buy.",
+      "solution": "The page now writes one \"order placed\" event and says thank you. Billing, stock and email each have their own queue and react on their own. If email is down for an hour, the messages wait, and nobody notices."
+    },
     "terms": [
       {
         "term": "Tight coupling",
@@ -399,6 +411,15 @@
           "level": 0
         }
       ]
+    },
+    "example": {
+      "situation": "A payment service is overloaded. 1,000 clients try again after exactly one second, all together, and it goes down again.",
+      "solution": "Wait 1, 2, 4 and then 8 seconds, and add a random part to each pause, so that the clients spread out. Send an ID with each payment, so that the second try does not charge twice."
+    },
+    "snippet": {
+      "caption": "Longer pauses, with a random part",
+      "language": "Python",
+      "code": "for attempt in range(5):\n    try:\n        return pay(order_id, idempotency_key=order_id)\n    except Throttled:\n        time.sleep(random.uniform(0, 2 ** attempt))\nraise PaymentFailed(order_id)"
     },
     "terms": [
       {
@@ -515,6 +536,10 @@
           ]
         }
       ]
+    },
+    "example": {
+      "situation": "Each server handles 100 requests per second. Traffic is 250 at night and 900 at noon.",
+      "solution": "With no room to spare, that is 3 servers at night and 9 at noon. With target tracking at 70%, it becomes 4 and 13, so one server can fail. Allow at least 4 and at most 18. If the peak comes every day at the same time, add a schedule that starts servers 15 minutes before."
     },
     "terms": [
       {

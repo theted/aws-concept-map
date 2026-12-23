@@ -8,6 +8,7 @@
     "management": "serverless",
     "pickWhen": "You need metrics, logs or an alarm. It answers how the system is doing.",
     "summary": "CloudWatch collects metrics, logs, and events from AWS resources.",
+    "example": "Memory use passes 90% for five minutes. An alarm sends a message, and the chart shows that it began right after the release at 14:05.",
     "keyPoints": [
       "Metrics from AWS services",
       "Create alarms and dashboards",
@@ -47,6 +48,7 @@
     "management": "serverless",
     "pickWhen": "You need to know who did what, and when.",
     "summary": "CloudTrail records AWS API calls and related events for your account.",
+    "example": "A security group suddenly allows everyone. CloudTrail shows who changed it, at what time and from which address.",
     "keyPoints": [
       "Logs WHO did WHAT and WHEN",
       "Tracks API calls across AWS services",
@@ -84,6 +86,7 @@
     "management": "serverless",
     "pickWhen": "You need to find which part of a distributed request is slow.",
     "summary": "X-Ray helps debug and analyze distributed applications by tracing requests as they travel through your application.",
+    "example": "A request takes three seconds. The trace shows 40 ms in the API, 60 ms in the function, and 2.9 seconds in one database query.",
     "keyPoints": [
       "End-to-end request tracing",
       "Service map visualization",
@@ -125,6 +128,7 @@
     "management": "serverless",
     "pickWhen": "You need to know how a resource was configured and whether it follows the rules.",
     "summary": "AWS Config continuously monitors and records AWS resource configurations.",
+    "example": "A rule says that every disk must be encrypted. Config finds two that are not, and shows since when.",
     "keyPoints": [
       "Records configuration changes over time",
       "Assess compliance with policies",
@@ -165,6 +169,7 @@
     "management": "serverless",
     "pickWhen": "You patch, access or run commands on many servers without SSH.",
     "summary": "Systems Manager provides operational insights and automates management tasks.",
+    "example": "A patch must go to 400 servers. Patch Manager installs it on Sunday night in groups of 40, and nobody opens an SSH connection.",
     "keyPoints": [
       "Patch and update EC2 instances",
       "Run commands across instances",
@@ -205,6 +210,7 @@
     "management": "control",
     "pickWhen": "Infrastructure should be defined in templates and repeatable.",
     "summary": "CloudFormation lets you model and provision AWS resources using templates.",
+    "example": "A company opens a shop in Asia. The template that built the European environment builds the same one in Singapore in 20 minutes.",
     "keyPoints": [
       "Define infrastructure as code (JSON/YAML)",
       "Version control your infrastructure",
@@ -248,6 +254,7 @@
     "management": "control",
     "pickWhen": "You ask whether an AWS event affects your resources.",
     "summary": "The Health Dashboard shows AWS events, outages and planned changes that affect your own resources.",
+    "example": "AWS plans maintenance on hardware under two of your servers. The Health Dashboard names both, two weeks ahead, so that you pick the moment.",
     "keyPoints": [
       "Service health is the public status of AWS",
       "Account health shows only events affecting your resources",
@@ -270,6 +277,44 @@
       }
     ]
   },
+  "devopsguru": {
+    "name": "DevOps Guru",
+    "fullName": "Amazon DevOps Guru",
+    "tagline": "ML-based operations",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You already use it. New projects should look at the alternatives that AWS lists.",
+    "status": {
+      "label": "Ending September 30, 2027",
+      "note": "DevOps Guru stopped accepting new customers on October 29, 2026.",
+      "url": "https://docs.aws.amazon.com/devops-guru/latest/userguide/devops-guru-end-of-support.html"
+    },
+    "summary": "DevOps Guru learns how your application normally behaves, and warns when something looks wrong. AWS is ending the service.",
+    "example": "A database gets slower each day, without passing any limit. DevOps Guru notices that this is not normal, and names the query behind it.",
+    "keyPoints": [
+      "Finds unusual behavior without fixed limits",
+      "Groups related signals into one insight, with advice",
+      "Looks at metrics, logs and events",
+      "Also finds database problems in RDS and Aurora",
+      "MLA-C02 still lists it"
+    ],
+    "extendedDescription": "The idea stays useful after the service is gone: instead of an alarm at 80% CPU, a model learns what is normal at this hour and warns when it differs. CloudWatch anomaly detection does this for single metrics.",
+    "resources": [
+      {
+        "title": "What is DevOps Guru?",
+        "url": "https://docs.aws.amazon.com/devops-guru/latest/userguide/welcome.html"
+      },
+      {
+        "title": "DevOps Guru end of support",
+        "url": "https://docs.aws.amazon.com/devops-guru/latest/userguide/devops-guru-end-of-support.html"
+      },
+      {
+        "title": "CloudWatch anomaly detection",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html"
+      }
+    ]
+  },
   "grafana": {
     "name": "Managed Grafana",
     "fullName": "Amazon Managed Grafana",
@@ -279,6 +324,7 @@
     "management": "serverless",
     "pickWhen": "You want Grafana dashboards over several data sources.",
     "summary": "Amazon Managed Grafana hosts Grafana dashboards that combine data from many sources.",
+    "example": "A team watches AWS, a data center and another cloud. One Grafana dashboard shows all three, and people sign in with their company account.",
     "keyPoints": [
       "Reads from CloudWatch, Prometheus, X-Ray, OpenSearch and others",
       "Sign-in through IAM Identity Center or SAML",
@@ -310,6 +356,7 @@
     "management": "serverless",
     "pickWhen": "Containers already expose Prometheus metrics.",
     "summary": "This service stores and queries Prometheus metrics at scale without servers to run.",
+    "example": "A Kubernetes cluster has 3,000 containers that report metrics in the Prometheus format. AWS stores them, and the team's queries stay the same.",
     "keyPoints": [
       "Prometheus-compatible, so existing PromQL queries and exporters work",
       "Common for EKS and self-managed Kubernetes",
@@ -341,6 +388,7 @@
     "management": "serverless",
     "pickWhen": "You turn features on gradually and roll back on an alarm.",
     "summary": "AppConfig rolls out configuration changes and feature flags gradually, separately from code.",
+    "example": "A new checkout is switched on for 10% of the users. Errors rise, and AppConfig switches it off again by itself, without a new release.",
     "keyPoints": [
       "Switch features on or off without a deployment",
       "Validates configuration before release",
@@ -372,6 +420,7 @@
     "management": "serverless",
     "pickWhen": "You want proof that failover works before you need it.",
     "summary": "Fault Injection Service (FIS) runs controlled experiments that break things on purpose, so you can check how your system copes.",
+    "example": "A team believes that its app survives the loss of a zone. FIS stops all servers in one zone on a Tuesday morning, and the team finds out.",
     "keyPoints": [
       "Stop instances, add latency, throttle APIs or simulate a zone power loss",
       "Stop conditions end the experiment when an alarm fires",
@@ -403,6 +452,7 @@
     "management": "control",
     "pickWhen": "You must show that an app meets its RTO and RPO.",
     "summary": "Resilience Hub assesses whether an application can meet its recovery time and recovery point targets.",
+    "example": "A payment app may be down for 15 minutes at most. Resilience Hub looks at its setup and says that restoring would take four hours.",
     "keyPoints": [
       "Define target RTO and RPO in a resiliency policy",
       "Finds gaps and suggests alarms, tests and changes",
@@ -434,6 +484,7 @@
     "management": "control",
     "pickWhen": "You need to move traffic out of a failing zone or Region, reliably.",
     "summary": "Application Recovery Controller (ARC) moves traffic away from a failing Availability Zone or Region.",
+    "example": "A Region has trouble but is not fully down. An operator turns one switch, and all traffic moves to the other Region.",
     "keyPoints": [
       "Zonal shift moves load balancer traffic out of one zone within minutes",
       "Zonal autoshift lets AWS do it for you",

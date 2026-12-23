@@ -38,6 +38,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "A company runs three things: a public API with quiet nights, an old Windows program, and a video service in containers.",
+      "solution": "The API goes to Lambda and costs nothing at night. The video service goes to Fargate, because its containers run for hours. The Windows program needs its own operating system, so it stays on EC2."
+    },
     "terms": [
       {
         "term": "Virtual machine",
@@ -124,6 +128,9 @@
       "dva": [
         "1.2",
         "4.3"
+      ],
+      "dea": [
+        "1.4"
       ]
     },
     "title": "How Lambda behaves",
@@ -151,6 +158,10 @@
         }
       ],
       "loop": "Used again while it is warm"
+    },
+    "example": {
+      "situation": "An API gets 200 requests per second, and each takes half a second.",
+      "solution": "Concurrency is requests per second times duration: 200 × 0.5 = 100 environments. The default limit of an account is 1,000, so this fits. If a slow database makes each request take 6 seconds, the need becomes 1,200, and requests are refused."
     },
     "terms": [
       {
@@ -246,6 +257,12 @@
       ],
       "sap": [
         "1.5"
+      ],
+      "dea": [
+        "2.1"
+      ],
+      "mla": [
+        "1.1"
       ]
     },
     "title": "Block, file and object storage",
@@ -292,6 +309,10 @@
           ]
         }
       ]
+    },
+    "example": {
+      "situation": "A company that edits videos has project files that ten editors share, a database, and an archive of finished films.",
+      "solution": "The shared project files go to a file system, EFS or FSx. The database disk is an EBS volume on its server. The finished films go to S3, where each is one object with its own address."
     },
     "terms": [
       {
@@ -385,6 +406,9 @@
       "sap": [
         "1.5",
         "3.4"
+      ],
+      "dea": [
+        "2.1"
       ]
     },
     "title": "Choosing a database",
@@ -412,6 +436,10 @@
           ]
         }
       ]
+    },
+    "example": {
+      "situation": "A web shop needs to store orders with payments, shopping carts, and \"people who bought this also bought\".",
+      "solution": "Orders and payments belong together and must be exact: Aurora. A cart is read by one key, very often: DynamoDB. Recommendations follow links between people and products: Neptune. One shop, three databases."
     },
     "terms": [
       {
@@ -505,6 +533,10 @@
       ],
       "saa": [
         "3.3"
+      ],
+      "dea": [
+        "2.4",
+        "1.1"
       ]
     },
     "title": "Designing for DynamoDB",
@@ -542,6 +574,15 @@
       "mark": [
         "High"
       ]
+    },
+    "example": {
+      "situation": "A shop asks two things all day: give me one order, and give me all orders of a customer, newest first.",
+      "solution": "Use the customer ID as partition key, and the date plus the order ID as sort key. All orders of one customer then sit together, already sorted. To find an order by its number alone, add a global secondary index on it."
+    },
+    "snippet": {
+      "caption": "The ten newest orders of one customer",
+      "language": "Python, boto3",
+      "code": "table.query(\n    KeyConditionExpression=\n        Key(\"customer_id\").eq(\"C-1042\"),\n    ScanIndexForward=False,  # newest first\n    Limit=10)"
     },
     "terms": [
       {
@@ -662,6 +703,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "A news page is built from 12 database queries, and 5,000 people open it every minute. It changes about every 10 minutes.",
+      "solution": "Cache the page for 60 seconds. The database now builds it once per minute instead of 5,000 times. A reader may see news that is a minute old, which is fine here. For a bank balance it would not be."
+    },
     "terms": [
       {
         "term": "Cache hit and miss",
@@ -729,140 +774,5 @@
       }
     ],
     "remember": "Cache what is read often and changes rarely."
-  },
-  {
-    "id": "data-pipelines",
-    "tasks": {
-      "clf": [
-        "3.7"
-      ],
-      "saa": [
-        "3.5"
-      ],
-      "sap": [
-        "1.1",
-        "1.5"
-      ]
-    },
-    "title": "From raw data to answers",
-    "summary": "Collect data, store it cheaply, shape it, and let people ask questions. Each step can be replaced on its own.",
-    "figure": {
-      "kind": "flow",
-      "caption": "A common pipeline",
-      "steps": [
-        {
-          "label": "Collect",
-          "note": "Streams or files",
-          "service": "firehose"
-        },
-        {
-          "label": "Store",
-          "note": "Raw data in a data lake",
-          "service": "s3"
-        },
-        {
-          "label": "Shape",
-          "note": "Clean it and change the format",
-          "service": "glue"
-        },
-        {
-          "label": "Ask",
-          "note": "SQL on the files",
-          "service": "athena"
-        },
-        {
-          "label": "Show",
-          "note": "Charts for everyone",
-          "service": "quicksight"
-        }
-      ]
-    },
-    "terms": [
-      {
-        "term": "Batch and streaming",
-        "meaning": "Batch handles data in groups, for example at night. Streaming handles it as it arrives."
-      },
-      {
-        "term": "Extract, transform, load (ETL)",
-        "meaning": "Take data out, change it, and put it where it is needed."
-      },
-      {
-        "term": "Data lake",
-        "meaning": "All data in its original form, cheap, in S3."
-      },
-      {
-        "term": "Data warehouse",
-        "meaning": "Clean, structured data for fast reports. Redshift is one."
-      },
-      {
-        "term": "Lakehouse",
-        "meaning": "The two together: a warehouse that also reads the lake, often with open table formats such as Apache Iceberg."
-      },
-      {
-        "term": "Data catalog",
-        "meaning": "A list of which data exists and what its columns mean."
-      },
-      {
-        "term": "Columnar format",
-        "meaning": "Files such as Parquet that store by column. Queries read less, so they are faster and cheaper."
-      },
-      {
-        "term": "Partitioning",
-        "meaning": "Splitting files by date or country, so that a query can skip most of them."
-      },
-      {
-        "term": "Shard",
-        "meaning": "One lane of a stream. More shards mean more speed."
-      }
-    ],
-    "services": [
-      {
-        "service": "s3",
-        "role": "The data lake."
-      },
-      {
-        "service": "glue",
-        "role": "ETL and the data catalog."
-      },
-      {
-        "service": "athena",
-        "role": "SQL on files. You pay for the data that it reads."
-      },
-      {
-        "service": "redshift",
-        "role": "The warehouse."
-      },
-      {
-        "service": "kinesis",
-        "role": "Streams with your own readers."
-      },
-      {
-        "service": "firehose",
-        "role": "Delivers a stream to storage without code."
-      },
-      {
-        "service": "emr",
-        "role": "Spark for very large jobs."
-      },
-      {
-        "service": "lakeformation",
-        "role": "Permissions for the data lake."
-      },
-      {
-        "service": "quicksight",
-        "role": "Dashboards."
-      }
-    ],
-    "checks": [
-      {
-        "question": "Athena queries on CSV files are slow and expensive. What are two fixes?",
-        "answer": "Change the files to Parquet and partition them, for example by date."
-      },
-      {
-        "question": "Sensor data must be in S3 within minutes, and nobody wants to write code. Which service?",
-        "answer": "Data Firehose. Kinesis Data Streams would need a reader that you write."
-      }
-    ],
-    "remember": "Data Streams keeps data for your own readers. Data Firehose just delivers it."
   }
 ]

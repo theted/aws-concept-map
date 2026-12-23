@@ -33,6 +33,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "A start-up wants to test an idea in Japan. With its own hardware that means a contract, a shipment and about three months.",
+      "solution": "On AWS it starts two servers in Tokyo this afternoon. If nobody is interested, it deletes them after a month and pays for that month only."
+    },
     "terms": [
       {
         "term": "Agility",
@@ -155,6 +159,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "A booking site runs on one large server. It has never failed, and nobody has tested a backup.",
+      "solution": "A review with the framework finds the weak pillar at once: reliability. The team adds a second zone and tests a restore. In the same review it sees that the server is 8% busy, which is a question of cost."
+    },
     "terms": [
       {
         "term": "Operational excellence",
@@ -250,6 +258,10 @@
           "note": "For example an EC2 instance"
         }
       ]
+    },
+    "example": {
+      "situation": "A bank in Stockholm needs its app to survive a fire in a data center, and its customers use it all over Europe.",
+      "solution": "Run it in the Stockholm Region in three Availability Zones, so that a fire takes out one of them at most. CloudFront serves pictures and pages from edge locations near each customer."
     },
     "terms": [
       {
@@ -350,6 +362,10 @@
           "level": 4
         }
       ]
+    },
+    "example": {
+      "situation": "A developer creates a test database by clicking in the console. Two weeks later a colleague needs the same one.",
+      "solution": "The colleague has to guess 14 settings. With a CloudFormation template, the second database is one command and an exact copy. Clicking is fine for looking around, not for building."
     },
     "terms": [
       {
@@ -453,6 +469,10 @@
           "level": 4
         }
       ]
+    },
+    "example": {
+      "situation": "A company has 120 applications and wants to leave its data center within a year.",
+      "solution": "It sorts them first. 15 are no longer used: retire. 20 have an online product that does the same: repurchase. 70 move as they are: rehost. 10 get a managed database: replatform. Only 5 are worth a rewrite: refactor."
     },
     "terms": [
       {
@@ -561,6 +581,10 @@
           "level": 4
         }
       ]
+    },
+    "example": {
+      "situation": "A web shop earns most of its money in December. Last year an outage lasted four hours, because nobody knew who to call.",
+      "solution": "Before the season it moves to a paid plan with quick answers for systems that are down. It also checks Trusted Advisor for quota limits, and reads the Health Dashboard for planned maintenance."
     },
     "terms": [
       {

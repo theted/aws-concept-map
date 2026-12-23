@@ -1,6 +1,6 @@
 import { RELATION_TYPES } from '../../config/relations';
 import type { AppContext } from '../../state/context';
-import type { RelationType } from '../../types';
+import type { RelationType, Status } from '../../types';
 import { esc } from '../../utils/dom';
 import { icon, iconStrip } from '../icon';
 
@@ -26,6 +26,13 @@ export const legendItem = (type: RelationType): string => {
 
 export const bulletList = (items: readonly string[], className = 'points'): string =>
   `<ul class="${className}">${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+
+/** Tells the reader that AWS is closing or replacing something. */
+export const statusCallout = (status?: Status): string =>
+  status
+    ? `<p class="callout callout--warning"><strong>${esc(status.label)}.</strong> ${esc(status.note)}
+        <a href="${esc(status.url)}" target="_blank" rel="noopener noreferrer">AWS notice</a></p>`
+    : '';
 
 export const serviceName = (id: string, ctx: AppContext): string => esc(ctx.services[id]?.name ?? id);
 

@@ -167,5 +167,15 @@
   "frame-cloud": "@architecture-group/AWSCloudlogo",
   "frame-region": "@architecture-group/Region",
   "frame-vpc": "@architecture-group/VirtualprivatecloudVPC",
-  "frame-site": "@architecture-group/Corporatedatacenter"
+  "frame-site": "@architecture-group/Corporatedatacenter",
+  "flink": "AmazonManagedServiceforApacheFlink",
+  "kinesisvideo": "AmazonKinesisVideoStreams",
+  "unifiedstudio": "AmazonSageMaker",
+  "mwaa": "AmazonManagedWorkflowsforApacheAirflow",
+  "kendra": "AmazonKendra",
+  "healthlake": "AWSHealthLake",
+  "codecommit": "AWSCodeCommit",
+  "codeguru": "AmazonCodeGuru",
+  "devopsguru": "AmazonDevOpsGuru",
+  "discovery": "AWSApplicationDiscoveryService"
 }

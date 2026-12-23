@@ -22,6 +22,7 @@ describe('services/*.json', () => {
     expect(s.name.trim()).not.toBe('');
     expect(s.fullName.trim()).not.toBe('');
     expect(s.summary.trim()).not.toBe('');
+    expect(s.example.trim()).not.toBe('');
     expect(s.extendedDescription.trim()).not.toBe('');
     expect(s.keyPoints.length).toBeGreaterThanOrEqual(1);
     expect(s.pickWhen.trim()).not.toBe('');
@@ -118,6 +119,8 @@ describe('concepts/*.json', () => {
     expect(concept.terms.length).toBeGreaterThanOrEqual(5);
     expect(concept.checks.length).toBeGreaterThanOrEqual(2);
     expect(concept.remember.trim()).not.toBe('');
+    expect(concept.example.situation.trim()).not.toBe('');
+    expect(concept.example.solution.trim()).not.toBe('');
     const shown = concept.services.map(({ service }) => service);
     expect(new Set(shown).size).toBe(shown.length);
     shown.forEach((id) => expect(services[id], `unknown service: ${id}`).toBeDefined());
@@ -145,6 +148,12 @@ describe('concepts/*.json', () => {
         figure.mark?.forEach((text) => expect(figure.rows.flatMap(({ cells }) => cells)).toContain(text));
         break;
     }
+  });
+
+  const withJson = concepts.filter(({ snippet }) => snippet?.language.startsWith('JSON'));
+  it.each(withJson.map((c) => [c.id, c.snippet!.code] as const))('%s shows JSON that parses', (_, code) => {
+    // Some snippets are a part of a larger document: properties without the braces around them.
+    expect(() => JSON.parse(code.startsWith('{') ? code : `{${code}}`)).not.toThrow();
   });
 
   it.each(exams.map((e) => [e.id, e] as const))('covers every task statement of %s, and names no others', (id, exam) => {

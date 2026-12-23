@@ -9,7 +9,7 @@ import type { AppContext } from '../../state/context';
 import type { AppState, RelationType, Service } from '../../types';
 import { esc } from '../../utils/dom';
 import { icon } from '../icon';
-import { bulletList, section, serviceName, swatch, topbar } from './fragments';
+import { bulletList, section, serviceName, statusCallout, swatch, topbar } from './fragments';
 
 /** Full sentence with the other service emphasized; the row navigates to it. */
 const relationRow = ({ connection, other, direction }: Relation, ctx: AppContext): string => {
@@ -50,12 +50,6 @@ const factsHtml = (id: string, { scope, management }: Service, { exams }: AppCon
       <div><dt>Exams</dt><dd class="exam-tags">${examText}</dd></div>
     </dl>`;
 };
-
-const statusHtml = ({ status }: Service): string =>
-  status
-    ? `<p class="callout callout--warning"><strong>${esc(status.label)}.</strong> ${esc(status.note)}
-        <a href="${esc(status.url)}" target="_blank" rel="noopener noreferrer">AWS notice</a></p>`
-    : '';
 
 const chipList = (chips: string[]): string => `<ul class="chip-list">${chips.map((chip) => `<li>${chip}</li>`).join('')}</ul>`;
 
@@ -115,10 +109,11 @@ export const serviceView = (id: string, state: AppState, ctx: AppContext): strin
           ${service.fullName !== service.name ? `<p class="full-name">${esc(service.fullName)}</p>` : ''}
         </div>
       </div>
-      ${statusHtml(service)}
+      ${statusCallout(service.status)}
       <p class="lead">${esc(service.summary)}</p>
       <p class="callout callout--pick"><strong>Pick it when</strong> <span>${esc(service.pickWhen)}</span></p>
       ${factsHtml(id, service, ctx)}
+      ${section('For example', `<p class="prose">${esc(service.example)}</p>`)}
       ${section('Know for the exam', bulletList(service.keyPoints))}
       ${relationsSection(id, ctx)}
       ${comparisonsSection(id, ctx)}

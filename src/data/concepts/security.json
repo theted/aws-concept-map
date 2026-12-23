@@ -57,6 +57,10 @@
         "You"
       ]
     },
+    "example": {
+      "situation": "A company runs the same database first on EC2, and later on RDS.",
+      "solution": "On EC2, it patched the operating system and the database and made its own backups. On RDS, AWS does these. What stays with the company in both cases: who may sign in, which networks may connect, and what the data is."
+    },
     "terms": [
       {
         "term": "Security of the cloud",
@@ -134,6 +138,13 @@
       ],
       "sap": [
         "2.1"
+      ],
+      "dea": [
+        "4.1",
+        "4.2"
+      ],
+      "mla": [
+        "4.3"
       ]
     },
     "title": "Who can do what",
@@ -161,6 +172,15 @@
           "note": "Without an allow, the answer stays no"
         }
       ]
+    },
+    "example": {
+      "situation": "A report job needs to read files from one folder in S3.",
+      "solution": "Give it a role with one policy: allow reading objects, only in that folder. The job gets temporary keys that change by themselves. If someone takes over the job, they can read those reports, and nothing else."
+    },
+    "snippet": {
+      "caption": "Read one folder, and nothing else",
+      "language": "JSON, IAM policy",
+      "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": \"s3:GetObject\",\n    \"Resource\": \"arn:aws:s3:::company-reports/sales/*\"\n  }]\n}"
     },
     "terms": [
       {
@@ -284,6 +304,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "A sports club wants an app for 5,000 members and an admin page for 6 employees.",
+      "solution": "Members sign in through a Cognito user pool, with email or Google. The app sends the token to API Gateway, which checks it. The 6 employees sign in through IAM Identity Center, with the same account as for their other work tools."
+    },
     "terms": [
       {
         "term": "Authentication",
@@ -367,6 +391,9 @@
       ],
       "sap": [
         "2.3"
+      ],
+      "dea": [
+        "4.5"
       ]
     },
     "title": "Many accounts, one set of rules",
@@ -392,6 +419,15 @@
           "note": "Permissions are granted here"
         }
       ]
+    },
+    "example": {
+      "situation": "A developer deletes a table for a test. It was the production table, because both were in the same account.",
+      "solution": "Give production its own account. The developer's role there may only look. A service control policy also stops everyone from turning off CloudTrail or backups. The next mistake stays in the test account."
+    },
+    "snippet": {
+      "caption": "Nobody turns off the audit log",
+      "language": "JSON, service control policy",
+      "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Deny\",\n    \"Action\": [\"cloudtrail:StopLogging\", \"cloudtrail:DeleteTrail\"],\n    \"Resource\": \"*\"\n  }]\n}"
     },
     "terms": [
       {
@@ -482,6 +518,10 @@
       ],
       "sap": [
         "2.2"
+      ],
+      "dea": [
+        "4.3",
+        "4.2"
       ]
     },
     "title": "Encryption, keys and secrets",
@@ -510,6 +550,10 @@
           "service": "cloudtrail"
         }
       ]
+    },
+    "example": {
+      "situation": "A company must be able to prove who used the key for its salary data, and to block all access within minutes.",
+      "solution": "Encrypt the bucket with a customer managed KMS key. CloudTrail records each use of the key. Disabling the key makes all files unreadable at once, for everyone, even for people who may still open the bucket."
     },
     "terms": [
       {
@@ -634,6 +678,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "Someone tries stolen passwords on a web shop, 2,000 per minute, and then finds an old server with a known weakness.",
+      "solution": "WAF slows the sign-in page down with a rate limit. Inspector had already reported the old server. When it starts calling an unknown address, GuardDuty raises the alarm, and its security group limits what it can reach."
+    },
     "terms": [
       {
         "term": "Defense in depth",
@@ -746,6 +794,10 @@
           ]
         }
       ]
+    },
+    "example": {
+      "situation": "A web shop wants to accept credit cards, and must follow the PCI rules.",
+      "solution": "It downloads the PCI report of AWS from Artifact, for the part that AWS covers. For its own part, Config checks every day that disks are encrypted and ports are closed. Security Hub shows the score, and CloudTrail holds the evidence."
     },
     "terms": [
       {

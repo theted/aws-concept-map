@@ -3,7 +3,7 @@ import { RELATION_TYPE_IDS } from '../../config/relations';
 import type { AppContext } from '../../state/context';
 import type { AppState, Exam } from '../../types';
 import { esc } from '../../utils/dom';
-import { legendItem, section, topbar } from './fragments';
+import { legendItem, section, statusCallout, topbar } from './fragments';
 
 const examRow = ({ id, name, code, focus }: Exam): string => `
   <li>
@@ -36,12 +36,13 @@ const domainRow = ({ title, weight }: Exam['domains'][number]): string => `
 const fact = (term: string, value: string): string => `<div><dt>${esc(term)}</dt><dd>${value}</dd></div>`;
 
 const examIntro = (exam: Exam, { concepts }: AppContext): string => {
-  const { name, code, level, about, experience, questions, scoredQuestions, minutes, passingScore, url, domains, services } = exam;
+  const { name, code, level, about, experience, questions, scoredQuestions, minutes, passingScore, url, status, domains, services } = exam;
   const hasConcepts = concepts.some(({ tasks }) => tasks[exam.id]);
   const practice = `<button type="button" class="btn ${hasConcepts ? '' : 'btn--primary'}" data-action="practice">Practice</button>`;
   return `
     <p class="exam-code">${esc(code)}, ${esc(level.toLowerCase())}</p>
     <h2 class="panel-title">${esc(name)}</h2>
+    ${statusCallout(status)}
     <p class="lead">${esc(about)}</p>
     <div class="button-row button-row--even">
       ${hasConcepts ? '<button type="button" class="btn btn--primary" data-action="concepts">Learn the concepts</button>' : ''}

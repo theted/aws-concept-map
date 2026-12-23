@@ -8,6 +8,7 @@
     "management": "managed",
     "pickWhen": "People need a full managed desktop from anywhere.",
     "summary": "WorkSpaces provides managed Windows and Linux desktops that people reach from any device.",
+    "example": "A company hires 50 people for the season. Each gets a Windows desktop in the browser on the first day, and it is gone on the last.",
     "keyPoints": [
       "A persistent desktop for each user",
       "Pay monthly, or hourly for occasional use",
@@ -39,6 +40,7 @@
     "management": "managed",
     "pickWhen": "People need one desktop application in a browser.",
     "summary": "WorkSpaces Applications, formerly AppStream 2.0, streams individual desktop applications to a browser.",
+    "example": "A school has one costly 3D program and 300 old laptops. Pupils use it in the browser, and the graphics card sits at AWS.",
     "keyPoints": [
       "Users run the application without installing it",
       "Works for software that needs a GPU, such as CAD",
@@ -70,6 +72,7 @@
     "management": "serverless",
     "pickWhen": "You set up a contact center without phone hardware.",
     "summary": "Connect runs a contact center in the cloud, with voice, chat and AI assistance.",
+    "example": "A travel agency opens a hotline during a storm. By the afternoon, 30 employees take calls at home in a browser.",
     "keyPoints": [
       "Pay per minute or message, with no seat licenses",
       "Visual editor for call flows",
@@ -101,6 +104,7 @@
     "management": "serverless",
     "pickWhen": "Your app sends formatted email to customers.",
     "summary": "SES sends and receives email for applications, from password resets to newsletters.",
+    "example": "A shop sends 40,000 order confirmations a day. SES delivers them, and reports the addresses that no longer exist.",
     "keyPoints": [
       "Send through an API or SMTP",
       "DKIM, SPF and DMARC support for deliverability",

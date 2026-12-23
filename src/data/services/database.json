@@ -8,6 +8,7 @@
     "management": "managed",
     "pickWhen": "You need a familiar relational database without running it yourself.",
     "summary": "RDS runs managed relational databases (MySQL, PostgreSQL, MariaDB, Oracle, SQL Server and Aurora) so you skip installs, patching and backups.",
+    "example": "A hotel runs its booking system on PostgreSQL. RDS makes a backup every night, and switches to a standby in another zone when the main one fails.",
     "keyPoints": [
       "Automated backups and patching",
       "Multi-AZ for high availability",
@@ -53,6 +54,7 @@
     "management": "managed",
     "pickWhen": "You want MySQL or PostgreSQL with faster failover, more replicas or cross-Region recovery.",
     "summary": "Amazon Aurora is a fully managed relational database that combines the performance and availability of high-end commercial databases with the simplicity and cost-effectiveness of open-source databases.",
+    "example": "A game has quiet nights and wild weekends. Aurora Serverless adds capacity while players arrive, and takes it away when they leave.",
     "keyPoints": [
       "Up to 5x the throughput of MySQL and 3x that of PostgreSQL",
       "Storage grows automatically, up to 256 TiB on current versions",
@@ -95,6 +97,7 @@
     "management": "serverless",
     "pickWhen": "Access patterns are known and you need single-digit millisecond key lookups at any scale.",
     "summary": "Fully managed NoSQL database with single-digit millisecond performance.",
+    "example": "A shopping app stores a cart per user ID. On a normal day it serves 500 requests per second, and on Black Friday 200,000, without a change.",
     "keyPoints": [
       "Serverless with auto-scaling",
       "Single-digit millisecond latency",
@@ -139,6 +142,7 @@
     "management": "managed",
     "pickWhen": "The same data is read over and over, or sessions need shared fast storage.",
     "summary": "ElastiCache provides fully managed Redis and Memcached. Used to improve performance by caching frequently accessed data.",
+    "example": "The ten best players of a game change every second. A sorted set in memory keeps the list, and the database only saves the final scores.",
     "keyPoints": [
       "Valkey, Redis OSS or Memcached engines",
       "Microsecond latency",
@@ -180,6 +184,7 @@
     "management": "managed",
     "pickWhen": "You run MongoDB workloads and want them managed.",
     "summary": "DocumentDB is a managed document database compatible with MongoDB drivers and tools.",
+    "example": "A magazine stores articles as JSON, and each type has different fields. Its MongoDB code works with DocumentDB after a change of address.",
     "keyPoints": [
       "Choose it for MongoDB workloads that you want managed",
       "Storage grows automatically and keeps six copies across three Availability Zones",
@@ -212,6 +217,7 @@
     "management": "managed",
     "pickWhen": "Queries follow relationships, as in social graphs or fraud detection.",
     "summary": "Neptune is a managed graph database for data where the relationships matter as much as the records.",
+    "example": "A bank looks for accounts that share a phone, an address or a device with a known fraudster. In a graph that is one short query.",
     "keyPoints": [
       "For social networks, fraud rings, recommendations and knowledge graphs",
       "Supports Gremlin, openCypher and SPARQL",
@@ -243,6 +249,7 @@
     "management": "serverless",
     "pickWhen": "You have Cassandra code and do not want to run the cluster.",
     "summary": "Keyspaces is a serverless, Cassandra-compatible wide-column database.",
+    "example": "A taxi company runs Cassandra on 12 servers that nobody likes to update. It keeps its queries, and Keyspaces takes over the servers.",
     "keyPoints": [
       "Use existing Cassandra Query Language code and drivers",
       "No nodes to patch or size",
@@ -274,6 +281,7 @@
     "management": "managed",
     "pickWhen": "You want Redis-style speed and cannot afford to lose data.",
     "summary": "MemoryDB is a Valkey- and Redis OSS-compatible in-memory database that is durable enough to be the primary data store.",
+    "example": "A trading app needs its data within microseconds and may not lose any. MemoryDB is both its fast store and its only database.",
     "keyPoints": [
       "Microsecond reads and single-digit millisecond writes",
       "Writes go to a Multi-AZ transaction log before they are acknowledged",
@@ -310,6 +318,7 @@
       "url": "https://docs.aws.amazon.com/timestream/latest/developerguide/what-is-timestream.html"
     },
     "summary": "Timestream is a managed time-series database for metrics, sensor readings and events ordered by time.",
+    "example": "A wind farm stores the speed of each turbine every second. Timestream averages the last hour quickly, and drops raw values after a year.",
     "keyPoints": [
       "Built for data that is mostly appended and queried by time range",
       "Timestream for InfluxDB offers the open-source InfluxDB API",
@@ -341,6 +350,7 @@
     "management": "managed",
     "pickWhen": "DynamoDB reads must drop from milliseconds to microseconds with few code changes.",
     "summary": "DAX is an in-memory cache for DynamoDB that cuts read latency from milliseconds to microseconds.",
+    "example": "One product goes viral, and a million people open its page. DAX answers from memory in microseconds, and the table never gets busy.",
     "keyPoints": [
       "Works with existing DynamoDB API calls, so code changes are small",
       "Write-through cache in front of your table",
@@ -372,6 +382,7 @@
     "management": "serverless",
     "pickWhen": "Lambda or many short connections exhaust a relational database.",
     "summary": "RDS Proxy pools and shares database connections so that many short-lived clients do not overwhelm the database.",
+    "example": "A thousand Lambda functions open a connection each, and the database gives up. RDS Proxy shares 50 connections between them.",
     "keyPoints": [
       "The standard fix for Lambda functions exhausting database connections",
       "Shortens failover by holding client connections open",

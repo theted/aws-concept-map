@@ -33,6 +33,10 @@
         }
       ]
     },
+    "example": {
+      "situation": "A parking garage reads number plates, predicts when it will be full, and answers questions in a chat.",
+      "solution": "Reading plates is deep learning on pictures. Predicting a full garage is classic machine learning on a table. The chat is generative AI. Opening the gate when the plate is known is a simple rule, and no AI at all."
+    },
     "terms": [
       {
         "term": "Artificial intelligence (AI)",
@@ -110,6 +114,9 @@
     "tasks": {
       "aif": [
         "1.1"
+      ],
+      "mla": [
+        "2.1"
       ]
     },
     "title": "Data, learning and inference",
@@ -144,6 +151,10 @@
           ]
         }
       ]
+    },
+    "example": {
+      "situation": "A music service has three wishes: spot fake accounts it has labeled before, find groups of listeners, and learn which song to play next.",
+      "solution": "Fake accounts have labels: supervised. Groups of listeners have none: unsupervised. The next song learns from skips and likes: reinforcement learning."
     },
     "terms": [
       {
@@ -264,6 +275,10 @@
         "No ML, use code"
       ]
     },
+    "example": {
+      "situation": "A shop wants to give free delivery above 50 euros, and to guess which customers will send things back.",
+      "solution": "Free delivery is a rule. Write one line of code. Returns depend on size, brand, season and habit, and nobody can write that down. There a model helps, and being right 80% of the time is already useful."
+    },
     "terms": [
       {
         "term": "Classification",
@@ -364,6 +379,10 @@
       ],
       "loop": "Train again when it gets worse"
     },
+    "example": {
+      "situation": "A bakery wants to know how many loaves to bake for each day.",
+      "solution": "Goal: throw away 20% less. Data: two years of sales, weather and holidays. Train a forecast, and test it on the last three months. Deploy it as a job that runs each night. When a new school opens nearby, the forecast gets worse, and it is trained again."
+    },
     "terms": [
       {
         "term": "Business goal",
@@ -437,6 +456,9 @@
     "tasks": {
       "aif": [
         "1.3"
+      ],
+      "mla": [
+        "2.3"
       ]
     },
     "title": "Measuring a model",
@@ -468,6 +490,10 @@
         "Missed",
         "False alarm"
       ]
+    },
+    "example": {
+      "situation": "A filter checks 1,000 emails, and 100 of them are spam. It marks 90 as spam, and 80 of those really are.",
+      "solution": "Precision is 80 of 90, or 89%. Recall is 80 of 100, or 80%. Accuracy is 97%, since only 10 good emails were marked and 20 spam emails slipped through. For a mailbox, the 10 lost good emails hurt the most."
     },
     "terms": [
       {
@@ -537,6 +563,10 @@
       ],
       "sap": [
         "2.5"
+      ],
+      "mla": [
+        "1.3",
+        "2.2"
       ]
     },
     "title": "Responsible AI",
@@ -564,6 +594,10 @@
           ]
         }
       ]
+    },
+    "example": {
+      "situation": "An app that recognizes skin problems works well in tests. Users with dark skin get wrong answers far more often.",
+      "solution": "The team measures the score per group instead of one average: 94% and 71%. Only 4% of the training pictures showed dark skin. It collects more, trains again, and until then the app says when it is not sure."
     },
     "terms": [
       {
@@ -642,6 +676,9 @@
     "tasks": {
       "aif": [
         "4.2"
+      ],
+      "mla": [
+        "2.3"
       ]
     },
     "title": "Transparent and explainable models",
@@ -672,6 +709,10 @@
           "level": 1
         }
       ]
+    },
+    "example": {
+      "situation": "A customer is refused a loan and asks why.",
+      "solution": "With feature attributions, the bank can say: two late payments counted most, then the short time at your address. That is an answer the customer can act on. \"The computer decided\" is not, and in many countries it is not allowed."
     },
     "terms": [
       {
@@ -732,5 +773,495 @@
       }
     ],
     "remember": "Interpretable means you can see inside. Explainable means you can give a reason for the result."
+  },
+  {
+    "id": "feature-engineering",
+    "tasks": {
+      "mla": [
+        "1.2"
+      ]
+    },
+    "title": "Turning data into features",
+    "summary": "A model only sees numbers. How you turn raw data into those numbers often matters more than the algorithm.",
+    "figure": {
+      "kind": "grid",
+      "caption": "The same data, made useful",
+      "columns": [
+        "Before",
+        "After"
+      ],
+      "rows": [
+        {
+          "label": "Scaling",
+          "cells": [
+            "Income 84,000",
+            "0.42"
+          ]
+        },
+        {
+          "label": "One-hot encoding",
+          "cells": [
+            "Color: red",
+            "1, 0, 0"
+          ]
+        },
+        {
+          "label": "Binning",
+          "cells": [
+            "Age 37",
+            "30 to 39"
+          ]
+        },
+        {
+          "label": "Log transform",
+          "cells": [
+            "1 to 1,000,000",
+            "0 to 6"
+          ]
+        },
+        {
+          "label": "Splitting",
+          "cells": [
+            "Dec 23, 17:40",
+            "Weekday and hour"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A bank predicts late payments. All it has is a list of payments with a date and an amount.",
+      "solution": "Turn the list into facts that matter: the number of late payments in 90 days, the average amount, the days since the last one. Keep them in SageMaker Feature Store. Training reads the offline store in S3, and the live app reads the online store in milliseconds."
+    },
+    "snippet": {
+      "caption": "Scale without looking at the test set",
+      "language": "Python, scikit-learn",
+      "code": "scaler = StandardScaler().fit(X_train)  # training data only\nX_train = scaler.transform(X_train)\nX_test = scaler.transform(X_test)       # same numbers, no new fit"
+    },
+    "terms": [
+      {
+        "term": "Feature",
+        "meaning": "One input of a model, such as age or number of visits."
+      },
+      {
+        "term": "Normalization",
+        "meaning": "Squeezes values between 0 and 1."
+      },
+      {
+        "term": "Standardization",
+        "meaning": "Centers values around 0, measured in standard deviations. Outliers disturb it less."
+      },
+      {
+        "term": "One-hot encoding",
+        "meaning": "One column per category, with a 1 in the right one."
+      },
+      {
+        "term": "Binning",
+        "meaning": "Puts numbers in groups."
+      },
+      {
+        "term": "Imputation",
+        "meaning": "Fills a gap, for example with the median."
+      },
+      {
+        "term": "Tokenization",
+        "meaning": "Cuts text into pieces that a model can count."
+      },
+      {
+        "term": "Feature store",
+        "meaning": "One place for features, so that training and live use see the same values."
+      },
+      {
+        "term": "Training-serving skew",
+        "meaning": "Live code calculates a feature differently from training, and the model quietly gets worse."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Data Wrangler prepares features, and Feature Store keeps them."
+      },
+      {
+        "service": "glue",
+        "role": "Cleans and joins the raw data."
+      },
+      {
+        "service": "emr",
+        "role": "Does the same with Spark for very large data."
+      },
+      {
+        "service": "lambda",
+        "role": "Calculates features from a stream."
+      },
+      {
+        "service": "s3",
+        "role": "Holds the offline store."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Income runs to 200,000 and age to 100. Why does a model that compares distances ignore age?",
+        "answer": "Income has the larger numbers, so it dominates the distance. Scale both first."
+      },
+      {
+        "question": "A model was good in tests and poor from its first live day. Where do you look?",
+        "answer": "At how the features are made. If the live code calculates them in another way, use one feature store for both."
+      }
+    ],
+    "remember": "Learn the scaling from the training set only, and use the same numbers everywhere."
+  },
+  {
+    "id": "training-data",
+    "tasks": {
+      "mla": [
+        "1.3"
+      ]
+    },
+    "title": "Fair and balanced training data",
+    "summary": "A model copies its examples. If a case is rare or treated unfairly in the data, it will be in the predictions too.",
+    "figure": {
+      "kind": "split",
+      "caption": "Trouble, and what helps",
+      "sides": [
+        {
+          "title": "What you see",
+          "items": [
+            "99% of the rows are one class",
+            "One group is hardly there",
+            "Test rows also appear in training"
+          ]
+        },
+        {
+          "title": "What you do",
+          "items": [
+            "Weight or resample the rare class",
+            "Collect more, or create variations",
+            "Split first, then prepare"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A model that ranks job applications scores women lower. In the data, 85% of past hires were men.",
+      "solution": "The data repeats an old habit. Measure it first: how often does each group get the good label? Then balance or reweight the training data, remove fields that reveal gender, and measure again. Keep a person in the decision."
+    },
+    "terms": [
+      {
+        "term": "Class imbalance",
+        "meaning": "One answer is far more common than the other, as with fraud."
+      },
+      {
+        "term": "Oversampling",
+        "meaning": "Repeat rare examples, or invent similar ones. SMOTE is the best-known method."
+      },
+      {
+        "term": "Undersampling",
+        "meaning": "Use fewer rows of the common class."
+      },
+      {
+        "term": "Class weight",
+        "meaning": "Mistakes on the rare class count more during training."
+      },
+      {
+        "term": "Data leakage",
+        "meaning": "The model sees something in training that it will not know later. Its scores look too good."
+      },
+      {
+        "term": "Stratified split",
+        "meaning": "Training and test sets have the same share of each class."
+      },
+      {
+        "term": "Augmentation",
+        "meaning": "New examples from old ones, such as a turned photo or a rephrased sentence."
+      },
+      {
+        "term": "Labeling",
+        "meaning": "People or models add the right answers. SageMaker Ground Truth did this, and is closed to new customers."
+      },
+      {
+        "term": "Difference in proportions of labels (DPL)",
+        "meaning": "A number for bias: does one group get the good label more often?"
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Prepares and splits data. Clarify measures bias, but is closed to new customers."
+      },
+      {
+        "service": "glue",
+        "role": "Finds gaps and duplicates before training."
+      },
+      {
+        "service": "bedrock",
+        "role": "Can suggest labels, or write extra examples."
+      },
+      {
+        "service": "s3",
+        "role": "Keeps each version of the data set."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Only 1% of parts are broken, and the model never finds one. What do you try first?",
+        "answer": "Give the rare class more weight, or oversample it. Then judge the model by recall, not accuracy."
+      },
+      {
+        "question": "You predict next month's sales. May you split the rows at random?",
+        "answer": "No. The model would learn from the future. Train on older months, and test on the newest."
+      }
+    ],
+    "remember": "Split first. Then balance only the training part, and leave the test set as it is in real life."
+  },
+  {
+    "id": "algorithms",
+    "tasks": {
+      "mla": [
+        "2.1"
+      ]
+    },
+    "title": "Choosing an algorithm",
+    "summary": "The kind of question points to the algorithm. Start with the simplest one that could work.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Question and first try",
+      "columns": [
+        "Try"
+      ],
+      "rows": [
+        {
+          "label": "Yes or no, or a number, from a table",
+          "cells": [
+            "XGBoost"
+          ]
+        },
+        {
+          "label": "The same, but easy to explain",
+          "cells": [
+            "Linear Learner"
+          ]
+        },
+        {
+          "label": "Groups that nobody has named",
+          "cells": [
+            "K-means"
+          ]
+        },
+        {
+          "label": "Values that look odd",
+          "cells": [
+            "Random Cut Forest"
+          ]
+        },
+        {
+          "label": "The next weeks or months",
+          "cells": [
+            "DeepAR"
+          ]
+        },
+        {
+          "label": "Too many columns",
+          "cells": [
+            "PCA"
+          ]
+        },
+        {
+          "label": "Pictures or text",
+          "cells": [
+            "A pretrained model"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A gym wants to know which members will leave. It has 40,000 rows with age, visits and type of contract.",
+      "solution": "This is yes or no from a table, so train XGBoost. Compare it with a simple rule, such as no visit in 30 days. If the model is hardly better than the rule, use the rule."
+    },
+    "terms": [
+      {
+        "term": "Classification",
+        "meaning": "Predicts a category."
+      },
+      {
+        "term": "Regression",
+        "meaning": "Predicts a number."
+      },
+      {
+        "term": "Clustering",
+        "meaning": "Finds groups without labels."
+      },
+      {
+        "term": "Built-in algorithm",
+        "meaning": "Ready to use in SageMaker AI. You bring the data and the settings."
+      },
+      {
+        "term": "Script mode",
+        "meaning": "Your own training code in a ready-made container for PyTorch, TensorFlow or scikit-learn."
+      },
+      {
+        "term": "Your own container",
+        "meaning": "For anything that the ready-made ones cannot run."
+      },
+      {
+        "term": "Transfer learning",
+        "meaning": "Start from a trained model, and teach it your task with little data."
+      },
+      {
+        "term": "Baseline",
+        "meaning": "The simplest thing that could work. A complex model must beat it."
+      },
+      {
+        "term": "Interpretable",
+        "meaning": "A person can follow how the answer was made."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Built-in algorithms, script mode and your own containers."
+      },
+      {
+        "service": "jumpstart",
+        "role": "Pretrained models to start from."
+      },
+      {
+        "service": "bedrock",
+        "role": "Foundation models, when the input is language or pictures."
+      },
+      {
+        "service": "rekognition",
+        "role": "Ready-made answers about pictures."
+      },
+      {
+        "service": "comprehend",
+        "role": "Ready-made answers about text."
+      },
+      {
+        "service": "personalize",
+        "role": "Ready-made recommendations."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A bank must explain every refused loan. Deep neural network or linear model?",
+        "answer": "Linear model. Each input has a weight that you can show."
+      },
+      {
+        "question": "You want to read fields from invoices. Which algorithm do you train?",
+        "answer": "None. Textract already does it."
+      }
+    ],
+    "remember": "An AI service first, a foundation model second, your own model last. For tables, start with XGBoost."
+  },
+  {
+    "id": "training",
+    "tasks": {
+      "mla": [
+        "2.2"
+      ]
+    },
+    "title": "Training that works on new data",
+    "summary": "A good model learns the pattern, not the examples. Compare its score on known and on new data.",
+    "figure": {
+      "kind": "split",
+      "caption": "Two ways to go wrong",
+      "sides": [
+        {
+          "title": "Underfitting",
+          "items": [
+            "Poor on training data and on new data",
+            "The model is too simple",
+            "Train longer, or add features"
+          ]
+        },
+        {
+          "title": "Overfitting",
+          "items": [
+            "Great on training data, poor on new data",
+            "It learned the examples by heart",
+            "Add data or regularization, or stop earlier"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "Training takes 20 hours on an instance of 4 US dollars per hour, and the team repeats it every week.",
+      "solution": "Use managed Spot training with checkpoints in S3. Spot costs up to 90% less. If it saves 70%, a run costs 24 dollars instead of 80. If AWS takes the instance back, training continues from the last checkpoint."
+    },
+    "snippet": {
+      "caption": "The parts of a training job that save money",
+      "language": "Python, boto3",
+      "code": "sagemaker.create_training_job(\n    TrainingJobName=\"churn-2026-12-23\",\n    EnableManagedSpotTraining=True,\n    StoppingCondition={\n        \"MaxRuntimeInSeconds\": 3600,\n        \"MaxWaitTimeInSeconds\": 7200},\n    CheckpointConfig={\"S3Uri\": \"s3://ml-demo/checkpoints/\"},\n    **data_container_and_role)"
+    },
+    "terms": [
+      {
+        "term": "Epoch",
+        "meaning": "One pass over all the training data."
+      },
+      {
+        "term": "Batch size",
+        "meaning": "How many examples the model sees before it corrects itself."
+      },
+      {
+        "term": "Learning rate",
+        "meaning": "How large each correction is. Too high jumps around, and too low takes forever."
+      },
+      {
+        "term": "Early stopping",
+        "meaning": "Stop when the score on validation data no longer improves."
+      },
+      {
+        "term": "Regularization",
+        "meaning": "A penalty for complexity. L1 can remove features, L2 keeps weights small, and dropout switches off parts at random."
+      },
+      {
+        "term": "Automatic model tuning",
+        "meaning": "SageMaker AI tries settings for you, and learns from earlier tries."
+      },
+      {
+        "term": "Distributed training",
+        "meaning": "Split the data over chips, or split the model when it does not fit on one."
+      },
+      {
+        "term": "Ensemble",
+        "meaning": "Several models together. Bagging averages them. In boosting, each one corrects the last."
+      },
+      {
+        "term": "Catastrophic forgetting",
+        "meaning": "Fine-tuning on a new task makes a model lose old skills. LoRA, which trains only small added parts, limits this."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Runs, tunes and stops training jobs."
+      },
+      {
+        "service": "ec2",
+        "role": "GPU and Trainium instances."
+      },
+      {
+        "service": "s3",
+        "role": "Training data and checkpoints."
+      },
+      {
+        "service": "fsx",
+        "role": "FSx for Lustre feeds data to many chips quickly."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Shows whether the error still falls."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Training accuracy is 99%, and validation accuracy is 71%. What is it, and what do you do?",
+        "answer": "Overfitting. Add data or regularization, or stop earlier."
+      },
+      {
+        "question": "The error jumps up and down and never settles. Which setting do you change first?",
+        "answer": "Lower the learning rate."
+      }
+    ],
+    "remember": "Look at the gap between the training score and the validation score. It tells you what to fix."
   }
 ]
