@@ -8,6 +8,7 @@
     "management": "control",
     "pickWhen": "Anything needs a private network. Most architectures start here.",
     "summary": "VPC is your isolated network in AWS. All EC2, RDS, and many other services run inside a VPC.",
+    "example": "A company builds one VPC for testing and one for production, with address ranges that do not overlap, so that it can connect them later.",
     "keyPoints": [
       "Logically isolated network in one Region",
       "Define IP address range (CIDR block)",
@@ -52,6 +53,7 @@
     "management": "control",
     "pickWhen": "You separate public from private resources, or spread them over zones.",
     "summary": "Subnets divide your VPC into smaller networks, typically across Availability Zones.",
+    "example": "A booking app has six subnets: public, app and database, each in two zones. If one zone fails, all three layers still exist in the other.",
     "keyPoints": [
       "Public subnets: route to Internet Gateway",
       "Private subnets: no direct internet route",
@@ -92,6 +94,7 @@
     "management": "control",
     "pickWhen": "A subnet must be reachable from the internet.",
     "summary": "Internet Gateway enables communication between VPC and the internet.",
+    "example": "A new server has a public IP address but cannot be reached. Its subnet has no route to the internet gateway. One line in the route table fixes it.",
     "keyPoints": [
       "Attached to VPC (one per VPC)",
       "Used by public subnets",
@@ -131,6 +134,7 @@
     "management": "serverless",
     "pickWhen": "Private instances need to reach the internet without being reachable from it.",
     "summary": "NAT Gateway enables instances in private subnets to connect to the internet while remaining unreachable from the internet.",
+    "example": "Private servers download updates every night through a NAT gateway. The partner that supplies the updates allows only the gateway's fixed address.",
     "keyPoints": [
       "Allow outbound internet from private subnets",
       "Managed service (no patching)",
@@ -172,6 +176,7 @@
     "management": "serverless",
     "pickWhen": "Traffic must be spread over several targets. ALB for HTTP, NLB for TCP/UDP or static IPs, GWLB for appliances.",
     "summary": "ELB distributes incoming traffic across multiple targets (EC2, containers, IPs).",
+    "example": "An Application Load Balancer sends /api to containers and /images to other servers. When one server fails its health check, it gets no more visitors.",
     "keyPoints": [
       "Three types: ALB (HTTP/HTTPS), NLB (TCP/UDP/TLS), GWLB (virtual appliances)",
       "ALB: Layer 7, routes based on content",
@@ -213,6 +218,7 @@
     "management": "control",
     "pickWhen": "You control which traffic may reach a resource. This is the first line of defense.",
     "summary": "Security Groups act as virtual firewalls controlling inbound and outbound traffic.",
+    "example": "A database allows port 5432 only from the security group of the app servers. A new server that joins that group gets access without a new rule.",
     "keyPoints": [
       "STATEFUL: return traffic automatically allowed",
       "Operates at instance level",
@@ -250,6 +256,7 @@
     "management": "control",
     "pickWhen": "You must explicitly deny an IP range for a whole subnet.",
     "summary": "Network ACLs are stateless firewalls that control traffic in and out of subnets.",
+    "example": "One address attacks a website. A deny rule in the network ACL blocks it for the whole subnet, which a security group cannot do.",
     "keyPoints": [
       "STATELESS: must allow return traffic explicitly",
       "Operates at subnet level",
@@ -283,6 +290,7 @@
     "management": "serverless",
     "pickWhen": "Many VPCs and sites need to reach each other through one hub.",
     "summary": "AWS Transit Gateway acts as a cloud router, connecting VPCs and on-premises networks through a central hub.",
+    "example": "A company has 40 VPCs and two offices. All connect to one transit gateway, instead of 780 separate peering connections.",
     "keyPoints": [
       "Hub-and-spoke network architecture",
       "Connect thousands of VPCs and on-premises",
@@ -324,6 +332,7 @@
     "management": "serverless",
     "pickWhen": "You need an encrypted link to a site today, or a backup for Direct Connect.",
     "summary": "VPN Gateway (Virtual Private Gateway) enables encrypted VPN connections between your on-premises network and AWS VPC.",
+    "example": "A branch office needs the company network on AWS today. An encrypted tunnel over its normal internet line is ready within the hour.",
     "keyPoints": [
       "Site-to-Site VPN over internet",
       "IPsec encrypted connection",
@@ -357,6 +366,7 @@
     "management": "managed",
     "pickWhen": "You need steady, high-bandwidth private connectivity and can wait weeks for setup.",
     "summary": "Direct Connect establishes a dedicated private connection from your premises to AWS, bypassing the public internet.",
+    "example": "A film studio sends 20 TB per day to S3. A private 10 Gbps line gives steady speed, and costs less per gigabyte than the internet.",
     "keyPoints": [
       "Dedicated connections of 1, 10, 100 or 400 Gbps",
       "Lower latency than internet",
@@ -398,6 +408,7 @@
     "management": "serverless",
     "pickWhen": "Private resources must call AWS or partner services without touching the internet.",
     "summary": "PrivateLink lets resources in a VPC reach AWS services or other providers over private IPs, without an internet gateway or NAT.",
+    "example": "A software company offers its service to 200 customers. Each reaches it through a private address in their own VPC, and none sees the network behind it.",
     "keyPoints": [
       "Interface endpoints: an elastic network interface with a private IP, billed hourly and per GB",
       "Gateway endpoints: free route-table entries, for S3 and DynamoDB only",
@@ -430,6 +441,7 @@
     "management": "control",
     "pickWhen": "Two or three VPCs need a simple, cheap private connection.",
     "summary": "A peering connection joins two VPCs so their resources can talk over private IPs, across accounts and Regions.",
+    "example": "The billing VPC needs the database in the customer VPC. One peering connection and a route on each side are enough for two VPCs.",
     "keyPoints": [
       "One-to-one and not transitive: A–B and B–C does not give you A–C",
       "CIDR ranges must not overlap",
@@ -462,6 +474,7 @@
     "management": "serverless",
     "pickWhen": "Individual people need encrypted access to a VPC from their laptops.",
     "summary": "Client VPN is a managed, OpenVPN-based service that gives individual people encrypted access to AWS and on-premises networks.",
+    "example": "Eighty employees work from home. They start a VPN client, sign in with their company account, and reach the internal wiki.",
     "keyPoints": [
       "For people on laptops, not for connecting whole sites",
       "Authenticate with Active Directory, SAML or client certificates",
@@ -493,6 +506,7 @@
     "management": "serverless",
     "pickWhen": "You must inspect or filter all VPC traffic, for example by outbound domain name.",
     "summary": "Network Firewall inspects and filters traffic at the VPC boundary, with stateful rules and intrusion prevention.",
+    "example": "Servers may only download from four known websites. Network Firewall checks the name of each site and refuses the rest.",
     "keyPoints": [
       "Stateful and stateless rules, plus domain-name filtering",
       "Intrusion prevention with Suricata-compatible rules",
@@ -524,6 +538,7 @@
     "management": "serverless",
     "pickWhen": "Microservices in many VPCs or accounts need to call each other with IAM control.",
     "summary": "VPC Lattice connects, secures and monitors service-to-service traffic across VPCs and accounts without sidecar proxies.",
+    "example": "Teams run services in 12 VPCs with overlapping addresses. With VPC Lattice, the order service calls the stock service by name, and IAM decides if it may.",
     "keyPoints": [
       "Application-layer networking between services in different VPCs and accounts",
       "Targets can be instances, containers, Lambda functions or load balancers",
@@ -556,6 +571,7 @@
     "management": "serverless",
     "pickWhen": "You run a global network and want one policy to define it.",
     "summary": "Cloud WAN builds and runs one global network across Regions and sites from a single central policy.",
+    "example": "A company with offices on four continents draws its network as one policy. A new office in Brazil joins the segment \"offices\" and gets the right routes.",
     "keyPoints": [
       "One policy document defines Regions, segments and routing",
       "Segments keep environments such as production and development isolated",

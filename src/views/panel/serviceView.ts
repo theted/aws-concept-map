@@ -1,13 +1,15 @@
 import { CATEGORIES } from '../../config/categories';
+import { MAX_CONCEPT_LINKS } from '../../config/constants';
 import { MANAGEMENT, SCOPES } from '../../config/facets';
 import { RELATION_TYPES, RELATION_TYPE_IDS } from '../../config/relations';
 import { edgeId, groupByType, type Relation } from '../../data/graph';
+import { conceptsFeaturing } from '../../data/concepts';
 import { toursFeaturing } from '../../data/tours';
 import type { AppContext } from '../../state/context';
 import type { AppState, RelationType, Service } from '../../types';
 import { esc } from '../../utils/dom';
 import { icon } from '../icon';
-import { bulletList, section, serviceName, swatch, topbar } from './fragments';
+import { bulletList, section, serviceName, statusCallout, swatch, topbar } from './fragments';
 
 /** Full sentence with the other service emphasized; the row navigates to it. */
 const relationRow = ({ connection, other, direction }: Relation, ctx: AppContext): string => {
@@ -49,12 +51,6 @@ const factsHtml = (id: string, { scope, management }: Service, { exams }: AppCon
     </dl>`;
 };
 
-const statusHtml = ({ status }: Service): string =>
-  status
-    ? `<p class="callout callout--warning"><strong>${esc(status.label)}.</strong> ${esc(status.note)}
-        <a href="${esc(status.url)}" target="_blank" rel="noopener noreferrer">AWS notice</a></p>`
-    : '';
-
 const chipList = (chips: string[]): string => `<ul class="chip-list">${chips.map((chip) => `<li>${chip}</li>`).join('')}</ul>`;
 
 const comparisonsSection = (id: string, { comparisons }: AppContext): string => {
@@ -62,6 +58,13 @@ const comparisonsSection = (id: string, { comparisons }: AppContext): string => 
     .filter(({ services }) => services.some(({ service }) => service === id))
     .map((c) => `<button type="button" class="chip" data-comparison="${esc(c.id)}">${esc(c.title)}</button>`);
   return chips.length ? section('Compare it', chipList(chips)) : '';
+};
+
+const conceptsSection = (id: string, { concepts }: AppContext): string => {
+  const chips = conceptsFeaturing(concepts, id)
+    .slice(0, MAX_CONCEPT_LINKS)
+    .map((c) => `<button type="button" class="chip" data-concept="${esc(c.id)}">${esc(c.title)}</button>`);
+  return chips.length ? section('Ideas behind it', chipList(chips)) : '';
 };
 
 const toursSection = (id: string, ctx: AppContext): string => {
@@ -83,9 +86,10 @@ const resourcesSection = ({ resources }: Service): string =>
       );
 
 /** Tells the user what closing this page returns to. */
-const closeLabel = ({ tour, comparison, quiz, mode }: AppState): string => {
+const closeLabel = ({ tour, comparison, concept, quiz, mode }: AppState): string => {
   if (tour) return 'Back to the story';
   if (comparison) return 'Back to the comparison';
+  if (concept) return 'Back to the concept';
   return quiz && mode === 'practice' ? 'Back to practice' : 'Close';
 };
 
@@ -105,14 +109,16 @@ export const serviceView = (id: string, state: AppState, ctx: AppContext): strin
           ${service.fullName !== service.name ? `<p class="full-name">${esc(service.fullName)}</p>` : ''}
         </div>
       </div>
-      ${statusHtml(service)}
+      ${statusCallout(service.status)}
       <p class="lead">${esc(service.summary)}</p>
       <p class="callout callout--pick"><strong>Pick it when</strong> <span>${esc(service.pickWhen)}</span></p>
       ${factsHtml(id, service, ctx)}
+      ${section('For example', `<p class="prose">${esc(service.example)}</p>`)}
       ${section('Know for the exam', bulletList(service.keyPoints))}
       ${relationsSection(id, ctx)}
       ${comparisonsSection(id, ctx)}
       ${toursSection(id, ctx)}
+      ${conceptsSection(id, ctx)}
       ${service.extendedDescription ? section('In depth', `<p class="prose">${esc(service.extendedDescription)}</p>`) : ''}
       ${resourcesSection(service)}
     </div>`;

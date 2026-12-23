@@ -1,4 +1,41 @@
 {
+  "discovery": {
+    "name": "App Discovery",
+    "fullName": "AWS Application Discovery Service",
+    "tagline": "Lists your servers",
+    "category": "migration",
+    "scope": "hybrid",
+    "management": "control",
+    "pickWhen": "You already use it. New projects should look at AWS Transform.",
+    "status": {
+      "label": "Ending March 31, 2027",
+      "note": "New customers have not been accepted since November 7, 2025. AWS suggests AWS Transform instead.",
+      "url": "https://docs.aws.amazon.com/migrationhub/latest/ug/migrationhub-availability-change.html"
+    },
+    "summary": "Application Discovery Service collects facts about servers in your data center, to plan a migration. AWS is ending the service.",
+    "example": "A company thinks it has 300 servers. After two weeks the list says 412, and shows that the payroll server depends on an old PC.",
+    "keyPoints": [
+      "Agentless: reads VMware from outside",
+      "Agent: installed on each server, sees processes and connections",
+      "Shows which servers depend on each other",
+      "CLF-C02, SAA-C03 and DEA-C01 still list it"
+    ],
+    "extendedDescription": "Before you move, you must know what you have. The collector for VMware is quick and sees size and use. The agent takes more work and also sees which programs talk to each other, so you know what must move together. AWS Transform now does this work, together with planning and moving.",
+    "resources": [
+      {
+        "title": "What is Application Discovery Service?",
+        "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/what-is-appdiscovery.html"
+      },
+      {
+        "title": "Availability change",
+        "url": "https://docs.aws.amazon.com/migrationhub/latest/ug/migrationhub-availability-change.html"
+      },
+      {
+        "title": "AWS Transform",
+        "url": "https://aws.amazon.com/transform/"
+      }
+    ]
+  },
   "dms": {
     "name": "DMS",
     "fullName": "AWS Database Migration Service",
@@ -8,13 +45,15 @@
     "management": "managed",
     "pickWhen": "You move a database with minimal downtime, even to a different engine.",
     "summary": "AWS Database Migration Service helps you migrate databases to AWS quickly and securely with minimal downtime.",
+    "example": "A company moves a 2 TB Oracle database. DMS copies it while the shop stays open, and the switch takes ten minutes on a Sunday.",
     "keyPoints": [
       "Supports homogeneous and heterogeneous migrations",
       "Continuous replication for minimal downtime",
-      "Schema Conversion Tool for heterogeneous migrations",
+      "DMS Schema Conversion rewrites tables and code for another engine",
       "Supports all major database engines",
       "Source database remains operational during migration",
-      "Pay only for compute resources used"
+      "Pay only for compute resources used",
+      "Full load, change data capture, or both, also into S3 and Kinesis"
     ],
     "extendedDescription": "DMS supports migrations between: on-premises to AWS, AWS to AWS, and AWS to on-premises. Homogeneous migrations (same engine, e.g., Oracle to Oracle) are straightforward. Heterogeneous migrations (different engines, e.g., Oracle to Aurora PostgreSQL) need DMS Schema Conversion or the Schema Conversion Tool (SCT) to convert schema and code objects. Replication instances run in VPC and connect to source/target databases. Migration types: Full Load (initial bulk copy), CDC (Change Data Capture for ongoing replication), or Full Load + CDC. Supports: Oracle, SQL Server, MySQL, PostgreSQL, MariaDB, MongoDB, SAP, Amazon S3, and more. Serverless option auto-scales capacity. Validation compares source and target data. Premigration assessment identifies potential issues.",
     "resources": [
@@ -54,6 +93,7 @@
       "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"
     },
     "summary": "The Snow Family moves large data sets into AWS on physical devices. It is now limited to existing customers.",
+    "example": "A research ship collects 150 TB and has almost no internet. Its team copies the data to a Snowball device and ships it from the harbor.",
     "keyPoints": [
       "Snowball Edge devices move data by courier when the network is too slow",
       "Up to 210 TB per storage-optimized device",
@@ -86,6 +126,7 @@
     "management": "managed",
     "pickWhen": "On-premises apps need ongoing access to storage in AWS.",
     "summary": "Storage Gateway connects on-premises software appliances with cloud storage, providing seamless integration between on-premises IT and AWS.",
+    "example": "An office keeps using its network drive. The files live in S3, and the ones used last are also on a machine in the office.",
     "keyPoints": [
       "File Gateway: NFS/SMB interface to S3",
       "Volume Gateway: iSCSI block storage backed by S3",
@@ -123,6 +164,7 @@
     "management": "serverless",
     "pickWhen": "You move whole servers to AWS as they are.",
     "summary": "Transform MGN, formerly Application Migration Service, moves servers to AWS largely unchanged.",
+    "example": "Forty servers must leave a data center by June. MGN copies their disks all the time, and each one switches over in a few minutes.",
     "keyPoints": [
       "The main service for rehosting (lift and shift)",
       "Continuous block-level replication from physical, virtual or cloud servers",
@@ -154,6 +196,7 @@
     "management": "serverless",
     "pickWhen": "A large VMware, mainframe or .NET estate needs moving and modernizing.",
     "summary": "AWS Transform uses AI agents to plan and carry out large migration and modernization projects.",
+    "example": "A company has 900 virtual machines on VMware. Transform finds out which belong together, plans the waves, and people approve each step.",
     "keyPoints": [
       "Covers VMware, mainframe, Windows and .NET, and custom code changes",
       "Automates discovery, planning and network conversion",
@@ -185,6 +228,7 @@
     "management": "serverless",
     "pickWhen": "You copy many files over the network, once or on a schedule.",
     "summary": "DataSync copies large sets of files between on-premises storage and AWS over the network.",
+    "example": "A museum copies 80 TB of scans from its file server to S3. DataSync checks each file, and later copies only what changed.",
     "keyPoints": [
       "Moves NFS, SMB, HDFS and object data to S3, EFS and FSx",
       "Encrypts, validates and retries on its own",
@@ -216,6 +260,7 @@
     "management": "serverless",
     "pickWhen": "Partners send files by SFTP and you want them in S3.",
     "summary": "Transfer Family receives and sends files over SFTP, FTPS, FTP and AS2, and stores them in S3 or EFS.",
+    "example": "Two hundred suppliers send price lists over SFTP. They keep their address and password, and the files now arrive in S3.",
     "keyPoints": [
       "Partners keep their existing SFTP clients and workflows",
       "No file servers to run",
@@ -247,6 +292,7 @@
     "management": "control",
     "pickWhen": "The data is too big for your connection and you can bring the drives.",
     "summary": "Data Transfer Terminal is a physical site where you bring your own storage devices and upload over a very fast connection.",
+    "example": "A film crew has 100 TB on disks and a deadline tomorrow. It drives to an AWS location and uploads over a very fast line.",
     "keyPoints": [
       "Reserve a time slot in the console",
       "Use your own drives, with no device to order and ship back",

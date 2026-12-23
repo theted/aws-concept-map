@@ -8,6 +8,7 @@
     "management": "self",
     "pickWhen": "You need full control of the operating system, special hardware or existing software as is.",
     "summary": "EC2 provides resizable compute capacity. You can launch instances with different instance types, operating systems, and configurations.",
+    "example": "A company runs accounting software that only works on one version of Windows Server. It gets an EC2 instance with exactly that version.",
     "keyPoints": [
       "Pay on demand, commit for a discount, or use Spot for spare capacity",
       "Multiple instance types for different workloads",
@@ -44,6 +45,7 @@
     "management": "serverless",
     "pickWhen": "EC2 capacity should follow demand, or failed instances should be replaced automatically.",
     "summary": "Auto Scaling automatically adds or removes EC2 instances based on conditions you define.",
+    "example": "A ticket shop runs 4 servers. When a concert goes on sale, CPU use passes 60% and the group grows to 20. An hour later it is back at 4.",
     "keyPoints": [
       "Scale out (add) or scale in (remove) instances",
       "Based on CloudWatch metrics or schedules",
@@ -80,12 +82,13 @@
     "management": "serverless",
     "pickWhen": "Work is short, event-driven or spiky, and you do not want to pay for idle time.",
     "summary": "AWS Lambda lets you run code without provisioning servers. You only pay for compute time consumed.",
+    "example": "A user uploads a photo. The upload starts a function that makes three smaller versions in two seconds. On days without uploads it costs nothing.",
     "keyPoints": [
       "No server management required",
       "Automatic scaling",
       "Pay per request and compute time",
       "Can be triggered by many AWS services",
-      "A standard invocation runs for at most 15 minutes"
+      "Runs for at most 30 minutes (15 until November 2026, so exam questions may still say 15)"
     ],
     "extendedDescription": "Lambda functions can be triggered by over 200 AWS services and SaaS applications. Common triggers include API Gateway (HTTP requests), S3 (object events), DynamoDB Streams (table changes), SQS (message processing), EventBridge (scheduled events), and Kinesis (streaming data). Lambda supports multiple runtimes including Node.js, Python, Java, Go, .NET, and Ruby, plus custom runtimes. Memory can be configured from 128MB to 10GB, with CPU allocated proportionally. Lambda@Edge allows running functions at CloudFront edge locations for lower latency. Cold starts can be mitigated using Provisioned Concurrency. Lambda functions can be deployed as container images up to 10GB. Durable functions checkpoint their progress, so a multi-step workflow can pause and resume for up to a year. Lambda Managed Instances run functions on EC2 capacity in your account and allow longer timeouts.",
     "resources": [
@@ -124,6 +127,7 @@
     "management": "serverless",
     "pickWhen": "You run containers and want the simplest AWS-native orchestrator.",
     "summary": "ECS is a container orchestration service that supports Docker containers.",
+    "example": "A company has 15 small services in containers and nobody who knows Kubernetes. ECS keeps the wanted number of each running and replaces the ones that fail.",
     "keyPoints": [
       "Run containers on EC2 or Fargate",
       "Integrates with VPC networking",
@@ -163,6 +167,7 @@
     "management": "managed",
     "pickWhen": "You already use Kubernetes or need its ecosystem and portability.",
     "summary": "EKS is a managed Kubernetes service that makes it easy to run Kubernetes on AWS without managing the control plane.",
+    "example": "A bank runs Kubernetes in its own data center. It moves the same configuration files to EKS, and its team keeps the tools it knows.",
     "keyPoints": [
       "Fully managed Kubernetes control plane",
       "Run on EC2 or Fargate",
@@ -204,6 +209,7 @@
     "management": "serverless",
     "pickWhen": "You run containers and do not want to manage instances.",
     "summary": "Fargate is a serverless compute engine for containers (ECS/EKS) - no EC2 management needed.",
+    "example": "A report container runs for 40 minutes every morning. Fargate starts it with 2 CPUs, bills those 40 minutes, and leaves no server behind.",
     "keyPoints": [
       "No server management required",
       "Pay only for resources used",
@@ -240,6 +246,7 @@
     "management": "serverless",
     "pickWhen": "You need a private place for container images.",
     "summary": "ECR is a fully managed Docker container registry for storing and managing container images.",
+    "example": "Each build stores a container image with the commit number as its tag. A lifecycle rule keeps the last 30 and deletes older ones.",
     "keyPoints": [
       "Store, manage, and deploy Docker images",
       "Integrated with ECS and EKS",
@@ -276,6 +283,7 @@
     "management": "managed",
     "pickWhen": "Developers want to upload a web app and still be able to reach the servers.",
     "summary": "Elastic Beanstalk is a PaaS for deploying web applications without managing infrastructure.",
+    "example": "Two students upload their Python web app. Elastic Beanstalk creates the servers, load balancer and scaling, and they can still look at each part.",
     "keyPoints": [
       "Just upload your code (Java, .NET, PHP, Node.js, Python, etc.)",
       "AWS handles capacity, load balancing, scaling, monitoring",
@@ -312,6 +320,7 @@
     "management": "self",
     "pickWhen": "You want a simple website or server at a fixed monthly price.",
     "summary": "Amazon Lightsail offers virtual servers, storage, databases, and networking at a low, predictable price - ideal for simpler workloads and users new to AWS.",
+    "example": "A baker wants a WordPress site for a fixed price per month. Lightsail offers the server, storage and traffic as one package.",
     "keyPoints": [
       "Simplified EC2 alternative",
       "Predictable monthly pricing",
@@ -353,9 +362,10 @@
     "management": "serverless",
     "pickWhen": "Jobs run for longer than Lambda allows, or arrive in large queues.",
     "summary": "Batch queues, schedules and runs containerized batch jobs, and adds or removes compute to match the work.",
+    "example": "A laboratory must analyze 5,000 DNA samples. AWS Batch puts them in a queue, starts Spot instances, and stops them after the last sample.",
     "keyPoints": [
       "Runs jobs on EC2, Spot, Fargate or EKS",
-      "No time limit, unlike the 15-minute standard Lambda timeout",
+      "No time limit, unlike Lambda with its 30-minute timeout",
       "Job queues with priorities, dependencies and array jobs",
       "No extra charge; you pay for the compute used"
     ],
@@ -384,6 +394,7 @@
     "management": "managed",
     "pickWhen": "Workloads must stay on your premises for latency or data residency but use AWS APIs.",
     "summary": "Outposts puts AWS-managed racks or servers in your own facility, running the same APIs and services as the Region.",
+    "example": "A factory robot needs an answer within 5 milliseconds, even when the internet is down. An Outpost runs AWS servers in the factory itself.",
     "keyPoints": [
       "For low latency to on-site systems, or data that must stay on premises",
       "Runs EC2, EBS, ECS, EKS, RDS and S3 on Outposts, depending on the form factor",
@@ -416,6 +427,7 @@
     "management": "self",
     "pickWhen": "Users in one city or on a 5G network need single-digit millisecond latency.",
     "summary": "Local Zones place compute and storage in more cities, and Wavelength Zones place them inside 5G networks, for single-digit millisecond latency.",
+    "example": "A game studio in Los Angeles edits graphics on remote computers. In a Local Zone nearby, the mouse does not lag.",
     "keyPoints": [
       "Local Zones: an extension of a Region in a metro area",
       "Wavelength: AWS compute embedded in telecom carriers' 5G networks",

@@ -1,11 +1,12 @@
 import { createGraph, type Graph } from '../data/graph';
-import type { Comparison, Connection, Exam, Question, ServiceMap, Tour } from '../types';
+import type { Comparison, Concept, Connection, Exam, Question, ServiceMap, Tour } from '../types';
 
 export interface Content {
   services: ServiceMap;
   connections: readonly Connection[];
   tours: readonly Tour[];
   comparisons: readonly Comparison[];
+  concepts: readonly Concept[];
   exams: readonly Exam[];
   questions: readonly Question[];
 }

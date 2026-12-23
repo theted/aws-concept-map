@@ -1,0 +1,508 @@
+[
+  {
+    "id": "pricing-models",
+    "tasks": {
+      "clf": [
+        "4.1"
+      ],
+      "saa": [
+        "4.2"
+      ],
+      "sap": [
+        "3.1"
+      ],
+      "mla": [
+        "4.2"
+      ]
+    },
+    "title": "Ways to pay for compute",
+    "summary": "The more you can promise, the less you pay. Promise a time, a budget, or that you can be interrupted.",
+    "figure": {
+      "kind": "scale",
+      "caption": "Highest discount compared with On-Demand",
+      "measure": "Discount",
+      "steps": [
+        {
+          "label": "On-Demand",
+          "note": "No promise, no discount",
+          "level": 0
+        },
+        {
+          "label": "Compute Savings Plan",
+          "note": "Up to 66%, any instance, Fargate and Lambda",
+          "level": 66
+        },
+        {
+          "label": "EC2 Instance Savings Plan",
+          "note": "Up to 72%, one family in one Region",
+          "level": 72
+        },
+        {
+          "label": "Spot",
+          "note": "Up to 90%, but AWS can take it back",
+          "level": 90
+        }
+      ]
+    },
+    "example": {
+      "situation": "A company always needs 10 servers. During the day it needs up to 25, and at night it runs jobs that can start again.",
+      "solution": "Cover the 10 with a Savings Plan. Run the daily peak On-Demand. Run the night jobs on Spot. Each part of the load gets the price that fits its promise."
+    },
+    "terms": [
+      {
+        "term": "On-Demand",
+        "meaning": "Pay per second or hour. For short or unknown use."
+      },
+      {
+        "term": "Savings Plan",
+        "meaning": "Promise an amount per hour for one or three years. The discount follows your use."
+      },
+      {
+        "term": "Reserved Instance (RI)",
+        "meaning": "Promise a certain type of instance. Standard is cheaper, and Convertible can be exchanged."
+      },
+      {
+        "term": "Spot Instance",
+        "meaning": "Spare capacity. You get two minutes of warning before it stops."
+      },
+      {
+        "term": "Dedicated Host",
+        "meaning": "A physical server for you alone, for licenses that are counted per processor."
+      },
+      {
+        "term": "Dedicated Instance",
+        "meaning": "Hardware not shared with other customers, but you do not control the server."
+      },
+      {
+        "term": "Capacity Reservation",
+        "meaning": "Guarantees room in one zone. It gives no discount by itself."
+      },
+      {
+        "term": "Payment options",
+        "meaning": "All, part or nothing up front. More up front costs less in total."
+      },
+      {
+        "term": "Database Savings Plan",
+        "meaning": "The same idea for databases, up to 35%."
+      }
+    ],
+    "services": [
+      {
+        "service": "ec2",
+        "role": "Has all of these options."
+      },
+      {
+        "service": "savingsplans",
+        "role": "The flexible promise."
+      },
+      {
+        "service": "computeoptimizer",
+        "role": "Get the size right first, then promise."
+      },
+      {
+        "service": "costexplorer",
+        "role": "Recommends how much to promise."
+      },
+      {
+        "service": "fargate",
+        "role": "Covered by Compute Savings Plans."
+      },
+      {
+        "service": "batch",
+        "role": "A good user of Spot."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A service runs all day, every day, and the team may switch from EC2 to Fargate next year. What fits?",
+        "answer": "A Compute Savings Plan. It also covers Fargate."
+      },
+      {
+        "question": "A nightly job can start again if it is interrupted. What is cheapest?",
+        "answer": "Spot Instances."
+      }
+    ],
+    "remember": "Steady use: Savings Plan. Can be interrupted: Spot. Unknown: On-Demand. License per processor: Dedicated Host."
+  },
+  {
+    "id": "storage-classes",
+    "tasks": {
+      "clf": [
+        "3.6",
+        "4.1"
+      ],
+      "saa": [
+        "4.1"
+      ],
+      "sap": [
+        "3.4"
+      ],
+      "dea": [
+        "2.3"
+      ]
+    },
+    "title": "S3 storage classes",
+    "summary": "Cheaper classes cost less to keep and more to read. Match the class to how often you read the data.",
+    "figure": {
+      "kind": "scale",
+      "caption": "From often read to almost never",
+      "measure": "Price to keep the data",
+      "steps": [
+        {
+          "label": "Standard",
+          "note": "Read often",
+          "level": 10
+        },
+        {
+          "label": "Standard-IA",
+          "note": "About once a month, needed at once",
+          "level": 5.5
+        },
+        {
+          "label": "Glacier Instant Retrieval",
+          "note": "A few times a year, needed at once",
+          "level": 2
+        },
+        {
+          "label": "Glacier Flexible Retrieval",
+          "note": "Minutes to hours to get it back",
+          "level": 1.5
+        },
+        {
+          "label": "Glacier Deep Archive",
+          "note": "About 12 hours to get it back",
+          "level": 0.5
+        }
+      ]
+    },
+    "example": {
+      "situation": "A hospital keeps 100 TB of scans. A scan is opened often in its first month, and perhaps once in the ten years after that. When a doctor needs an old one, it must open at once.",
+      "solution": "Keep new scans in Standard, and move them to Glacier Instant Retrieval after 90 days. It costs far less to store and still opens in milliseconds. Deep Archive would be cheaper, but takes hours."
+    },
+    "snippet": {
+      "caption": "Move scans after 90 days, delete them after 10 years",
+      "language": "JSON, S3 lifecycle rule",
+      "code": "{\n  \"Rules\": [{\n    \"ID\": \"scans\", \"Status\": \"Enabled\",\n    \"Filter\": { \"Prefix\": \"scans/\" },\n    \"Transitions\": [\n      { \"Days\": 90, \"StorageClass\": \"GLACIER_IR\" }\n    ],\n    \"Expiration\": { \"Days\": 3650 }\n  }]\n}"
+    },
+    "terms": [
+      {
+        "term": "Intelligent-Tiering",
+        "meaning": "Moves each object by itself when use changes. For patterns you do not know."
+      },
+      {
+        "term": "Infrequent access (IA)",
+        "meaning": "Cheaper to keep, with a fee for each read. Billed for at least 30 days."
+      },
+      {
+        "term": "One Zone-IA",
+        "meaning": "Cheaper still, but in one zone. Only for data you can make again."
+      },
+      {
+        "term": "Express One Zone",
+        "meaning": "The fastest class, in one zone, for heavy computing."
+      },
+      {
+        "term": "Minimum storage time",
+        "meaning": "30 days for IA, 90 for the first two Glacier classes and 180 for Deep Archive."
+      },
+      {
+        "term": "Lifecycle rule",
+        "meaning": "Moves or deletes objects after a number of days."
+      },
+      {
+        "term": "Old versions",
+        "meaning": "Versioning keeps every copy, and you pay for each. Let a rule delete old ones."
+      },
+      {
+        "term": "Requester Pays",
+        "meaning": "The person who downloads pays for the transfer, not the owner of the bucket."
+      }
+    ],
+    "services": [
+      {
+        "service": "s3",
+        "role": "Holds all classes."
+      },
+      {
+        "service": "glacier",
+        "role": "The three archive classes."
+      },
+      {
+        "service": "backup",
+        "role": "Can move backups to cold storage."
+      },
+      {
+        "service": "efs",
+        "role": "Has infrequent access classes too."
+      },
+      {
+        "service": "ebs",
+        "role": "Delete unused volumes and old snapshots."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Logs are read for 30 days, then kept seven years for the law. What do you set up?",
+        "answer": "A lifecycle rule: Standard for 30 days, then Glacier Deep Archive, and delete after seven years."
+      },
+      {
+        "question": "Nobody knows how often a data set will be read. Which class?",
+        "answer": "Intelligent-Tiering. It has no fee for reading."
+      }
+    ],
+    "remember": "Check the time to get data back before the price. An archive that takes 12 hours cannot serve a website."
+  },
+  {
+    "id": "data-transfer-cost",
+    "tasks": {
+      "clf": [
+        "4.1"
+      ],
+      "saa": [
+        "4.4"
+      ],
+      "sap": [
+        "3.2"
+      ]
+    },
+    "title": "What data transfer costs",
+    "summary": "Data in is free. Data out costs money, and so does moving it between zones and Regions.",
+    "figure": {
+      "kind": "scale",
+      "caption": "From free to expensive",
+      "measure": "Price per gigabyte",
+      "steps": [
+        {
+          "label": "Into AWS from the internet",
+          "note": "Free",
+          "level": 0
+        },
+        {
+          "label": "Within one zone",
+          "note": "Free with private addresses",
+          "level": 0
+        },
+        {
+          "label": "Between zones",
+          "note": "A little, in both directions",
+          "level": 1
+        },
+        {
+          "label": "Between Regions",
+          "note": "More",
+          "level": 2
+        },
+        {
+          "label": "Out to the internet",
+          "note": "The most",
+          "level": 9
+        }
+      ]
+    },
+    "example": {
+      "situation": "A busy app has its servers in zone A and its database in zone B. They exchange 50 TB per month.",
+      "solution": "Traffic between zones costs about 0.01 US dollars per GB in each direction, so this is about 1,000 dollars per month. Let each server read from a replica in its own zone. Do not give up the second zone to save this money."
+    },
+    "terms": [
+      {
+        "term": "Egress",
+        "meaning": "Data that leaves. This is where the bill comes from."
+      },
+      {
+        "term": "Traffic between zones",
+        "meaning": "Charged on both sides. High availability is worth it, but chatty apps can cost a lot."
+      },
+      {
+        "term": "NAT gateway",
+        "meaning": "Costs per hour and per gigabyte. Often a surprise on the bill."
+      },
+      {
+        "term": "Gateway endpoint",
+        "meaning": "A free path to S3 and DynamoDB that avoids the NAT gateway."
+      },
+      {
+        "term": "Interface endpoint",
+        "meaning": "A private path to other services, with a price per hour and per gigabyte."
+      },
+      {
+        "term": "CloudFront",
+        "meaning": "Data from AWS to CloudFront is free, and caching means fewer reads from the origin."
+      },
+      {
+        "term": "Direct Connect",
+        "meaning": "Lower price per gigabyte out, for large and steady amounts."
+      },
+      {
+        "term": "Peering or Transit Gateway",
+        "meaning": "Peering has no price per hour. Transit Gateway charges for each connection and gigabyte."
+      }
+    ],
+    "services": [
+      {
+        "service": "natgateway",
+        "role": "Watch the price per gigabyte."
+      },
+      {
+        "service": "privatelink",
+        "role": "Endpoints instead of a NAT gateway."
+      },
+      {
+        "service": "cloudfront",
+        "role": "Cheaper delivery to users."
+      },
+      {
+        "service": "directconnect",
+        "role": "For large, steady transfer."
+      },
+      {
+        "service": "vpcpeering",
+        "role": "The cheapest link between two VPCs."
+      },
+      {
+        "service": "cur",
+        "role": "Shows transfer in detail."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Private servers send terabytes to S3 in the same Region, and the NAT gateway bill is high. What do you change?",
+        "answer": "Add a gateway endpoint for S3. It is free, and the traffic no longer passes the NAT gateway."
+      },
+      {
+        "question": "A site sends large videos worldwide straight from S3. How do you lower the cost?",
+        "answer": "Put CloudFront in front. It caches the videos and reads less from S3."
+      }
+    ],
+    "remember": "S3 or DynamoDB through a NAT gateway is the classic waste. The answer is a gateway endpoint."
+  },
+  {
+    "id": "cost-visibility",
+    "tasks": {
+      "clf": [
+        "4.2"
+      ],
+      "saa": [
+        "4.1"
+      ],
+      "sap": [
+        "3.3"
+      ]
+    },
+    "title": "Seeing and sharing the bill",
+    "summary": "You cannot lower a cost that nobody owns. Label it, watch it, and send each team its part.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Which tool, and when",
+      "columns": [
+        "Question it answers"
+      ],
+      "rows": [
+        {
+          "label": "Pricing Calculator",
+          "cells": [
+            "What will it cost?"
+          ]
+        },
+        {
+          "label": "Cost Explorer",
+          "cells": [
+            "What did we spend, and why?"
+          ]
+        },
+        {
+          "label": "Budgets",
+          "cells": [
+            "Are we going over?"
+          ]
+        },
+        {
+          "label": "Anomaly Detection",
+          "cells": [
+            "Did something strange happen?"
+          ]
+        },
+        {
+          "label": "Cost and Usage Report",
+          "cells": [
+            "What is every single line?"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "The bill rose by 30% in March, and four teams each say that it was not them.",
+      "solution": "Group Cost Explorer by the team tag, then by service. The rise is in one team, in data transfer, and it started on March 9. A budget per team would have sent them an email on March 12."
+    },
+    "terms": [
+      {
+        "term": "Consolidated billing",
+        "meaning": "One bill for all accounts. Together they reach volume discounts sooner."
+      },
+      {
+        "term": "Shared discounts",
+        "meaning": "Savings Plans and Reserved Instances of one account can also help the others."
+      },
+      {
+        "term": "Cost allocation tag",
+        "meaning": "A label such as team or project. You must turn it on before it shows in reports."
+      },
+      {
+        "term": "Tag policy",
+        "meaning": "Rules for how tags must be written in the whole organization."
+      },
+      {
+        "term": "Cost category",
+        "meaning": "Groups costs by your own rules, for example by department."
+      },
+      {
+        "term": "Showback and chargeback",
+        "meaning": "Showback tells a team what it used. Chargeback makes it pay."
+      },
+      {
+        "term": "Budget action",
+        "meaning": "Does something when a limit is passed, such as stopping instances."
+      },
+      {
+        "term": "Forecast",
+        "meaning": "A guess about the coming months, based on the past."
+      }
+    ],
+    "services": [
+      {
+        "service": "costexplorer",
+        "role": "Charts, forecasts and recommendations."
+      },
+      {
+        "service": "budgets",
+        "role": "Alerts and actions."
+      },
+      {
+        "service": "cur",
+        "role": "Every detail, for your own analysis."
+      },
+      {
+        "service": "organizations",
+        "role": "One bill and shared discounts."
+      },
+      {
+        "service": "computeoptimizer",
+        "role": "Finds the wrong sizes."
+      },
+      {
+        "service": "config",
+        "role": "Finds resources without tags."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Finance wants an email when spending will probably pass 1,000 dollars this month. Which tool?",
+        "answer": "AWS Budgets, with an alert on the forecast."
+      },
+      {
+        "question": "The tags exist, but Cost Explorer does not show them. Why?",
+        "answer": "They are not activated as cost allocation tags. They also do not work for the past by default."
+      }
+    ],
+    "remember": "Calculator before, Budgets during, Cost Explorer after."
+  }
+]

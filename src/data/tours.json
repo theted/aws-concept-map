@@ -809,5 +809,367 @@
       }
     ],
     "watchOut": "Prefer a ready-made AI service over training a model whenever the task is common. Least operational effort is the phrase to look for."
+  },
+  {
+    "id": "train-a-model",
+    "title": "From raw data to a monitored model",
+    "goal": "data",
+    "summary": "The machine learning lifecycle: prepare data, train, deploy, watch and train again.",
+    "steps": [
+      {
+        "service": "s3",
+        "text": "Years of sales records land in S3, the usual home for training data."
+      },
+      {
+        "service": "glue",
+        "text": "Glue cleans and joins the records. DataBrew does the same visually, for people who do not code."
+      },
+      {
+        "service": "sagemaker",
+        "text": "You split the data in three: most of it trains the model, some tunes it, and some is kept back for a fair final test. SageMaker AI runs the training."
+      },
+      {
+        "service": "lambda",
+        "text": "The approved model runs on an endpoint, and a Lambda function asks it for predictions."
+      },
+      {
+        "service": "cloudwatch",
+        "links": [
+          "sagemaker"
+        ],
+        "text": "CloudWatch tracks latency and errors. Custom metrics compare live data with the training data to reveal drift."
+      },
+      {
+        "service": "eventbridge",
+        "text": "When an alarm reports drift, EventBridge starts the training again with newer data. This loop is the core of MLOps."
+      }
+    ],
+    "watchOut": "A model does not fail loudly. Its accuracy fades as the world changes, so plan monitoring and retraining from the start."
+  },
+  {
+    "id": "call-insights",
+    "title": "Learn from support calls",
+    "goal": "data",
+    "summary": "Five ready-made AI services turn recordings into a dashboard. Nobody trains a model.",
+    "steps": [
+      {
+        "service": "s3",
+        "text": "Every call recording is saved in S3."
+      },
+      {
+        "service": "transcribe",
+        "text": "Transcribe turns the speech into text, marks who said what and can remove personal data."
+      },
+      {
+        "service": "translate",
+        "text": "Translate brings all transcripts into one language."
+      },
+      {
+        "service": "comprehend",
+        "text": "Comprehend scores the sentiment and picks out names of products and places."
+      },
+      {
+        "service": "bedrock",
+        "links": [
+          "translate"
+        ],
+        "text": "A foundation model in Bedrock writes a short summary and lists what was promised to the customer."
+      },
+      {
+        "service": "quicksight",
+        "links": [
+          "comprehend",
+          "bedrock"
+        ],
+        "text": "Managers follow the trends on a dashboard and ask questions about them in plain language."
+      }
+    ],
+    "watchOut": "Use the ready-made service when one fits the task. Train your own model only when none of them is good enough for your data."
+  },
+  {
+    "id": "agent-in-production",
+    "title": "An AI agent that gets work done",
+    "goal": "data",
+    "summary": "A support agent that looks up orders and issues refunds, from first draft to production.",
+    "steps": [
+      {
+        "service": "kiro",
+        "text": "A developer describes the agent, and Kiro drafts the specification, the code and the tests."
+      },
+      {
+        "service": "strands",
+        "text": "In code, Strands Agents ties together a model, a system prompt and a list of tools."
+      },
+      {
+        "service": "bedrock",
+        "text": "For every request, a model in Bedrock decides which step comes next."
+      },
+      {
+        "service": "agentcore",
+        "links": [
+          "strands",
+          "bedrock"
+        ],
+        "text": "AgentCore Runtime hosts the agent and keeps each user's session apart. Memory carries context over to the next visit."
+      },
+      {
+        "service": "lambda",
+        "text": "AgentCore Gateway offers existing functions and APIs as tools, using the Model Context Protocol (MCP)."
+      },
+      {
+        "service": "dynamodb",
+        "text": "The refund function looks up the order and records the refund."
+      },
+      {
+        "service": "cloudwatch",
+        "links": [
+          "agentcore"
+        ],
+        "text": "Every step and tool call is traced, so you can see why the agent acted as it did."
+      }
+    ],
+    "watchOut": "An instruction in the prompt is not a control, because a model can be talked out of it. Policy in AgentCore checks each tool call against fixed rules, outside the model."
+  },
+  {
+    "id": "secure-genai",
+    "title": "Lock down a generative AI app",
+    "goal": "security",
+    "summary": "Who may call the model, what may go in and out, and how you prove it later.",
+    "steps": [
+      {
+        "service": "iam",
+        "text": "The app gets a role that may call one approved model and nothing else."
+      },
+      {
+        "service": "lambda",
+        "text": "The app runs with that role. It treats whatever users type as data, never as instructions."
+      },
+      {
+        "service": "privatelink",
+        "text": "Calls to the model leave through an interface endpoint, so prompts never cross the internet."
+      },
+      {
+        "service": "bedrock",
+        "text": "Guardrails check the input for prompt attacks and the output for harmful content and personal data."
+      },
+      {
+        "service": "s3",
+        "text": "Source documents and the log of prompts and answers are kept in S3."
+      },
+      {
+        "service": "macie",
+        "text": "Macie looks for personal data in those buckets, before a model can repeat it to someone."
+      },
+      {
+        "service": "kms",
+        "links": [
+          "s3",
+          "bedrock"
+        ],
+        "text": "Keys you control encrypt the documents, the logs and any custom model."
+      },
+      {
+        "service": "cloudtrail",
+        "links": [
+          "bedrock"
+        ],
+        "text": "CloudTrail records who called which model and when."
+      }
+    ],
+    "watchOut": "CloudTrail does not keep the text of prompts and answers. Model invocation logging does, and it is off until you turn it on."
+  },
+  {
+    "id": "nightly-pipeline",
+    "title": "A nightly pipeline that asks for help",
+    "goal": "data",
+    "summary": "Copy changes from a database, clean them, load the warehouse, and tell someone if it fails.",
+    "steps": [
+      {
+        "service": "dms",
+        "text": "During the day, DMS reads changes from the log of the order database, so the database hardly notices."
+      },
+      {
+        "service": "s3",
+        "text": "The changes land in S3 as raw files. They stay there, so each later step can run again."
+      },
+      {
+        "service": "eventbridge",
+        "links": [],
+        "text": "At 2:00 a schedule in EventBridge starts the night run."
+      },
+      {
+        "service": "stepfunctions",
+        "text": "Step Functions keeps the order of the steps. Each one gets three tries, with longer pauses in between."
+      },
+      {
+        "service": "glue",
+        "links": [
+          "stepfunctions",
+          "s3"
+        ],
+        "text": "A Glue job joins and cleans the new files. Its bookmark skips those of yesterday, and Data Quality checks the result."
+      },
+      {
+        "service": "redshift",
+        "links": [
+          "glue",
+          "s3"
+        ],
+        "text": "COPY loads the clean Parquet files from S3 into Redshift, in parallel."
+      },
+      {
+        "service": "quicksight",
+        "text": "At 6:00 the dashboards show the new numbers."
+      },
+      {
+        "service": "sns",
+        "links": [
+          "stepfunctions"
+        ],
+        "text": "If a step fails three times, SNS tells the person on duty which one it was."
+      }
+    ],
+    "watchOut": "Make each step safe to run twice. After a failure at night, the fix should be \"run it again\", not \"first find out what was half done\"."
+  },
+  {
+    "id": "live-counts",
+    "title": "Numbers that are right now",
+    "goal": "data",
+    "summary": "Bikes report their position, and a map shows free bikes per district a second later.",
+    "steps": [
+      {
+        "service": "iotcore",
+        "text": "Each bike sends its position over MQTT. IoT Core knows every bike by its certificate."
+      },
+      {
+        "service": "kinesis",
+        "text": "A rule puts the messages in a stream. The bike ID is the partition key, so each bike's messages stay in order."
+      },
+      {
+        "service": "flink",
+        "text": "A Flink program counts free bikes per district over the last minute, and remembers where each bike was."
+      },
+      {
+        "service": "dynamodb",
+        "text": "The counts go to a table with one item per district. The app reads it in milliseconds."
+      },
+      {
+        "service": "firehose",
+        "links": [
+          "kinesis"
+        ],
+        "text": "At the same time, Data Firehose reads the same stream."
+      },
+      {
+        "service": "s3",
+        "text": "It stores all positions as Parquet, for questions that nobody has thought of yet."
+      },
+      {
+        "service": "athena",
+        "text": "A planner asks with SQL where bikes were missing last month."
+      },
+      {
+        "service": "cloudwatch",
+        "links": [
+          "flink"
+        ],
+        "text": "An alarm watches how far the Flink program is behind the stream."
+      }
+    ],
+    "watchOut": "Do you really need it live? If people look at the numbers once a day, a nightly job gives the same answer for much less money and work."
+  },
+  {
+    "id": "data-products",
+    "title": "Share data between teams",
+    "goal": "security",
+    "summary": "One team offers its data, another finds it, and nobody copies a file.",
+    "steps": [
+      {
+        "service": "s3",
+        "text": "The logistics team keeps its delivery data in S3, in its own account."
+      },
+      {
+        "service": "macie",
+        "text": "Before anyone else sees it, Macie looks for personal data. It finds phone numbers in one column."
+      },
+      {
+        "service": "glue",
+        "links": [
+          "s3"
+        ],
+        "text": "A crawler describes the tables in the Glue Data Catalog."
+      },
+      {
+        "service": "lakeformation",
+        "text": "Lake Formation takes over the permissions, and hides the column with phone numbers."
+      },
+      {
+        "service": "unifiedstudio",
+        "text": "The team publishes the table in SageMaker Catalog, with a description and an owner. Marketing finds it and asks for access."
+      },
+      {
+        "service": "athena",
+        "links": [
+          "unifiedstudio",
+          "lakeformation"
+        ],
+        "text": "After the approval, marketing queries the live table. The hidden column does not appear."
+      },
+      {
+        "service": "cloudtrail",
+        "links": [
+          "s3"
+        ],
+        "text": "CloudTrail records who read what, for the next audit."
+      }
+    ],
+    "watchOut": "If roles can still read the bucket directly, they pass around Lake Formation. Remove that access first."
+  },
+  {
+    "id": "retrain-model",
+    "title": "A model that renews itself",
+    "goal": "data",
+    "summary": "New data starts a training run, and a better model reaches users in small steps.",
+    "steps": [
+      {
+        "service": "s3",
+        "text": "Each week, new examples with the right answers arrive in S3."
+      },
+      {
+        "service": "eventbridge",
+        "text": "EventBridge notices them and starts the pipeline."
+      },
+      {
+        "service": "sagemaker",
+        "text": "SageMaker Pipelines prepares the data, trains a model and compares it with the live one. If it is not better, the story ends here."
+      },
+      {
+        "service": "ecr",
+        "text": "Training and serving use the same container image from ECR."
+      },
+      {
+        "service": "codepipeline",
+        "links": [
+          "sagemaker"
+        ],
+        "text": "A person approves the new version in the Model Registry. CodePipeline takes over the release."
+      },
+      {
+        "service": "cloudformation",
+        "text": "It updates the endpoint from a template, with 10% of the traffic first."
+      },
+      {
+        "service": "cloudwatch",
+        "links": [
+          "sagemaker"
+        ],
+        "text": "CloudWatch watches errors and speed. If an alarm goes off, all traffic goes back to the old model."
+      },
+      {
+        "service": "sns",
+        "text": "The team gets a message with the result, good or bad."
+      }
+    ],
+    "watchOut": "Automatic training repeats mistakes automatically too. Always compare with the live model, on data that neither has seen."
   }
 ]

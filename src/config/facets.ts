@@ -1,4 +1,4 @@
-import type { Management, Mode, QuestionGoal, Scope, TourGoal } from '../types';
+import type { ConceptTheme, Management, Mode, QuestionGoal, Scope, TourGoal } from '../types';
 
 /** Labels for the enumerated facts about services, stories and questions. */
 
@@ -31,6 +31,20 @@ export const TOUR_GOALS: Readonly<Record<TourGoal, string>> = {
   move: 'Migrate and save',
 };
 
+export const CONCEPT_THEMES: Readonly<Record<ConceptTheme, FacetMeta>> = {
+  cloud: { label: 'Cloud basics', blurb: 'Why the cloud, where it runs and how to move there' },
+  security: { label: 'Security and governance', blurb: 'Who may do what, encryption and proof' },
+  network: { label: 'Networking', blurb: 'Private networks, connections, DNS and the edge' },
+  resilience: { label: 'Resilience and scaling', blurb: 'Surviving failure and growing with demand' },
+  data: { label: 'Compute, storage and data', blurb: 'Choosing what runs your code and keeps your data' },
+  pipelines: { label: 'Data engineering', blurb: 'Pipelines, lakes and warehouses, and data you can trust' },
+  cost: { label: 'Cost', blurb: 'What you pay for, and how to pay less' },
+  delivery: { label: 'Build and operate', blurb: 'Releasing, watching and repairing systems' },
+  ml: { label: 'Machine learning', blurb: 'How models learn, and how to judge them' },
+  mlops: { label: 'Models in production', blurb: 'Serving, releasing, watching and protecting models' },
+  genai: { label: 'Generative AI', blurb: 'Foundation models, prompts, RAG and agents' },
+};
+
 export const QUESTION_GOALS: Readonly<Record<QuestionGoal, string>> = {
   secure: 'Security',
   resilient: 'Resilience',
@@ -41,6 +55,7 @@ export const QUESTION_GOALS: Readonly<Record<QuestionGoal, string>> = {
 
 export const MODES: Readonly<Record<Mode, string>> = {
   explore: 'Explore',
+  concepts: 'Concepts',
   stories: 'Stories',
   compare: 'Compare',
   practice: 'Practice',

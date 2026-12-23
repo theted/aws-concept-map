@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORY_IDS } from '../config/categories';
 import { RELATION_TYPE_IDS } from '../config/relations';
 import { MANAGEMENT, QUESTION_GOALS, SCOPES, TOUR_GOALS } from '../config/facets';
-import { comparisons, connections, exams, questions, services, tours } from '.';
+import { comparisons, concepts, connections, exams, questions, services, tours } from '.';
+import { examTask } from './concepts';
 import iconMap from '../../scripts/icon-map.json';
 import sprite from '../assets/aws-icons.svg?raw';
 
@@ -21,6 +22,7 @@ describe('services/*.json', () => {
     expect(s.name.trim()).not.toBe('');
     expect(s.fullName.trim()).not.toBe('');
     expect(s.summary.trim()).not.toBe('');
+    expect(s.example.trim()).not.toBe('');
     expect(s.extendedDescription.trim()).not.toBe('');
     expect(s.keyPoints.length).toBeGreaterThanOrEqual(1);
     expect(s.pickWhen.trim()).not.toBe('');
@@ -104,6 +106,65 @@ describe('comparisons.json', () => {
     expect(new Set(compared).size).toBe(compared.length);
     compared.forEach((id) => expect(services[id], `unknown service: ${id}`).toBeDefined());
     comparison.clues.forEach(({ service }) => expect(compared).toContain(service));
+  });
+});
+
+describe('concepts/*.json', () => {
+  it('has unique ids', () => {
+    const conceptIds = concepts.map(({ id }) => id);
+    expect(new Set(conceptIds).size).toBe(conceptIds.length);
+  });
+
+  it.each(concepts.map((c) => [c.id, c] as const))('%s is complete and points at real services', (_, concept) => {
+    expect(concept.terms.length).toBeGreaterThanOrEqual(5);
+    expect(concept.checks.length).toBeGreaterThanOrEqual(2);
+    expect(concept.remember.trim()).not.toBe('');
+    expect(concept.example.situation.trim()).not.toBe('');
+    expect(concept.example.solution.trim()).not.toBe('');
+    const shown = concept.services.map(({ service }) => service);
+    expect(new Set(shown).size).toBe(shown.length);
+    shown.forEach((id) => expect(services[id], `unknown service: ${id}`).toBeDefined());
+  });
+
+  it.each(concepts.map((c) => [c.id, c.figure] as const))('%s has a figure that can be drawn', (_, figure) => {
+    expect(figure.caption.trim()).not.toBe('');
+    switch (figure.kind) {
+      case 'flow':
+        expect(figure.steps.length).toBeGreaterThanOrEqual(3);
+        figure.steps.forEach(({ service }) => service && expect(services[service], `unknown service: ${service}`).toBeDefined());
+        break;
+      case 'scale':
+        // At least one bar needs a length, since the longest one sets the scale.
+        expect(Math.max(...figure.steps.map(({ level }) => level))).toBeGreaterThan(0);
+        break;
+      case 'nest':
+        expect(figure.layers.length).toBeGreaterThanOrEqual(2);
+        break;
+      case 'split':
+        expect(figure.sides).toHaveLength(2);
+        break;
+      case 'grid':
+        figure.rows.forEach(({ cells }) => expect(cells).toHaveLength(figure.columns.length));
+        figure.mark?.forEach((text) => expect(figure.rows.flatMap(({ cells }) => cells)).toContain(text));
+        break;
+    }
+  });
+
+  const withJson = concepts.filter(({ snippet }) => snippet?.language.startsWith('JSON'));
+  it.each(withJson.map((c) => [c.id, c.snippet!.code] as const))('%s shows JSON that parses', (_, code) => {
+    // Some snippets are a part of a larger document: properties without the braces around them.
+    expect(() => JSON.parse(code.startsWith('{') ? code : `{${code}}`)).not.toThrow();
+  });
+
+  it.each(exams.map((e) => [e.id, e] as const))('covers every task statement of %s, and names no others', (id, exam) => {
+    const inGuide = exam.domains.flatMap(({ tasks }, d) => Array.from({ length: tasks }, (_, t) => `${d + 1}.${t + 1}`));
+    const covered = new Set(concepts.flatMap(({ tasks }) => tasks[id] ?? []));
+    expect([...covered].sort()).toEqual(inGuide);
+  });
+
+  it.each(exams.map((e) => [e.id, e] as const))('gives every domain of %s something to list', (id, exam) => {
+    const listed = new Set(concepts.map((concept) => examTask(concept, id)?.domain));
+    exam.domains.forEach((_, domain) => expect(listed).toContain(domain));
   });
 });
 

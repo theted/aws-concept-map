@@ -1,0 +1,2301 @@
+[
+  {
+    "id": "data-pipelines",
+    "tasks": {
+      "clf": [
+        "3.7"
+      ],
+      "saa": [
+        "3.5"
+      ],
+      "sap": [
+        "1.1",
+        "1.5"
+      ],
+      "dea": [
+        "1.2",
+        "1.1"
+      ]
+    },
+    "title": "From raw data to answers",
+    "summary": "Collect data, store it cheaply, shape it, and let people ask questions. Each step can be replaced on its own.",
+    "figure": {
+      "kind": "flow",
+      "caption": "A common pipeline",
+      "steps": [
+        {
+          "label": "Collect",
+          "note": "Streams or files",
+          "service": "firehose"
+        },
+        {
+          "label": "Store",
+          "note": "Raw data in a data lake",
+          "service": "s3"
+        },
+        {
+          "label": "Shape",
+          "note": "Clean it and change the format",
+          "service": "glue"
+        },
+        {
+          "label": "Ask",
+          "note": "SQL on the files",
+          "service": "athena"
+        },
+        {
+          "label": "Show",
+          "note": "Charts for everyone",
+          "service": "quicksight"
+        }
+      ]
+    },
+    "example": {
+      "situation": "A bike rental company wants to know every morning where bikes are missing.",
+      "solution": "Bikes send their position through Data Firehose to S3. At 4:00 a Glue job turns the raw files into one clean table. Athena counts the bikes per district, and a QuickSight page shows the map at 6:00."
+    },
+    "terms": [
+      {
+        "term": "Batch and streaming",
+        "meaning": "Batch handles data in groups, for example at night. Streaming handles it as it arrives."
+      },
+      {
+        "term": "Extract, transform, load (ETL)",
+        "meaning": "Take data out, change it, and put it where it is needed."
+      },
+      {
+        "term": "Data lake",
+        "meaning": "All data in its original form, cheap, in S3."
+      },
+      {
+        "term": "Data warehouse",
+        "meaning": "Clean, structured data for fast reports. Redshift is one."
+      },
+      {
+        "term": "Lakehouse",
+        "meaning": "The two together: a warehouse that also reads the lake, often with open table formats such as Apache Iceberg."
+      },
+      {
+        "term": "Data catalog",
+        "meaning": "A list of which data exists and what its columns mean."
+      },
+      {
+        "term": "Columnar format",
+        "meaning": "Files such as Parquet that store by column. Queries read less, so they are faster and cheaper."
+      },
+      {
+        "term": "Partitioning",
+        "meaning": "Splitting files by date or country, so that a query can skip most of them."
+      },
+      {
+        "term": "Shard",
+        "meaning": "One lane of a stream. More shards mean more speed."
+      }
+    ],
+    "services": [
+      {
+        "service": "s3",
+        "role": "The data lake."
+      },
+      {
+        "service": "glue",
+        "role": "ETL and the data catalog."
+      },
+      {
+        "service": "athena",
+        "role": "SQL on files. You pay for the data that it reads."
+      },
+      {
+        "service": "redshift",
+        "role": "The warehouse."
+      },
+      {
+        "service": "kinesis",
+        "role": "Streams with your own readers."
+      },
+      {
+        "service": "firehose",
+        "role": "Delivers a stream to storage without code."
+      },
+      {
+        "service": "emr",
+        "role": "Spark for very large jobs."
+      },
+      {
+        "service": "lakeformation",
+        "role": "Permissions for the data lake."
+      },
+      {
+        "service": "quicksight",
+        "role": "Dashboards."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Athena queries on CSV files are slow and expensive. What are two fixes?",
+        "answer": "Change the files to Parquet and partition them, for example by date."
+      },
+      {
+        "question": "Sensor data must be in S3 within minutes, and nobody wants to write code. Which service?",
+        "answer": "Data Firehose. Kinesis Data Streams would need a reader that you write."
+      }
+    ],
+    "remember": "Data Streams keeps data for your own readers. Data Firehose just delivers it."
+  },
+  {
+    "id": "ingestion",
+    "tasks": {
+      "dea": [
+        "1.1"
+      ],
+      "mla": [
+        "1.1"
+      ]
+    },
+    "title": "Getting data in",
+    "summary": "Ask two questions: how soon is the data needed, and does it come to you or do you fetch it?",
+    "figure": {
+      "kind": "grid",
+      "caption": "Which door for which data",
+      "columns": [
+        "Arrives as",
+        "Comes in through"
+      ],
+      "rows": [
+        {
+          "label": "Clicks and sensors",
+          "cells": [
+            "A constant stream",
+            "Kinesis or MSK"
+          ]
+        },
+        {
+          "label": "Database changes",
+          "cells": [
+            "A change log",
+            "DMS"
+          ]
+        },
+        {
+          "label": "SaaS products",
+          "cells": [
+            "An API",
+            "AppFlow"
+          ]
+        },
+        {
+          "label": "Partner files",
+          "cells": [
+            "SFTP uploads",
+            "Transfer Family"
+          ]
+        },
+        {
+          "label": "File servers",
+          "cells": [
+            "Folders",
+            "DataSync"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A shop wants yesterday's orders from its PostgreSQL database in the data lake. It also wants to notice failed payments within a minute.",
+      "solution": "Use two routes. DMS copies changed orders to S3. The payment app writes each event to a Kinesis stream, and a Lambda function raises the alarm. One route for both would be either too slow or too expensive."
+    },
+    "terms": [
+      {
+        "term": "Batch",
+        "meaning": "Load a group of records at set times. Simple and cheap, but hours old."
+      },
+      {
+        "term": "Streaming",
+        "meaning": "Handle each record within seconds."
+      },
+      {
+        "term": "Micro-batch",
+        "meaning": "Small groups every minute or so. Data Firehose works this way."
+      },
+      {
+        "term": "Change data capture (CDC)",
+        "meaning": "Read only what changed in a database, from its log. DMS and DynamoDB Streams do this."
+      },
+      {
+        "term": "Incremental load",
+        "meaning": "Take only what is new. Glue job bookmarks remember where the last run stopped."
+      },
+      {
+        "term": "Event trigger",
+        "meaning": "Start when a file arrives, with S3 Event Notifications or EventBridge. A schedule waits for the clock."
+      },
+      {
+        "term": "Throttling",
+        "meaning": "The other side refuses extra requests. Retry with growing pauses, and spread the keys."
+      },
+      {
+        "term": "Idempotent",
+        "meaning": "Running it twice gives the same result. Most pipelines deliver some records twice."
+      },
+      {
+        "term": "Allowlist",
+        "meaning": "The IP addresses that a source lets in. A NAT gateway gives your jobs one fixed address."
+      }
+    ],
+    "services": [
+      {
+        "service": "kinesis",
+        "role": "Streams that your own readers process."
+      },
+      {
+        "service": "msk",
+        "role": "Streams for applications that use Kafka."
+      },
+      {
+        "service": "firehose",
+        "role": "Delivers a stream to storage without code."
+      },
+      {
+        "service": "dms",
+        "role": "Copies databases, and then their changes."
+      },
+      {
+        "service": "appflow",
+        "role": "Fetches data from SaaS products."
+      },
+      {
+        "service": "transferfamily",
+        "role": "Receives files from partners over SFTP."
+      },
+      {
+        "service": "eventbridge",
+        "role": "Starts jobs on a schedule or an event."
+      },
+      {
+        "service": "glue",
+        "role": "Reads files and databases in batches."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A nightly job reads the whole orders table and takes longer every week. What do you change?",
+        "answer": "Load only what changed: change data capture with DMS, or job bookmarks in Glue."
+      },
+      {
+        "question": "Files arrive at random times, but the job runs every hour. How do you start sooner without wasted runs?",
+        "answer": "Let the arrival start it. S3 sends an event to EventBridge, and EventBridge starts the job."
+      }
+    ],
+    "remember": "Choose streaming only when someone acts on the data within minutes. Batch is simpler and cheaper."
+  },
+  {
+    "id": "stream-processing",
+    "tasks": {
+      "dea": [
+        "1.1",
+        "1.2"
+      ],
+      "mla": [
+        "1.2",
+        "1.1"
+      ]
+    },
+    "title": "Working on a stream",
+    "summary": "A stream never ends. So you calculate over windows of time, and remember how far you have read.",
+    "figure": {
+      "kind": "flow",
+      "caption": "One record through a stream",
+      "steps": [
+        {
+          "label": "A producer sends it",
+          "note": "With a partition key"
+        },
+        {
+          "label": "A shard stores it",
+          "note": "In order, per key",
+          "service": "kinesis"
+        },
+        {
+          "label": "A window counts it",
+          "note": "For example per minute",
+          "service": "flink"
+        },
+        {
+          "label": "The result is used",
+          "note": "An alarm or a table",
+          "service": "dynamodb"
+        }
+      ]
+    },
+    "example": {
+      "situation": "A taxi app sends 4,000 location updates per second, each about 500 bytes. How many shards does the stream need?",
+      "solution": "A shard takes 1 MB or 1,000 records per second. The size is 2 MB per second, which needs 2 shards. The count is 4,000 per second, which needs 4. The higher number wins: 4 shards, or on-demand mode if traffic varies."
+    },
+    "snippet": {
+      "caption": "Cards used 5 times within 10 minutes",
+      "language": "Flink SQL",
+      "code": "SELECT card_id, window_end, COUNT(*) AS payments\nFROM TABLE(HOP(\n  TABLE payments, DESCRIPTOR(paid_at),\n  INTERVAL '1' MINUTE, INTERVAL '10' MINUTES))\nGROUP BY card_id, window_start, window_end\nHAVING COUNT(*) >= 5;"
+    },
+    "terms": [
+      {
+        "term": "Partition key",
+        "meaning": "Decides the shard. Records with the same key stay in order."
+      },
+      {
+        "term": "Hot shard",
+        "meaning": "One key gets most of the traffic. Choose a key with many different values."
+      },
+      {
+        "term": "Tumbling window",
+        "meaning": "Fixed blocks that do not overlap, such as every 5 minutes."
+      },
+      {
+        "term": "Sliding window",
+        "meaning": "A window that moves along, such as the last 5 minutes at any moment."
+      },
+      {
+        "term": "Session window",
+        "meaning": "Groups activity until a user has been quiet for a while."
+      },
+      {
+        "term": "Stateless and stateful",
+        "meaning": "Stateless looks at one record alone. Stateful needs earlier ones, such as a count."
+      },
+      {
+        "term": "Watermark",
+        "meaning": "Says how long to wait for records that arrive late."
+      },
+      {
+        "term": "Replay",
+        "meaning": "Read old records again. Kinesis keeps them for 24 hours by default, and up to 365 days."
+      },
+      {
+        "term": "Fan-out",
+        "meaning": "Several consumers read one stream. Enhanced fan-out gives each its own 2 MB per second per shard."
+      },
+      {
+        "term": "Poison record",
+        "meaning": "One bad record that blocks a shard. Let Lambda split the batch and send failures aside."
+      }
+    ],
+    "services": [
+      {
+        "service": "kinesis",
+        "role": "Keeps the stream in order, per shard."
+      },
+      {
+        "service": "flink",
+        "role": "Counts, joins and compares over time windows."
+      },
+      {
+        "service": "lambda",
+        "role": "Handles each batch of records with a little code."
+      },
+      {
+        "service": "msk",
+        "role": "The same idea with Kafka."
+      },
+      {
+        "service": "firehose",
+        "role": "Only delivers, without replay."
+      },
+      {
+        "service": "dynamodb",
+        "role": "Streams its own changes, and stores results."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Raise an alarm when a card is used 5 times within 10 minutes. Lambda or Flink?",
+        "answer": "Flink. It remembers each card over a sliding window. Lambda sees one batch at a time and can only add up simple, fixed windows."
+      },
+      {
+        "question": "A consumer had a bug for three hours. Is the data lost?",
+        "answer": "No, as long as the stream keeps it long enough. Fix the code, and read again from the moment the bug started."
+      }
+    ],
+    "remember": "SQS forgets a message once it is handled. A stream keeps it, so you can read it again."
+  },
+  {
+    "id": "transform-tools",
+    "tasks": {
+      "dea": [
+        "1.2",
+        "3.1"
+      ],
+      "mla": [
+        "1.2"
+      ]
+    },
+    "title": "Choosing a tool to transform data",
+    "summary": "The tools do the same work. They differ in how much data they suit, and how much you must look after.",
+    "figure": {
+      "kind": "scale",
+      "caption": "From small to large jobs",
+      "measure": "How much data it suits",
+      "steps": [
+        {
+          "label": "Lambda",
+          "note": "Small files, up to 30 minutes",
+          "level": 1
+        },
+        {
+          "label": "Glue DataBrew",
+          "note": "Cleaning by clicking, without code",
+          "level": 2
+        },
+        {
+          "label": "Glue jobs",
+          "note": "Spark without servers",
+          "level": 4
+        },
+        {
+          "label": "EMR",
+          "note": "Spark and Hadoop, with full control",
+          "level": 5
+        }
+      ]
+    },
+    "example": {
+      "situation": "Every night, 200 GB of CSV must become Parquet. Nobody on the team manages servers.",
+      "solution": "One Glue job reads the CSV and writes Parquet, partitioned by date. With 10 DPUs for 30 minutes it uses 5 DPU-hours. At 0.44 US dollars per DPU-hour, a common US price, that is about 2.20 dollars per night."
+    },
+    "snippet": {
+      "caption": "Read a table from the catalog, write Parquet by date",
+      "language": "Python, Glue job",
+      "code": "orders = glueContext.create_dynamic_frame.from_catalog(\n    database=\"shop\", table_name=\"orders_csv\",\n    transformation_ctx=\"orders\")  # job bookmark\n\nglueContext.write_dynamic_frame.from_options(\n    frame=orders, connection_type=\"s3\", format=\"parquet\",\n    connection_options={\n        \"path\": \"s3://shop-lake/orders/\",\n        \"partitionKeys\": [\"order_date\"]})"
+    },
+    "terms": [
+      {
+        "term": "ETL and ELT",
+        "meaning": "Transform before loading, or load first and transform inside the warehouse. Redshift suits ELT."
+      },
+      {
+        "term": "Apache Spark",
+        "meaning": "Splits a job over many machines and works in memory. Runs on Glue and EMR."
+      },
+      {
+        "term": "DPU",
+        "meaning": "The unit that Glue bills: 4 virtual CPUs and 16 GB of memory."
+      },
+      {
+        "term": "Flexible execution",
+        "meaning": "A cheaper class for Glue jobs that may start late."
+      },
+      {
+        "term": "JDBC and ODBC",
+        "meaning": "Standard ways to connect to a database."
+      },
+      {
+        "term": "Glue connection",
+        "meaning": "Stores the address and sign-in of a source, so that jobs can reuse them."
+      },
+      {
+        "term": "Spot task nodes",
+        "meaning": "Cheap extra capacity in EMR. They hold no data, so losing one only costs time."
+      },
+      {
+        "term": "Data API",
+        "meaning": "Lets other systems ask for results over HTTPS, for example with API Gateway and Lambda."
+      },
+      {
+        "term": "LLM in a pipeline",
+        "meaning": "Bedrock can label, summarize or pull fields out of free text as one of the steps."
+      }
+    ],
+    "services": [
+      {
+        "service": "glue",
+        "role": "Spark without servers, and DataBrew for cleaning without code."
+      },
+      {
+        "service": "emr",
+        "role": "Spark, Hive and others at scale, tuned by you."
+      },
+      {
+        "service": "lambda",
+        "role": "Small, quick changes to a file or record."
+      },
+      {
+        "service": "redshift",
+        "role": "Transforms data that is already loaded, with SQL."
+      },
+      {
+        "service": "athena",
+        "role": "Rewrites files with a single SQL statement."
+      },
+      {
+        "service": "batch",
+        "role": "Runs any container as a job."
+      },
+      {
+        "service": "bedrock",
+        "role": "Turns free text into fields."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A team runs Spark all day on terabytes, with special libraries. Glue or EMR?",
+        "answer": "EMR. It gives control over the cluster and the versions, and Spot nodes lower the price of long jobs."
+      },
+      {
+        "question": "A Glue job runs out of memory while it reads a million tiny files. What helps?",
+        "answer": "Group the small files while reading, or combine them first. Larger workers only help for a while."
+      }
+    ],
+    "remember": "Least effort: Glue. Most control: EMR. Tiny jobs: Lambda. Already in the warehouse: SQL in Redshift."
+  },
+  {
+    "id": "file-formats",
+    "tasks": {
+      "dea": [
+        "2.1",
+        "2.4",
+        "1.2"
+      ],
+      "mla": [
+        "1.1"
+      ]
+    },
+    "title": "File formats, partitions and open tables",
+    "summary": "How files are written decides how much a query must read. That sets both its speed and its price.",
+    "figure": {
+      "kind": "split",
+      "caption": "Two ways to write the same table",
+      "sides": [
+        {
+          "title": "By row: CSV, JSON, Avro",
+          "items": [
+            "Easy to add one record",
+            "Every query reads every column",
+            "Good for exchange and streams"
+          ]
+        },
+        {
+          "title": "By column: Parquet, ORC",
+          "items": [
+            "A query reads only the columns it needs",
+            "Compresses far better",
+            "Good for analysis"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A log table holds 1 TB of CSV for one year. A report needs 3 of its 30 columns, for one month.",
+      "solution": "As CSV, Athena reads the full 1 TB, for about 5 US dollars. As Parquet, partitioned by month, it opens 1 of 12 folders and 3 of 30 columns. That is under 10 GB, and about 5 cents."
+    },
+    "snippet": {
+      "caption": "Rewrite a CSV table as partitioned Parquet",
+      "language": "SQL, Athena",
+      "code": "CREATE TABLE logs_parquet\nWITH (\n  format = 'PARQUET',\n  write_compression = 'SNAPPY',\n  external_location = 's3://shop-lake/logs/',\n  partitioned_by = ARRAY['month']  -- must be the last column\n) AS\nSELECT url, status, duration_ms, month\nFROM logs_csv;"
+    },
+    "terms": [
+      {
+        "term": "Parquet and ORC",
+        "meaning": "Store values per column, with their minimum and maximum, so that a query can skip blocks."
+      },
+      {
+        "term": "Avro",
+        "meaning": "Stores rows in a compact form, together with the schema. Common in streams."
+      },
+      {
+        "term": "Partition",
+        "meaning": "A folder per value, such as month=2026-12. A query that filters on it skips the rest."
+      },
+      {
+        "term": "Too many partitions",
+        "meaning": "A folder per customer gives millions of tiny ones. Listing them takes longer than reading them."
+      },
+      {
+        "term": "Small file problem",
+        "meaning": "Thousands of tiny files slow a query down. Compaction joins them into files of 128 MB or more."
+      },
+      {
+        "term": "Partition projection",
+        "meaning": "Athena calculates the partitions from a rule, so the catalog does not have to list them."
+      },
+      {
+        "term": "Open table format",
+        "meaning": "A layer on top of the files, such as Apache Iceberg. It adds updates, deletes and safe changes to columns."
+      },
+      {
+        "term": "Time travel",
+        "meaning": "Query an Iceberg table as it was yesterday."
+      },
+      {
+        "term": "S3 Tables",
+        "meaning": "Buckets made for Iceberg tables. AWS does the compaction."
+      }
+    ],
+    "services": [
+      {
+        "service": "s3",
+        "role": "Holds the files. S3 Tables looks after Iceberg for you."
+      },
+      {
+        "service": "athena",
+        "role": "Bills for the data it reads, so the format shows on the invoice."
+      },
+      {
+        "service": "glue",
+        "role": "Converts files, and keeps their schema."
+      },
+      {
+        "service": "firehose",
+        "role": "Can write Parquet as the data arrives."
+      },
+      {
+        "service": "redshift",
+        "role": "Reads Parquet in S3 through Spectrum."
+      },
+      {
+        "service": "emr",
+        "role": "Reads and writes all of these formats."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A customer asks you to delete their data from a lake of Parquet files. What makes that easy?",
+        "answer": "An open table format such as Iceberg. It deletes single rows with SQL. With plain files you must rewrite each one."
+      },
+      {
+        "question": "Queries always filter on date, and sometimes on country. How do you partition?",
+        "answer": "By date. Add country only if each folder then still holds large files."
+      }
+    ],
+    "remember": "Columns, compression and partitions. All three make a query read less, and you pay for what it reads."
+  },
+  {
+    "id": "orchestration",
+    "tasks": {
+      "dea": [
+        "1.3",
+        "3.1"
+      ],
+      "mla": [
+        "3.3"
+      ]
+    },
+    "title": "Running steps in the right order",
+    "summary": "A pipeline is a list of steps that depend on each other. A conductor starts them, retries them and tells you when it gives up.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Which conductor",
+      "columns": [
+        "Best for",
+        "You write"
+      ],
+      "rows": [
+        {
+          "label": "Step Functions",
+          "cells": [
+            "AWS services, and least effort",
+            "A state machine"
+          ]
+        },
+        {
+          "label": "MWAA",
+          "cells": [
+            "Teams that know Airflow",
+            "Python DAGs"
+          ]
+        },
+        {
+          "label": "Glue workflows",
+          "cells": [
+            "Only Glue jobs and crawlers",
+            "Triggers"
+          ]
+        },
+        {
+          "label": "EventBridge",
+          "cells": [
+            "Starting the others",
+            "A schedule or a rule"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "Every night: catalog new files, run two Glue jobs at the same time, load Redshift and email the team. If anything fails, someone must know.",
+      "solution": "An EventBridge schedule starts a Step Functions workflow. A Parallel state runs both jobs, each with three retries. A Catch sends any failure to one SNS topic. The workflow shows which step failed, so nobody has to compare logs by time."
+    },
+    "snippet": {
+      "caption": "One step with retries and an alert. The ending .sync waits until the job is done",
+      "language": "JSON, Step Functions",
+      "code": "\"RunJob\": {\n  \"Type\": \"Task\",\n  \"Resource\": \"arn:aws:states:::glue:startJobRun.sync\",\n  \"Parameters\": { \"JobName\": \"orders-to-parquet\" },\n  \"Retry\": [{\n    \"ErrorEquals\": [\"States.TaskFailed\"],\n    \"IntervalSeconds\": 30, \"BackoffRate\": 2, \"MaxAttempts\": 3\n  }],\n  \"Catch\": [{ \"ErrorEquals\": [\"States.ALL\"], \"Next\": \"AlertTeam\" }],\n  \"Next\": \"LoadWarehouse\"\n}"
+    },
+    "terms": [
+      {
+        "term": "DAG",
+        "meaning": "A graph of steps without circles. Airflow uses it to know what runs after what."
+      },
+      {
+        "term": "Retry with backoff",
+        "meaning": "Try again after 30 seconds, then 60, then 120."
+      },
+      {
+        "term": "Catch",
+        "meaning": "What to do after the last retry has failed, such as sending an alert."
+      },
+      {
+        "term": "Parallel and Map",
+        "meaning": "Run different branches at once, or the same step for every item in a list."
+      },
+      {
+        "term": "Standard and Express",
+        "meaning": "Standard workflows run for up to a year. Express ones run up to 5 minutes, for very many events."
+      },
+      {
+        "term": "Backfill",
+        "meaning": "Run the pipeline again for past dates."
+      },
+      {
+        "term": "Callback",
+        "meaning": "The workflow waits until another system says that it is done."
+      },
+      {
+        "term": "Alert",
+        "meaning": "SNS sends one message to people and systems. SQS keeps work that must not get lost."
+      }
+    ],
+    "services": [
+      {
+        "service": "stepfunctions",
+        "role": "Connects AWS services with retries and branches."
+      },
+      {
+        "service": "mwaa",
+        "role": "Runs Apache Airflow for you."
+      },
+      {
+        "service": "eventbridge",
+        "role": "Starts pipelines by time or by event."
+      },
+      {
+        "service": "glue",
+        "role": "Has simple workflows for its own jobs."
+      },
+      {
+        "service": "lambda",
+        "role": "Does the small steps in between."
+      },
+      {
+        "service": "sns",
+        "role": "Tells the team."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A company moves 300 Airflow DAGs to AWS. What is the least work?",
+        "answer": "MWAA. It runs Airflow, so the DAGs move with few changes."
+      },
+      {
+        "question": "Step 3 of 5 sometimes fails because an API is busy. Should the whole pipeline start again?",
+        "answer": "No. Let that step retry with growing pauses, and alert a person only when it keeps failing."
+      }
+    ],
+    "remember": "EventBridge starts the work. Step Functions and MWAA follow it until it is done."
+  },
+  {
+    "id": "distributed-processing",
+    "tasks": {
+      "dea": [
+        "1.4",
+        "3.4"
+      ]
+    },
+    "title": "Splitting work over many machines",
+    "summary": "A big job gets fast when every machine has an equal share. One oversized share makes all the others wait.",
+    "figure": {
+      "kind": "flow",
+      "caption": "A Spark job",
+      "steps": [
+        {
+          "label": "Split",
+          "note": "The data is cut into partitions",
+          "service": "s3"
+        },
+        {
+          "label": "Map",
+          "note": "Each worker handles its own part",
+          "service": "emr"
+        },
+        {
+          "label": "Shuffle",
+          "note": "Rows with the same key move together"
+        },
+        {
+          "label": "Reduce",
+          "note": "Totals are made per key",
+          "service": "emr"
+        },
+        {
+          "label": "Write",
+          "note": "One file per partition",
+          "service": "s3"
+        }
+      ]
+    },
+    "example": {
+      "situation": "A job joins 2 billion sales with a list of 300 stores. Most of its time goes to moving sales between machines.",
+      "solution": "Broadcast the store list. Each worker gets a copy of the 300 rows and joins its own sales on the spot. The 2 billion rows stay where they are."
+    },
+    "terms": [
+      {
+        "term": "Partition",
+        "meaning": "The part of the data that one worker handles at a time."
+      },
+      {
+        "term": "Shuffle",
+        "meaning": "Moving rows between machines for a join or a GROUP BY. Usually the slowest part."
+      },
+      {
+        "term": "Data skew",
+        "meaning": "One key has far more rows than the rest, so one worker is busy long after the others."
+      },
+      {
+        "term": "Salting",
+        "meaning": "Add a random number to a busy key to spread it, and combine the totals afterwards."
+      },
+      {
+        "term": "Broadcast join",
+        "meaning": "Send a small table to every worker, so that the large one does not have to move."
+      },
+      {
+        "term": "Reserved concurrency",
+        "meaning": "The most copies of a Lambda function that may run at once. It protects a small database behind it."
+      },
+      {
+        "term": "Lambda memory",
+        "meaning": "More memory also brings more processor power, so a job can become both faster and cheaper."
+      },
+      {
+        "term": "Tree and graph",
+        "meaning": "In a tree each item has one parent, like folders. A graph links anything to anything, like friends."
+      },
+      {
+        "term": "Version control and tests",
+        "meaning": "Pipelines are code. Keep them in Git, test them on a small sample, and deploy them from a template."
+      }
+    ],
+    "services": [
+      {
+        "service": "emr",
+        "role": "Runs Spark on a cluster that you tune."
+      },
+      {
+        "service": "glue",
+        "role": "Runs Spark, and adds workers when needed."
+      },
+      {
+        "service": "redshift",
+        "role": "Spreads tables over its nodes in the same way."
+      },
+      {
+        "service": "lambda",
+        "role": "Runs many small copies next to each other."
+      },
+      {
+        "service": "efs",
+        "role": "A shared folder that Lambda functions can mount."
+      },
+      {
+        "service": "sam",
+        "role": "Packages functions and tables as one deployment."
+      }
+    ],
+    "checks": [
+      {
+        "question": "199 of 200 Spark tasks finish in a minute, and the last one takes an hour. What is wrong?",
+        "answer": "Data skew. One key holds most of the rows. Salt that key, or broadcast the smaller table."
+      },
+      {
+        "question": "A Lambda function per file overloads a small database. What do you change?",
+        "answer": "Set reserved concurrency to a low number, and put a queue in front so that no file is lost while it waits."
+      }
+    ],
+    "remember": "Look for the shuffle first. Moving less data helps more than adding machines."
+  },
+  {
+    "id": "data-catalog",
+    "tasks": {
+      "dea": [
+        "2.2",
+        "4.5"
+      ]
+    },
+    "title": "Knowing which data you have",
+    "summary": "A lake without a catalog is a pile of files. One catalog tells engines how to read them, and another tells people what they mean.",
+    "figure": {
+      "kind": "split",
+      "caption": "Two kinds of catalog",
+      "sides": [
+        {
+          "title": "Technical: Glue Data Catalog",
+          "items": [
+            "Tables, columns and types",
+            "Where the files are",
+            "Read by Athena, EMR and Redshift"
+          ]
+        },
+        {
+          "title": "Business: SageMaker Catalog",
+          "items": [
+            "What the data means",
+            "Who owns it",
+            "How to ask for access"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "Twelve teams each keep their own tables in S3. A new analyst needs the numbers on customers who left.",
+      "solution": "The sales team publishes its table in SageMaker Catalog with a description and an owner. The analyst searches, finds it and asks for access. The owner approves, and the analyst queries it in Athena. No file was copied."
+    },
+    "snippet": {
+      "caption": "Tell the catalog about one new folder",
+      "language": "SQL, Athena",
+      "code": "ALTER TABLE logs ADD IF NOT EXISTS\n  PARTITION (day = '2026-12-23')\n  LOCATION 's3://shop-lake/logs/day=2026-12-23/';"
+    },
+    "terms": [
+      {
+        "term": "Metadata",
+        "meaning": "Data about data: names, types, location, owner."
+      },
+      {
+        "term": "Crawler",
+        "meaning": "Looks at files, works out the columns and fills the catalog."
+      },
+      {
+        "term": "Classifier",
+        "meaning": "A rule that tells a crawler how to read an unusual format."
+      },
+      {
+        "term": "Hive metastore",
+        "meaning": "The older open-source catalog. The Glue Data Catalog can take its place."
+      },
+      {
+        "term": "Partition sync",
+        "meaning": "A new folder is invisible until the catalog knows it. Run a crawler, or add the partition in the job."
+      },
+      {
+        "term": "Data lineage",
+        "meaning": "Where data came from, and what was done to it on the way."
+      },
+      {
+        "term": "Business glossary",
+        "meaning": "Agreed words, so that \"active customer\" means the same to everyone."
+      },
+      {
+        "term": "Data product",
+        "meaning": "A data set with an owner, a description and rules, published for others."
+      },
+      {
+        "term": "Domain and project",
+        "meaning": "In SageMaker Unified Studio, a domain holds the company and a project holds one team with its data and tools."
+      }
+    ],
+    "services": [
+      {
+        "service": "glue",
+        "role": "Crawlers and the technical catalog."
+      },
+      {
+        "service": "unifiedstudio",
+        "role": "The business catalog, with owners and requests."
+      },
+      {
+        "service": "lakeformation",
+        "role": "Permissions on what is in the catalog."
+      },
+      {
+        "service": "athena",
+        "role": "Finds its tables in the catalog."
+      },
+      {
+        "service": "redshift",
+        "role": "Reads the same tables through Spectrum."
+      },
+      {
+        "service": "emr",
+        "role": "Uses the catalog in place of a Hive metastore."
+      }
+    ],
+    "checks": [
+      {
+        "question": "New files arrive in a folder for today, but Athena finds no rows for today. Why?",
+        "answer": "The catalog does not know the new partition. Add it in the job, run the crawler, or use partition projection."
+      },
+      {
+        "question": "Analysts keep asking in chat which sales table is the right one. What is missing?",
+        "answer": "A business catalog. It shows the meaning, the owner and a way to ask for access."
+      }
+    ],
+    "remember": "The Glue Data Catalog tells engines how to read data. SageMaker Catalog tells people what it means."
+  },
+  {
+    "id": "data-lifecycle",
+    "tasks": {
+      "dea": [
+        "2.3"
+      ]
+    },
+    "title": "From fresh to deleted",
+    "summary": "Data is read less as it gets older. Move it to cheaper storage by rule, and delete it when its time is up.",
+    "figure": {
+      "kind": "flow",
+      "caption": "The life of a log file",
+      "steps": [
+        {
+          "label": "Day 0",
+          "note": "S3 Standard: read every day",
+          "service": "s3"
+        },
+        {
+          "label": "Day 30",
+          "note": "Standard-IA: read now and then",
+          "service": "s3"
+        },
+        {
+          "label": "Day 90",
+          "note": "A Glacier class: almost never",
+          "service": "glacier"
+        },
+        {
+          "label": "Day 365",
+          "note": "Deleted by the same rule"
+        }
+      ]
+    },
+    "example": {
+      "situation": "Session data in DynamoDB is useless after 24 hours. Invoices must stay for 7 years, and nobody may change them.",
+      "solution": "Give each session an expiry time, and let TTL remove it at no extra cost. Store the invoices in S3 with Object Lock for 7 years, and let a lifecycle rule move them to a Glacier class after 90 days."
+    },
+    "snippet": {
+      "caption": "Move old sales out of Redshift, and load new ones",
+      "language": "SQL, Redshift",
+      "code": "UNLOAD ('SELECT * FROM sales WHERE sold_on < ''2025-01-01''')\nTO 's3://shop-lake/sales-archive/'\nIAM_ROLE 'arn:aws:iam::111122223333:role/RedshiftFiles'\nFORMAT AS PARQUET;\n\nCOPY sales\nFROM 's3://shop-lake/sales-new/'\nIAM_ROLE 'arn:aws:iam::111122223333:role/RedshiftFiles'\nFORMAT AS PARQUET;"
+    },
+    "terms": [
+      {
+        "term": "Lifecycle rule",
+        "meaning": "Moves or deletes S3 objects when they reach an age."
+      },
+      {
+        "term": "Versioning",
+        "meaning": "Keeps old copies after a change or a delete. Add a rule that removes them, or you pay for all of them."
+      },
+      {
+        "term": "Delete marker",
+        "meaning": "In a versioned bucket, a delete only hides the object."
+      },
+      {
+        "term": "Time to live (TTL)",
+        "meaning": "DynamoDB removes items after a time that you set. It can take a few days."
+      },
+      {
+        "term": "COPY",
+        "meaning": "Loads files from S3 into Redshift in parallel. Much faster than INSERT."
+      },
+      {
+        "term": "UNLOAD",
+        "meaning": "Writes a query result from Redshift to S3, for example as Parquet."
+      },
+      {
+        "term": "Object Lock",
+        "meaning": "Nobody can change or delete an object until a set date."
+      },
+      {
+        "term": "Retention",
+        "meaning": "How long the law or a contract says that you must keep data, or may keep it."
+      }
+    ],
+    "services": [
+      {
+        "service": "s3",
+        "role": "Lifecycle rules, versioning and Object Lock."
+      },
+      {
+        "service": "glacier",
+        "role": "The cheapest place for data that must exist."
+      },
+      {
+        "service": "dynamodb",
+        "role": "TTL removes old items."
+      },
+      {
+        "service": "redshift",
+        "role": "COPY brings data in, and UNLOAD takes it out."
+      },
+      {
+        "service": "backup",
+        "role": "Keeps copies for a set time, across services."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Keeps logs forever, unless you set a limit."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A versioned bucket keeps growing, although a rule deletes files after 30 days. Why?",
+        "answer": "The rule only adds delete markers. The old versions stay. Add a rule for noncurrent versions."
+      },
+      {
+        "question": "Reports use the last 2 years in Redshift, but the table holds 10. What is cheaper?",
+        "answer": "UNLOAD the old years to S3 as Parquet and delete them from the table. Read them through Spectrum when needed."
+      }
+    ],
+    "remember": "Decide on the delete date when you create the data. Later, nobody will dare to delete it."
+  },
+  {
+    "id": "warehouse-design",
+    "tasks": {
+      "dea": [
+        "2.4",
+        "2.1"
+      ]
+    },
+    "title": "Designing tables for Redshift",
+    "summary": "Redshift spreads each table over several nodes. A good design keeps rows that belong together in one place.",
+    "figure": {
+      "kind": "grid",
+      "caption": "How rows are spread",
+      "columns": [
+        "What happens",
+        "Use it for"
+      ],
+      "rows": [
+        {
+          "label": "KEY",
+          "cells": [
+            "Same key, same node",
+            "Large tables that you join"
+          ]
+        },
+        {
+          "label": "ALL",
+          "cells": [
+            "A full copy on every node",
+            "Small tables that rarely change"
+          ]
+        },
+        {
+          "label": "EVEN",
+          "cells": [
+            "Rows are dealt out in turn",
+            "Tables without joins"
+          ]
+        },
+        {
+          "label": "AUTO",
+          "cells": [
+            "Redshift decides and adapts",
+            "When you are not sure"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A sales table has 3 billion rows, and a stores table has 800. Most reports look at the last month, per store.",
+      "solution": "Use the sale date as sort key, so that a report skips the older months. Give the stores table ALL, so that each node can join on its own. Leave other tables on AUTO."
+    },
+    "snippet": {
+      "caption": "A small table on every node, a large one spread by customer",
+      "language": "SQL, Redshift",
+      "code": "CREATE TABLE stores (\n  store_id INT, city VARCHAR(80)\n) DISTSTYLE ALL;\n\nCREATE TABLE sales (\n  sale_id BIGINT, customer_id BIGINT,\n  store_id INT, sold_on DATE, amount DECIMAL(10,2)\n)\nDISTKEY (customer_id)\nSORTKEY (sold_on);"
+    },
+    "terms": [
+      {
+        "term": "Star schema",
+        "meaning": "One large fact table with events, and small dimension tables around it for who, what and where."
+      },
+      {
+        "term": "Distribution key",
+        "meaning": "The column that decides on which node a row lives."
+      },
+      {
+        "term": "Sort key",
+        "meaning": "The order on disk. A filter on it skips whole blocks."
+      },
+      {
+        "term": "Column compression",
+        "meaning": "Similar values in a column take little space, and less to read."
+      },
+      {
+        "term": "Materialized view",
+        "meaning": "A stored query result. Fast to read, and refreshed when data changes."
+      },
+      {
+        "term": "Redshift Spectrum",
+        "meaning": "Queries files in S3 without loading them."
+      },
+      {
+        "term": "Federated query",
+        "meaning": "Queries live data in RDS or Aurora from Redshift."
+      },
+      {
+        "term": "Zero-ETL integration",
+        "meaning": "Copies data from Aurora, RDS or DynamoDB to Redshift without a pipeline of your own."
+      },
+      {
+        "term": "Concurrency scaling",
+        "meaning": "Adds temporary capacity when many queries wait."
+      },
+      {
+        "term": "Table lock",
+        "meaning": "One transaction holds a table while others wait. Keep transactions short."
+      }
+    ],
+    "services": [
+      {
+        "service": "redshift",
+        "role": "The warehouse."
+      },
+      {
+        "service": "s3",
+        "role": "Where COPY loads from, and what Spectrum reads."
+      },
+      {
+        "service": "aurora",
+        "role": "A source for federated queries and zero-ETL."
+      },
+      {
+        "service": "dynamodb",
+        "role": "A source for zero-ETL. Its keys follow other rules."
+      },
+      {
+        "service": "quicksight",
+        "role": "Reads the tables and views for dashboards."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Two huge tables are always joined on the customer ID. How do you spread them?",
+        "answer": "Use KEY on the customer ID for both. Matching rows then sit on the same node, and nothing has to move."
+      },
+      {
+        "question": "A dashboard runs the same heavy query 500 times a day. What do you build?",
+        "answer": "A materialized view. The work is done once, and each visit reads the result."
+      }
+    ],
+    "remember": "The distribution key decides where a row lives. The sort key decides in which order."
+  },
+  {
+    "id": "schema-changes",
+    "tasks": {
+      "dea": [
+        "2.4"
+      ]
+    },
+    "title": "When the shape of data changes",
+    "summary": "Sources add, rename and drop columns without asking. Decide in advance which changes may pass.",
+    "figure": {
+      "kind": "split",
+      "caption": "Not every change is safe",
+      "sides": [
+        {
+          "title": "Usually safe",
+          "items": [
+            "Add an optional column",
+            "Make a number type larger",
+            "Add a default value"
+          ]
+        },
+        {
+          "title": "Breaks readers",
+          "items": [
+            "Rename or drop a column",
+            "Turn text into a number",
+            "Change what a value means"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A company moves from Oracle to Aurora PostgreSQL, with 400 tables and many stored procedures.",
+      "solution": "DMS Schema Conversion turns the tables and most of the code into PostgreSQL, and lists what a person must rewrite. DMS then copies the data, and keeps copying changes until the day of the switch."
+    },
+    "snippet": {
+      "caption": "Update known customers and insert new ones",
+      "language": "SQL, Athena with Iceberg",
+      "code": "MERGE INTO customers AS c\nUSING changes AS n\n  ON c.customer_id = n.customer_id\nWHEN MATCHED THEN\n  UPDATE SET city = n.city, updated_at = n.updated_at\nWHEN NOT MATCHED THEN\n  INSERT (customer_id, city, updated_at)\n  VALUES (n.customer_id, n.city, n.updated_at);"
+    },
+    "terms": [
+      {
+        "term": "Schema evolution",
+        "meaning": "Changing the structure of a table without breaking old data or its readers."
+      },
+      {
+        "term": "Schema on read and on write",
+        "meaning": "A lake checks the structure when you query. A warehouse checks it when you load."
+      },
+      {
+        "term": "Schema registry",
+        "meaning": "Agreed message formats for a stream, part of Glue. It refuses a message that would break readers."
+      },
+      {
+        "term": "Backward compatible",
+        "meaning": "New readers still understand old data."
+      },
+      {
+        "term": "Upsert",
+        "meaning": "Update the row if it exists, and insert it if not. MERGE does this."
+      },
+      {
+        "term": "Slowly changing dimension",
+        "meaning": "Keeps track of a fact that changes, such as an address. Type 1 overwrites it. Type 2 adds a row with dates."
+      },
+      {
+        "term": "Schema conversion",
+        "meaning": "DMS Schema Conversion and the older AWS SCT rewrite tables and code for another database engine."
+      },
+      {
+        "term": "Normalized",
+        "meaning": "Each fact is stored once. Good for changes."
+      },
+      {
+        "term": "Denormalized",
+        "meaning": "Facts are repeated to avoid joins. Good for reading."
+      }
+    ],
+    "services": [
+      {
+        "service": "glue",
+        "role": "Crawlers notice new columns, and the registry guards streams."
+      },
+      {
+        "service": "dms",
+        "role": "Converts schemas and copies changes."
+      },
+      {
+        "service": "athena",
+        "role": "Changes and merges Iceberg tables with SQL."
+      },
+      {
+        "service": "redshift",
+        "role": "Checks the structure when you load."
+      },
+      {
+        "service": "dynamodb",
+        "role": "Items in one table may have different fields."
+      },
+      {
+        "service": "msk",
+        "role": "Works with the schema registry."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A source adds a column, and the nightly load fails. How do you avoid that next time?",
+        "answer": "Let the table accept new columns, as Iceberg can, and send a warning instead of stopping."
+      },
+      {
+        "question": "A customer moves to another city. Old sales must still count for the old city. How?",
+        "answer": "Type 2: close the old row with an end date, and add a new row for the new city."
+      }
+    ],
+    "remember": "Adding is safe. Renaming and dropping break someone, so agree on it first."
+  },
+  {
+    "id": "sql-analysis",
+    "tasks": {
+      "dea": [
+        "3.2",
+        "3.1"
+      ]
+    },
+    "title": "Answering questions with SQL",
+    "summary": "Most analysis is counting, grouping and comparing over time. Where you run it depends on how often you ask.",
+    "figure": {
+      "kind": "split",
+      "caption": "Where to run the query",
+      "sides": [
+        {
+          "title": "Athena",
+          "items": [
+            "Files stay in S3",
+            "Pay for the data it reads",
+            "Nothing to run",
+            "For questions now and then"
+          ]
+        },
+        {
+          "title": "Redshift",
+          "items": [
+            "Data is loaded and sorted",
+            "Pay for capacity",
+            "Fast for many users",
+            "For questions all day"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "Daily sales jump up and down. The manager wants to see the trend per store.",
+      "solution": "Use a window function that averages each day with the six days before it, per store. Save the query as a view, and let the dashboard read the view."
+    },
+    "snippet": {
+      "caption": "Average of the last 7 days, per store",
+      "language": "SQL, Athena or Redshift",
+      "code": "SELECT store_id, sold_on, total,\n  AVG(total) OVER (\n    PARTITION BY store_id\n    ORDER BY sold_on\n    ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\n  ) AS average_7_days\nFROM daily_sales;"
+    },
+    "terms": [
+      {
+        "term": "Aggregation",
+        "meaning": "Many rows become one number, such as a sum, a count or an average."
+      },
+      {
+        "term": "Grouping",
+        "meaning": "One result per value, such as per store. GROUP BY does this."
+      },
+      {
+        "term": "Window function",
+        "meaning": "Calculates over nearby rows, but keeps every row."
+      },
+      {
+        "term": "Rolling average",
+        "meaning": "The mean of the last few days. It hides daily noise."
+      },
+      {
+        "term": "Pivot",
+        "meaning": "Turns values in rows into columns, such as one column per month."
+      },
+      {
+        "term": "View",
+        "meaning": "A saved query that you use like a table."
+      },
+      {
+        "term": "Athena workgroup",
+        "meaning": "Separates teams, and limits how much a query may read."
+      },
+      {
+        "term": "Athena for Spark",
+        "meaning": "Notebooks for exploring data with Python instead of SQL."
+      },
+      {
+        "term": "Provisioned and serverless",
+        "meaning": "Fixed capacity is cheaper under steady load. Serverless is cheaper when it is often quiet."
+      },
+      {
+        "term": "SPICE",
+        "meaning": "The memory of QuickSight. Dashboards stay fast without asking the database again."
+      }
+    ],
+    "services": [
+      {
+        "service": "athena",
+        "role": "SQL on files, with nothing to set up."
+      },
+      {
+        "service": "redshift",
+        "role": "SQL for many people, all day."
+      },
+      {
+        "service": "quicksight",
+        "role": "Turns results into dashboards."
+      },
+      {
+        "service": "glue",
+        "role": "DataBrew profiles and cleans data by clicking."
+      },
+      {
+        "service": "sagemaker",
+        "role": "Data Wrangler and notebooks prepare data for models."
+      },
+      {
+        "service": "emr",
+        "role": "Spark and Hive for the largest questions."
+      }
+    ],
+    "checks": [
+      {
+        "question": "An analyst runs ten queries per month on files in S3. Athena or Redshift?",
+        "answer": "Athena. A warehouse would wait for work nearly all the time."
+      },
+      {
+        "question": "Someone read 40 TB with one query by mistake. How do you stop the next one?",
+        "answer": "Set a data limit per query on the Athena workgroup."
+      }
+    ],
+    "remember": "A few questions: Athena. Many people asking all day: Redshift."
+  },
+  {
+    "id": "pipeline-monitoring",
+    "tasks": {
+      "dea": [
+        "3.3"
+      ],
+      "mla": [
+        "4.1"
+      ]
+    },
+    "title": "When a pipeline fails",
+    "summary": "A pipeline can fail loudly, with an error, or silently, with no data at all. Watch for both.",
+    "figure": {
+      "kind": "flow",
+      "caption": "From failure to fix",
+      "steps": [
+        {
+          "label": "Something stops",
+          "note": "With an error, or without",
+          "service": "glue"
+        },
+        {
+          "label": "An alarm goes off",
+          "note": "On errors, and on old data",
+          "service": "cloudwatch"
+        },
+        {
+          "label": "Someone is told",
+          "note": "By email or chat",
+          "service": "sns"
+        },
+        {
+          "label": "The logs show why",
+          "note": "Search them by job run",
+          "service": "cloudwatch"
+        },
+        {
+          "label": "It runs again",
+          "note": "Safe if running twice does no harm",
+          "service": "stepfunctions"
+        }
+      ]
+    },
+    "example": {
+      "situation": "A Glue job that always took 20 minutes now takes 3 hours.",
+      "solution": "First compare the size of the input with last week. Then open the Spark UI. One long task means skew. Thousands of very short tasks mean tiny files. If every task is slower, the data grew, and more workers will help."
+    },
+    "snippet": {
+      "caption": "Errors per job and hour",
+      "language": "CloudWatch Logs Insights",
+      "code": "fields @timestamp, job, message\n| filter level = \"ERROR\"\n| stats count(*) as errors by job, bin(1h)\n| sort errors desc"
+    },
+    "terms": [
+      {
+        "term": "Freshness",
+        "meaning": "How old the newest data is. The best single alarm for a pipeline."
+      },
+      {
+        "term": "Iterator age",
+        "meaning": "How far a stream reader is behind. If it keeps growing, the reader is too slow."
+      },
+      {
+        "term": "Job metrics",
+        "meaning": "Memory, workers and moved data of a Glue job, in CloudWatch."
+      },
+      {
+        "term": "Spark UI",
+        "meaning": "Shows which stage of a job is slow."
+      },
+      {
+        "term": "Logs Insights",
+        "meaning": "Searches CloudWatch logs with a query."
+      },
+      {
+        "term": "Dead-letter queue",
+        "meaning": "Holds messages that failed too often, so that a person can look at them."
+      },
+      {
+        "term": "Traceability",
+        "meaning": "Follow one record through every step, with the same ID in each log line."
+      },
+      {
+        "term": "Runbook",
+        "meaning": "Written steps for a known problem, so that anyone on duty can fix it."
+      }
+    ],
+    "services": [
+      {
+        "service": "cloudwatch",
+        "role": "Logs, metrics and alarms."
+      },
+      {
+        "service": "sns",
+        "role": "Sends the alarm to people."
+      },
+      {
+        "service": "eventbridge",
+        "role": "Reacts when a job changes state."
+      },
+      {
+        "service": "glue",
+        "role": "Reports the state and metrics of each run."
+      },
+      {
+        "service": "emr",
+        "role": "Writes its logs to S3."
+      },
+      {
+        "service": "opensearch",
+        "role": "Searches large amounts of logs quickly."
+      },
+      {
+        "service": "cloudtrail",
+        "role": "Shows who changed the job."
+      }
+    ],
+    "checks": [
+      {
+        "question": "All jobs are green, but the dashboard shows data from Monday. Which alarm was missing?",
+        "answer": "One on freshness. A job that never started does not report an error."
+      },
+      {
+        "question": "The iterator age of a Kinesis reader rises every afternoon. What do you do?",
+        "answer": "Give the reader more power: more shards, more batches at a time per shard, or faster code."
+      }
+    ],
+    "remember": "Set an alarm on missing data too, not only on errors."
+  },
+  {
+    "id": "data-quality",
+    "tasks": {
+      "dea": [
+        "3.4"
+      ],
+      "mla": [
+        "1.3"
+      ]
+    },
+    "title": "Data you can trust",
+    "summary": "Test data as you test code: with rules, on every run, before anyone uses it.",
+    "figure": {
+      "kind": "flow",
+      "caption": "Check before you publish",
+      "steps": [
+        {
+          "label": "New data arrives",
+          "note": "In a landing area",
+          "service": "s3"
+        },
+        {
+          "label": "Rules run",
+          "note": "Complete, unique, in range",
+          "service": "glue"
+        },
+        {
+          "label": "Good rows go on",
+          "note": "Into the table that people use",
+          "service": "athena"
+        },
+        {
+          "label": "Bad rows wait aside",
+          "note": "Until a person has looked",
+          "service": "s3"
+        },
+        {
+          "label": "The score is kept",
+          "note": "With an alarm when it drops",
+          "service": "cloudwatch"
+        }
+      ]
+    },
+    "example": {
+      "situation": "A supplier sends a price file every night. Once, half of the prices were empty, and the shop sold goods for 0 euros.",
+      "solution": "Let Glue Data Quality check the file before it is loaded: each product appears once, each price is filled and above 0, and there are about as many rows as before. If a rule fails, the old prices stay and the team gets a message."
+    },
+    "snippet": {
+      "caption": "Rules for the price file",
+      "language": "DQDL, Glue Data Quality",
+      "code": "Rules = [\n  IsUnique \"product_id\",\n  IsComplete \"price\",\n  ColumnValues \"price\" > 0,\n  RowCount > avg(last(5)) * 0.8\n]"
+    },
+    "terms": [
+      {
+        "term": "Completeness",
+        "meaning": "No empty fields where a value is needed."
+      },
+      {
+        "term": "Uniqueness",
+        "meaning": "No order or customer appears twice."
+      },
+      {
+        "term": "Validity",
+        "meaning": "Values make sense, such as an age between 0 and 120."
+      },
+      {
+        "term": "Consistency",
+        "meaning": "Two systems give the same total."
+      },
+      {
+        "term": "Profiling",
+        "meaning": "A first look at the data: ranges, empty fields, odd values."
+      },
+      {
+        "term": "Quarantine",
+        "meaning": "Put bad rows in a separate place, and go on with the rest."
+      },
+      {
+        "term": "Sampling",
+        "meaning": "Check a part. Random sampling is fair, and stratified sampling keeps each group in proportion."
+      },
+      {
+        "term": "Outlier",
+        "meaning": "A value far from the rest. It may be a mistake, or the most interesting row."
+      },
+      {
+        "term": "Dynamic rule",
+        "meaning": "Compares with earlier runs, such as the average number of rows, instead of a fixed number."
+      }
+    ],
+    "services": [
+      {
+        "service": "glue",
+        "role": "Data Quality runs rules in jobs. DataBrew profiles data and shows what looks odd."
+      },
+      {
+        "service": "athena",
+        "role": "Quick checks with SQL."
+      },
+      {
+        "service": "lambda",
+        "role": "Checks small files as they arrive."
+      },
+      {
+        "service": "sagemaker",
+        "role": "Data Wrangler checks data before training."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Follows the score, and warns."
+      },
+      {
+        "service": "unifiedstudio",
+        "role": "Shows the score next to the data set."
+      }
+    ],
+    "checks": [
+      {
+        "question": "2% of the rows have no customer ID. Should the pipeline stop?",
+        "answer": "Agree on a limit first. Below it, set those rows aside and go on. Above it, stop, because something broke at the source."
+      },
+      {
+        "question": "How do you check 5 billion rows quickly?",
+        "answer": "Run simple counts on everything, and detailed checks on a random sample."
+      }
+    ],
+    "remember": "Check at the entrance. A wrong number is cheap to stop there, and expensive on a dashboard."
+  },
+  {
+    "id": "data-access",
+    "tasks": {
+      "dea": [
+        "4.2",
+        "4.1"
+      ]
+    },
+    "title": "Who may see which data",
+    "summary": "IAM decides who may use a service. Lake Formation decides which tables, columns and rows they see in it.",
+    "figure": {
+      "kind": "nest",
+      "caption": "Each layer can say no",
+      "layers": [
+        {
+          "label": "Network",
+          "note": "May this job reach the database at all?",
+          "frame": "vpc"
+        },
+        {
+          "label": "IAM",
+          "note": "May this role use Athena or Redshift?"
+        },
+        {
+          "label": "Lake Formation or database roles",
+          "note": "May it read this table?"
+        },
+        {
+          "label": "Filters",
+          "note": "Only some columns, only some rows"
+        }
+      ]
+    },
+    "example": {
+      "situation": "Support staff in France may see French customers, but not their card numbers.",
+      "solution": "Create a data filter in Lake Formation on the customers table: only rows where the country is FR, and every column except the card number. Grant it to the support role. Athena, EMR and Redshift Spectrum all follow it."
+    },
+    "snippet": {
+      "caption": "A role that sees three columns of one table",
+      "language": "SQL, Redshift",
+      "code": "CREATE ROLE analyst;\nGRANT USAGE ON SCHEMA shop TO ROLE analyst;\nGRANT SELECT (order_id, country, amount)\n  ON shop.orders TO ROLE analyst;\nGRANT ROLE analyst TO ana;"
+    },
+    "terms": [
+      {
+        "term": "Authentication",
+        "meaning": "Proving who you are."
+      },
+      {
+        "term": "Authorization",
+        "meaning": "What you may do after that."
+      },
+      {
+        "term": "Role-based access",
+        "meaning": "Permissions follow the job, such as analyst."
+      },
+      {
+        "term": "Attribute-based access",
+        "meaning": "Permissions follow tags. A user tagged Team A sees data tagged Team A."
+      },
+      {
+        "term": "LF-tags",
+        "meaning": "Tags in Lake Formation. Grant a tag once, and each new table with that tag is included."
+      },
+      {
+        "term": "Database roles",
+        "meaning": "Groups of permissions inside Redshift, given with GRANT."
+      },
+      {
+        "term": "S3 Access Point",
+        "meaning": "A separate entrance to a bucket, with its own policy per team."
+      },
+      {
+        "term": "Credential rotation",
+        "meaning": "Secrets Manager changes a database password on a schedule."
+      },
+      {
+        "term": "Managed policy",
+        "meaning": "A ready-made policy from AWS. It is often wider than you need, so write your own for least privilege."
+      }
+    ],
+    "services": [
+      {
+        "service": "lakeformation",
+        "role": "Tables, columns, rows and cells of the lake."
+      },
+      {
+        "service": "iam",
+        "role": "Roles for jobs, functions and people."
+      },
+      {
+        "service": "redshift",
+        "role": "Roles and grants inside the warehouse."
+      },
+      {
+        "service": "secretsmanager",
+        "role": "Keeps and rotates database passwords."
+      },
+      {
+        "service": "securitygroup",
+        "role": "Lets a job reach a database by group, not by address."
+      },
+      {
+        "service": "s3",
+        "role": "Access Points and bucket policies for files."
+      },
+      {
+        "service": "unifiedstudio",
+        "role": "Members of a project share its data and tools."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A hundred new tables arrive each month. How do you avoid a hundred new grants?",
+        "answer": "LF-tags. Tag the tables, and grant the tag."
+      },
+      {
+        "question": "An analyst opens the files in S3 and sees columns that Lake Formation hides. What went wrong?",
+        "answer": "IAM or the bucket policy still lets them read the files. Remove that, so that Lake Formation is the only way in."
+      }
+    ],
+    "remember": "S3 policies are about files. Lake Formation is about tables, columns and rows."
+  },
+  {
+    "id": "data-masking",
+    "tasks": {
+      "dea": [
+        "4.3",
+        "4.5"
+      ],
+      "mla": [
+        "1.2",
+        "4.3"
+      ]
+    },
+    "title": "Hiding personal data",
+    "summary": "Most people who use data do not need to know whose it is. Hide that part, and keep what they need.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Ways to hide a value",
+      "columns": [
+        "Looks like",
+        "Way back?"
+      ],
+      "rows": [
+        {
+          "label": "Masking",
+          "cells": [
+            "**** 4821",
+            "No"
+          ]
+        },
+        {
+          "label": "Tokenizing",
+          "cells": [
+            "tok_8f31",
+            "With the lookup table"
+          ]
+        },
+        {
+          "label": "Hashing",
+          "cells": [
+            "9f86d081",
+            "No, but it can be guessed"
+          ]
+        },
+        {
+          "label": "Encrypting",
+          "cells": [
+            "Unreadable",
+            "With the key"
+          ]
+        },
+        {
+          "label": "Generalizing",
+          "cells": [
+            "Age 30 to 39",
+            "No"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A data science team wants all support chats for training. They contain names and phone numbers.",
+      "solution": "Find the personal data first: Macie for files in S3, Comprehend or Glue for text in the pipeline. Replace each name with a label such as [NAME] before it reaches the training bucket. The originals stay in a bucket that the team cannot open."
+    },
+    "snippet": {
+      "caption": "Support sees only the last four digits",
+      "language": "SQL, Redshift",
+      "code": "CREATE MASKING POLICY hide_card\nWITH (card VARCHAR(20))\nUSING ('**** ' || RIGHT(card, 4));\n\nATTACH MASKING POLICY hide_card\nON payments (card_number)\nTO ROLE support;"
+    },
+    "terms": [
+      {
+        "term": "Personal data (PII)",
+        "meaning": "Anything that points to a person, such as a name, an address or an ID number."
+      },
+      {
+        "term": "Anonymized",
+        "meaning": "Nobody can find the person anymore."
+      },
+      {
+        "term": "Pseudonymized",
+        "meaning": "Still possible with extra information, so privacy law still applies."
+      },
+      {
+        "term": "Salt",
+        "meaning": "A secret added before hashing, so that nobody can guess values from a list."
+      },
+      {
+        "term": "Dynamic data masking",
+        "meaning": "Redshift hides values while someone reads, depending on the role. The stored data stays the same."
+      },
+      {
+        "term": "Static masking",
+        "meaning": "A copy with the values already replaced, for example for testing."
+      },
+      {
+        "term": "Encryption across accounts",
+        "meaning": "The key policy must trust the other account, and that account must also allow its own user."
+      },
+      {
+        "term": "Encryption in transit",
+        "meaning": "TLS between the job, the database and S3."
+      }
+    ],
+    "services": [
+      {
+        "service": "macie",
+        "role": "Finds personal data in S3."
+      },
+      {
+        "service": "glue",
+        "role": "Finds and hides personal data inside a job."
+      },
+      {
+        "service": "comprehend",
+        "role": "Finds and removes personal data in text."
+      },
+      {
+        "service": "redshift",
+        "role": "Masks columns by role."
+      },
+      {
+        "service": "kms",
+        "role": "Holds the keys, also for other accounts."
+      },
+      {
+        "service": "lakeformation",
+        "role": "Hides whole columns and rows."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Testers need realistic customer data. What do you give them?",
+        "answer": "A copy with masked or invented values. Never the real table."
+      },
+      {
+        "question": "Two tables must be joined on email, but nobody may see the addresses. What do you use?",
+        "answer": "The same salted hash in both tables. Equal addresses give equal hashes."
+      }
+    ],
+    "remember": "Masking hides data from people who may read the table. Encryption hides it from everyone without the key."
+  },
+  {
+    "id": "audit-logs",
+    "tasks": {
+      "dea": [
+        "4.4",
+        "3.3"
+      ]
+    },
+    "title": "Logs for an audit",
+    "summary": "An auditor asks who did what, and when. You can only answer if the right log was on before it happened.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Which log answers what",
+      "columns": [
+        "Answers",
+        "Is it on?"
+      ],
+      "rows": [
+        {
+          "label": "CloudTrail management events",
+          "cells": [
+            "Who changed a setting?",
+            "90 days by default"
+          ]
+        },
+        {
+          "label": "CloudTrail data events",
+          "cells": [
+            "Who read this file?",
+            "Only if you turn it on"
+          ]
+        },
+        {
+          "label": "CloudWatch Logs",
+          "cells": [
+            "What did the app do?",
+            "If the app writes it"
+          ]
+        },
+        {
+          "label": "Redshift audit logs",
+          "cells": [
+            "Who ran this query?",
+            "Only if you turn it on"
+          ]
+        },
+        {
+          "label": "Config",
+          "cells": [
+            "How was it set before?",
+            "Only if you turn it on"
+          ]
+        }
+      ],
+      "mark": [
+        "Only if you turn it on"
+      ]
+    },
+    "example": {
+      "situation": "A bank must be able to show for 5 years who read its customer files, and must answer questions within a day.",
+      "solution": "A trail for the whole organization records data events for those buckets, and writes to S3 in a separate log account. Object Lock keeps the files for 5 years. Athena answers questions with SQL, so no search cluster has to run all year."
+    },
+    "snippet": {
+      "caption": "Who downloaded one file",
+      "language": "SQL, Athena on CloudTrail logs",
+      "code": "SELECT eventtime, useridentity.arn, sourceipaddress\nFROM cloudtrail_logs\nWHERE eventname = 'GetObject'\n  AND json_extract_scalar(requestparameters, '$.key')\n      = 'customers/2026.csv'\nORDER BY eventtime DESC;"
+    },
+    "terms": [
+      {
+        "term": "Trail",
+        "meaning": "Sends CloudTrail events to S3, for as long as you want."
+      },
+      {
+        "term": "Management event",
+        "meaning": "A change or view of a resource, such as creating a bucket."
+      },
+      {
+        "term": "Data event",
+        "meaning": "Reading or writing the data itself, such as one object in S3. It costs extra."
+      },
+      {
+        "term": "Log file validation",
+        "meaning": "Proves that nobody changed a log file afterwards."
+      },
+      {
+        "term": "Log account",
+        "meaning": "A separate account for logs, so that administrators of other accounts cannot remove them."
+      },
+      {
+        "term": "Log retention",
+        "meaning": "CloudWatch keeps logs forever, unless you set a limit."
+      },
+      {
+        "term": "CloudTrail Lake",
+        "meaning": "SQL on events, still in the exam guide. Closed to new customers since May 31, 2026. AWS points to CloudWatch instead."
+      },
+      {
+        "term": "Choosing a tool",
+        "meaning": "Logs Insights for CloudWatch, Athena for files in S3, OpenSearch for constant searching, EMR for huge amounts."
+      }
+    ],
+    "services": [
+      {
+        "service": "cloudtrail",
+        "role": "Records API calls: who, what, when and from where."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Stores the logs of applications."
+      },
+      {
+        "service": "s3",
+        "role": "Keeps logs for years, protected by Object Lock."
+      },
+      {
+        "service": "athena",
+        "role": "Searches logs in S3 with SQL."
+      },
+      {
+        "service": "opensearch",
+        "role": "Searches and charts logs all day."
+      },
+      {
+        "service": "config",
+        "role": "Shows what a setting was before."
+      },
+      {
+        "service": "emr",
+        "role": "Works through very large logs."
+      }
+    ],
+    "checks": [
+      {
+        "question": "An auditor asks who downloaded a file from S3 last month, and CloudTrail shows nothing. Why?",
+        "answer": "Reading an object is a data event, and those are off until you turn them on."
+      },
+      {
+        "question": "How do you make sure that an administrator cannot erase the traces?",
+        "answer": "Send logs to a separate account, with Object Lock and log file validation."
+      }
+    ],
+    "remember": "Management events are there from the start. Data events are not."
+  },
+  {
+    "id": "data-sharing",
+    "tasks": {
+      "dea": [
+        "4.5"
+      ]
+    },
+    "title": "Sharing data, and keeping it in place",
+    "summary": "Give others access to your data instead of a copy. And know in which countries it is, including the backups.",
+    "figure": {
+      "kind": "split",
+      "caption": "Two ways to help another team",
+      "sides": [
+        {
+          "title": "Send a copy",
+          "items": [
+            "Out of date the next day",
+            "Stored and paid for twice",
+            "You cannot take it back"
+          ]
+        },
+        {
+          "title": "Share access",
+          "items": [
+            "Always current",
+            "Stored once",
+            "You can end it at any time"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "An insurer and a hospital want to know how many patients they share. Neither may show its list.",
+      "solution": "Use Clean Rooms. Both connect their table, and agree that only totals may come out. The answer is a number, such as 12,400 shared patients, and no names."
+    },
+    "snippet": {
+      "caption": "Nothing outside Frankfurt. Global services need an exception",
+      "language": "JSON, service control policy",
+      "code": "{\n  \"Effect\": \"Deny\",\n  \"NotAction\": [\"iam:*\", \"organizations:*\", \"sts:*\", \"support:*\"],\n  \"Resource\": \"*\",\n  \"Condition\": {\n    \"StringNotEquals\": { \"aws:RequestedRegion\": \"eu-central-1\" }\n  }\n}"
+    },
+    "terms": [
+      {
+        "term": "Redshift data sharing",
+        "meaning": "Another warehouse or account reads your live tables, without a copy."
+      },
+      {
+        "term": "Cross-account sharing",
+        "meaning": "Lake Formation grants tables to other accounts. They query them, and you keep control."
+      },
+      {
+        "term": "Data mesh",
+        "meaning": "Each team owns its data and offers it to others as a product, under shared rules."
+      },
+      {
+        "term": "Subscription",
+        "meaning": "In SageMaker Catalog, a project asks for a data set, and the owner says yes or no."
+      },
+      {
+        "term": "Data sovereignty",
+        "meaning": "Data falls under the law of the country where it is."
+      },
+      {
+        "term": "Data residency",
+        "meaning": "The duty to keep data in certain places."
+      },
+      {
+        "term": "Region restriction",
+        "meaning": "A service control policy that refuses work outside the Regions you allow."
+      },
+      {
+        "term": "Hidden copies",
+        "meaning": "Replication, backups, snapshots and cross-Region AI calls can all move data abroad."
+      }
+    ],
+    "services": [
+      {
+        "service": "redshift",
+        "role": "Shares live tables between warehouses."
+      },
+      {
+        "service": "lakeformation",
+        "role": "Shares tables of the lake across accounts."
+      },
+      {
+        "service": "unifiedstudio",
+        "role": "Publishes data sets, and handles requests."
+      },
+      {
+        "service": "cleanrooms",
+        "role": "Lets two companies compare without showing rows."
+      },
+      {
+        "service": "organizations",
+        "role": "Blocks other Regions with a service control policy."
+      },
+      {
+        "service": "config",
+        "role": "Reports resources that break the rules."
+      },
+      {
+        "service": "macie",
+        "role": "Shows which buckets hold personal data."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Patient data must stay in Germany, and the bucket is in Frankfurt. What else do you check?",
+        "answer": "Copies: replication, backups, snapshots and logs. Then block other Regions with a service control policy."
+      },
+      {
+        "question": "The finance team wants live sales figures from your Redshift warehouse. Export or share?",
+        "answer": "Share. They see current data, and their queries use their own capacity."
+      }
+    ],
+    "remember": "Share access, not copies. And choose the Region before you store the first byte."
+  }
+]

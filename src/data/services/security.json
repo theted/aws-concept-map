@@ -8,6 +8,7 @@
     "management": "control",
     "pickWhen": "Anything in AWS needs permission to do something. Prefer roles over access keys.",
     "summary": "IAM controls who can do what in your AWS account.",
+    "example": "A function must write to one table. Its role allows writing to that table and nothing else, so a mistake in the code cannot delete the rest.",
     "keyPoints": [
       "Users, Groups, Roles, Policies",
       "For access to AWS itself; use Cognito for users of your app",
@@ -52,6 +53,7 @@
     "management": "serverless",
     "pickWhen": "Customers sign up for and sign in to your own app.",
     "summary": "Cognito provides authentication, authorization, and user management for web and mobile apps. Different from IAM which is for AWS access.",
+    "example": "A fitness app lets people sign in with email, Apple or Google. Cognito gives the app a token, and the app never sees a password.",
     "keyPoints": [
       "User Pools: user directory for sign-up/sign-in",
       "Identity Pools: provide AWS credentials to users",
@@ -93,6 +95,7 @@
     "management": "serverless",
     "pickWhen": "You encrypt data in AWS and need control and an audit trail for the keys.",
     "summary": "KMS creates and manages encryption keys for AWS services and applications.",
+    "example": "A clinic encrypts its files with its own key. When a contract with a partner ends, it removes the partner from the key policy, and the files are closed to them.",
     "keyPoints": [
       "Create and manage encryption keys",
       "Integrates with most AWS services",
@@ -133,6 +136,7 @@
     "management": "serverless",
     "pickWhen": "Database passwords or API keys need automatic rotation.",
     "summary": "Secrets Manager helps protect access to applications and services by storing and managing secrets like database credentials and API keys.",
+    "example": "The database password changes every 30 days. The app asks for the current one when it starts, so nobody has to change a setting.",
     "keyPoints": [
       "Store database credentials, API keys, tokens",
       "Automatic secret rotation",
@@ -170,6 +174,7 @@
     "management": "control",
     "pickWhen": "A web app needs protection from SQL injection, bots or request floods.",
     "summary": "WAF protects web applications from common web exploits like SQL injection and cross-site scripting (XSS).",
+    "example": "A shop sees 50,000 tries to sign in per hour. One WAF rule blocks each address after 100 tries in five minutes.",
     "keyPoints": [
       "Protect against OWASP top 10 vulnerabilities",
       "SQL injection and XSS protection",
@@ -211,6 +216,7 @@
     "management": "serverless",
     "pickWhen": "You face DDoS attacks. Standard is always on; Advanced adds experts and cost protection.",
     "summary": "Shield provides DDoS protection for AWS resources. Standard is free, Advanced offers enhanced protection.",
+    "example": "A ticket site is flooded with traffic just before a concert. Shield absorbs the attack at the edge, and visitors notice nothing.",
     "keyPoints": [
       "Shield Standard: free, automatic protection",
       "Shield Advanced: enhanced DDoS protection",
@@ -252,6 +258,7 @@
     "management": "serverless",
     "pickWhen": "You want threats detected from logs without installing anything.",
     "summary": "GuardDuty continuously monitors for malicious activity and unauthorized behavior using ML and threat intelligence.",
+    "example": "A server starts talking to an address known for mining cryptocurrency. GuardDuty reports it, although nobody installed anything on the server.",
     "keyPoints": [
       "Threat detection using ML",
       "Analyzes CloudTrail, VPC Flow Logs, DNS logs",
@@ -293,6 +300,7 @@
     "management": "serverless",
     "pickWhen": "You need known software vulnerabilities found in EC2, container images or Lambda.",
     "summary": "Inspector automatically assesses applications for vulnerabilities and deviations from best practices.",
+    "example": "A new weakness in a Java library is in the news. Inspector shows within hours which 14 servers and 6 container images contain it.",
     "keyPoints": [
       "Scans EC2 instances and container images",
       "Network reachability analysis",
@@ -330,6 +338,7 @@
     "management": "serverless",
     "pickWhen": "You need to know where personal data sits in S3.",
     "summary": "Amazon Macie uses machine learning and pattern matching to discover and protect sensitive data stored in Amazon S3.",
+    "example": "A company wants to know where its passport scans are. Macie finds 300 of them in a bucket that was meant for logos.",
     "keyPoints": [
       "Automatically discovers sensitive data in S3",
       "Identifies PII, financial data, credentials",
@@ -367,6 +376,7 @@
     "management": "control",
     "pickWhen": "Employees need single sign-on to many AWS accounts.",
     "summary": "IAM Identity Center gives employees one sign-in to all AWS accounts and business applications.",
+    "example": "A new colleague signs in once and sees five AWS accounts, with admin rights in one and read-only in four. On the last day, one click closes all.",
     "keyPoints": [
       "The recommended way to give people access to many accounts",
       "Connects to Entra ID, Okta, Google Workspace or Active Directory",
@@ -399,6 +409,7 @@
     "management": "serverless",
     "pickWhen": "Something needs temporary or cross-account access.",
     "summary": "STS issues the short-lived credentials behind every IAM role.",
+    "example": "A backup company needs to read a customer's bucket. It assumes a role there for one hour, with an agreed external ID, and never gets a password.",
     "keyPoints": [
       "AssumeRole returns an access key, secret key and session token that expire",
       "Basis for cross-account access and federation",
@@ -430,6 +441,7 @@
     "management": "managed",
     "pickWhen": "Workloads in AWS need Microsoft Active Directory.",
     "summary": "Directory Service runs Microsoft Active Directory in AWS or connects AWS to the one you already have.",
+    "example": "A company has Windows servers on EC2. They join a managed Active Directory, and employees sign in as they do in the office.",
     "keyPoints": [
       "AWS Managed Microsoft AD: real AD, supports trusts with on-premises domains",
       "AD Connector: a proxy to your on-premises AD, with nothing stored in AWS",
@@ -461,6 +473,7 @@
     "management": "serverless",
     "pickWhen": "A load balancer, CloudFront or API needs HTTPS.",
     "summary": "ACM issues, stores and renews the TLS certificates that put HTTPS on your sites and APIs.",
+    "example": "A shop needs HTTPS. ACM issues a free certificate for the load balancer and renews it each year without anyone thinking of it.",
     "keyPoints": [
       "Public certificates used with integrated AWS services are free",
       "Renews automatically when validated through DNS",
@@ -493,6 +506,7 @@
     "management": "managed",
     "pickWhen": "Rules demand dedicated hardware and keys that AWS can never access.",
     "summary": "CloudHSM gives you single-tenant hardware security modules in your VPC, where only you control the keys.",
+    "example": "A certificate authority must keep its keys in hardware that nobody else can open, not even AWS. It runs two HSMs in two zones.",
     "keyPoints": [
       "Single-tenant hardware, validated to FIPS 140 Level 3",
       "AWS cannot access or recover your keys",
@@ -524,6 +538,7 @@
     "management": "serverless",
     "pickWhen": "Findings from many tools and accounts need one place.",
     "summary": "Security Hub brings findings from AWS security services and partners into one prioritized view.",
+    "example": "A security team looks at one list each morning. It shows findings from GuardDuty, Inspector and Macie for 30 accounts, the worst on top.",
     "keyPoints": [
       "Collects findings from GuardDuty, Inspector, Macie and partner tools",
       "Security Hub CSPM checks accounts against standards such as CIS and PCI DSS",
@@ -555,6 +570,7 @@
     "management": "serverless",
     "pickWhen": "You have a finding and need its root cause and scope.",
     "summary": "Detective helps you find the root cause of a security finding by linking related activity over time.",
+    "example": "GuardDuty reports a stolen key. Detective shows what the key did in the last weeks, from where, and which servers it touched.",
     "keyPoints": [
       "Builds a behavior graph from CloudTrail, VPC Flow Logs and GuardDuty findings",
       "Keeps up to a year of history for investigation",
@@ -586,6 +602,7 @@
     "management": "serverless",
     "pickWhen": "Security logs from everywhere need one format and one store.",
     "summary": "Security Lake collects security logs from AWS, other clouds and on premises into a data lake in your own account.",
+    "example": "A company collects security logs from AWS, its firewalls and its office in one format in S3, and connects the analysis tool it likes.",
     "keyPoints": [
       "Converts logs to the open OCSF format",
       "Stores Parquet files in your S3 buckets",
@@ -617,6 +634,7 @@
     "management": "control",
     "pickWhen": "The same firewall rules must apply to every account, including new ones.",
     "summary": "Firewall Manager applies firewall rules across every account in an organization from one place.",
+    "example": "A new account joins the organization. Firewall Manager puts the company's WAF rules on its load balancer before anyone asks.",
     "keyPoints": [
       "Manages WAF, Shield Advanced, security groups, Network Firewall and DNS Firewall policies",
       "New accounts and resources are covered automatically",
@@ -648,6 +666,7 @@
     "management": "serverless",
     "pickWhen": "Staff need internal web apps without a VPN.",
     "summary": "Verified Access lets employees reach internal applications without a VPN, checking identity and device on every request.",
+    "example": "An employee opens the internal wiki at home without a VPN. It opens because the laptop is up to date and the sign-in is fresh.",
     "keyPoints": [
       "Zero trust: each request is evaluated against a policy",
       "Uses signals from your identity provider and device management",
@@ -679,6 +698,7 @@
     "management": "serverless",
     "pickWhen": "Your own app needs fine-grained rules about who may do what.",
     "summary": "Verified Permissions decides who can do what inside your own application, using policies kept outside the code.",
+    "example": "In a photo app, owners may delete, friends may comment and others may look. These rules live in one place, outside the code.",
     "keyPoints": [
       "Fine-grained authorization for apps you build",
       "Policies in Cedar, an open-source language",

@@ -8,6 +8,7 @@
     "management": "control",
     "pickWhen": "You have more than one account and want guardrails and one bill.",
     "summary": "Organizations helps you manage and govern multiple AWS accounts centrally.",
+    "example": "A company opens an account per project. All bills come together, and one policy forbids turning off the audit log anywhere.",
     "keyPoints": [
       "Consolidated billing across accounts",
       "Group accounts into OUs (Organizational Units)",
@@ -48,6 +49,7 @@
     "management": "control",
     "pickWhen": "You want quick checks for idle resources, open ports and service limits.",
     "summary": "Trusted Advisor inspects your AWS environment and provides recommendations.",
+    "example": "It shows four load balancers without servers, a bucket that is open to the world, and a limit that is 90% used up.",
     "keyPoints": [
       "6 categories: cost, performance, security, fault tolerance, service limits, operational excellence",
       "Core checks are free; all checks need a paid Support plan such as Business Support+",
@@ -84,6 +86,7 @@
     "management": "control",
     "pickWhen": "You ask where the money went, or where it is heading.",
     "summary": "Cost Explorer helps you visualize, understand, and manage AWS costs and usage over time.",
+    "example": "The bill for May is 2,000 dollars higher. Grouped by service and day, the chart shows a rise in NAT gateway traffic since May 12.",
     "keyPoints": [
       "View costs and usage over time",
       "Identify trends and cost drivers",
@@ -116,6 +119,7 @@
     "management": "control",
     "pickWhen": "You want a warning, or an automatic action, before spending passes a limit.",
     "summary": "AWS Budgets lets you set custom budgets and receive alerts when costs or usage exceed thresholds.",
+    "example": "A student sets a budget of 20 dollars. At 80% an email arrives, and at 100% a budget action stops the test servers.",
     "keyPoints": [
       "Set cost and usage budgets",
       "Get alerts via email or SNS",
@@ -148,6 +152,7 @@
     "management": "control",
     "pickWhen": "An auditor asks for AWS compliance reports.",
     "summary": "AWS Artifact provides on-demand access to AWS security and compliance reports and select online agreements.",
+    "example": "A customer asks if AWS has ISO 27001. The sales team downloads the certificate from Artifact and sends it the same day.",
     "keyPoints": [
       "Access AWS compliance reports (SOC, PCI, ISO)",
       "Download audit artifacts on-demand",
@@ -189,6 +194,7 @@
     "management": "control",
     "pickWhen": "You set up many accounts and want best-practice governance from day one.",
     "summary": "Control Tower sets up and governs a secure multi-account environment based on AWS best practices.",
+    "example": "A company starts with AWS and wants ten accounts with the same basics. Control Tower builds them with logging and guardrails switched on.",
     "keyPoints": [
       "Creates a landing zone with logging and audit accounts",
       "Controls (guardrails): preventive, detective and proactive",
@@ -220,6 +226,7 @@
     "management": "control",
     "pickWhen": "Several accounts should use the same subnet, transit gateway or other resource.",
     "summary": "Resource Access Manager (RAM) shares resources such as subnets and transit gateways with other AWS accounts.",
+    "example": "The network team owns one VPC. With RAM it shares the subnets with 12 accounts, which start servers there without a network of their own.",
     "keyPoints": [
       "Create a resource once and share it, rather than duplicating it",
       "Common shares: VPC subnets, Transit Gateways, Resolver rules, Aurora clusters",
@@ -251,6 +258,7 @@
     "management": "control",
     "pickWhen": "Teams should launch approved setups on their own without broad permissions.",
     "summary": "Service Catalog lets teams launch pre-approved infrastructure on their own, within limits that you set.",
+    "example": "A researcher needs a computer for statistics. They pick \"R workstation, medium\" from a list, and get one that follows all company rules.",
     "keyPoints": [
       "Products are CloudFormation or Terraform templates",
       "Users can launch without having direct permissions on the resources",
@@ -282,6 +290,7 @@
     "management": "control",
     "pickWhen": "You bring your own software licenses and must not exceed them.",
     "summary": "License Manager tracks and enforces the use of software licenses across AWS and on premises.",
+    "example": "A company owns 50 licenses for a database. The 51st server with this database does not start, so no audit brings a surprise.",
     "keyPoints": [
       "For bring-your-own licenses from Microsoft, Oracle, SAP and others",
       "Rules can block a launch that would exceed your license count",
@@ -313,6 +322,7 @@
     "management": "control",
     "pickWhen": "You suspect resources are too big or too small.",
     "summary": "Compute Optimizer studies usage and recommends better sizes for your resources.",
+    "example": "It reports that 30 servers use only 5% of their CPU, and names a smaller type for each, with the money saved per month.",
     "keyPoints": [
       "Covers EC2, Auto Scaling groups, EBS, Lambda, ECS on Fargate and RDS",
       "Uses CloudWatch metrics from the last 14 days by default",
@@ -344,6 +354,7 @@
     "management": "control",
     "pickWhen": "Compute usage is steady for at least a year.",
     "summary": "Savings Plans lower compute prices when you commit to an hourly spend for one or three years.",
+    "example": "A company promises to spend 10 dollars per hour on compute for a year. It pays less for each hour, also after moving from EC2 to Fargate.",
     "keyPoints": [
       "Compute Savings Plans: up to 66% off, any Region or instance family, plus Fargate and Lambda",
       "EC2 Instance Savings Plans: up to 72% off, tied to one family in one Region",
@@ -375,6 +386,7 @@
     "management": "control",
     "pickWhen": "You need the most detailed billing data for your own analysis.",
     "summary": "The Cost and Usage Report delivers the most detailed billing data AWS offers to an S3 bucket.",
+    "example": "Finance wants to charge each team for its exact use. The report lists every resource for every hour in S3, and Athena adds it up by tag.",
     "keyPoints": [
       "Line items by hour, resource and tag",
       "Query it with Athena or load it into Redshift or Quick Sight",
@@ -406,10 +418,11 @@
     "management": "control",
     "pickWhen": "You want to review a design against best practices.",
     "summary": "The Well-Architected Tool reviews a workload against AWS best practices and lists what to improve.",
+    "example": "Before launch, a team answers the questions of the review. It finds three high risks, and the first is that nobody has tested a restore.",
     "keyPoints": [
       "Six pillars: operational excellence, security, reliability, performance efficiency, cost optimization, sustainability",
       "Free, available in the console",
-      "Lenses add questions for areas such as serverless or SaaS",
+      "Lenses add questions for areas such as serverless, SaaS or generative AI",
       "Milestones record progress over time"
     ],
     "extendedDescription": "You answer questions about a workload, and the tool reports high- and medium-risk issues with links to guidance. It does not scan your resources; that is what Trusted Advisor and Config do. Every Solutions Architect exam is built on the framework, so learning the six pillars pays off directly.",
@@ -437,6 +450,7 @@
     "management": "control",
     "pickWhen": "You plan a launch or failover and must be sure limits will not stop you.",
     "summary": "Service Quotas shows the limits on your account and lets you request increases.",
+    "example": "An account may run 64 virtual CPUs, and a sale needs 200. The team asks for a higher limit two weeks before, not on the day itself.",
     "keyPoints": [
       "One place to see quotas for most AWS services",
       "Request increases from the console or API",

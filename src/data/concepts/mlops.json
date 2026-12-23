@@ -1,0 +1,879 @@
+[
+  {
+    "id": "model-tracking",
+    "tasks": {
+      "mla": [
+        "2.3",
+        "3.3"
+      ]
+    },
+    "title": "Keeping track of experiments and models",
+    "summary": "After fifty tries, nobody remembers which one was best or how it was made. Record every run.",
+    "figure": {
+      "kind": "flow",
+      "caption": "From try to approved model",
+      "steps": [
+        {
+          "label": "Run",
+          "note": "Settings, data and score are saved",
+          "service": "sagemaker"
+        },
+        {
+          "label": "Compare",
+          "note": "On the same test set",
+          "service": "sagemaker"
+        },
+        {
+          "label": "Register",
+          "note": "The best one becomes a version"
+        },
+        {
+          "label": "Approve",
+          "note": "By a person or a test"
+        },
+        {
+          "label": "Deploy",
+          "note": "Exactly that version",
+          "service": "sagemaker"
+        }
+      ]
+    },
+    "example": {
+      "situation": "The live model suddenly gives odd prices. There are 14 versions, and nobody knows which one is running.",
+      "solution": "With a model registry, you look it up: version 12, approved on December 3, trained on the data of November. The team goes back to version 11 in minutes, and then compares the two runs to find the cause."
+    },
+    "terms": [
+      {
+        "term": "Experiment",
+        "meaning": "A group of runs that try to answer one question."
+      },
+      {
+        "term": "MLflow",
+        "meaning": "Open-source tracking of runs, settings and scores. SageMaker AI can host it."
+      },
+      {
+        "term": "Model registry",
+        "meaning": "Versions of each model, with their scores and an approval status."
+      },
+      {
+        "term": "Model artifact",
+        "meaning": "The file that comes out of training, stored in S3."
+      },
+      {
+        "term": "Reproducible",
+        "meaning": "The same code, data, settings and random seed give the same model."
+      },
+      {
+        "term": "Baseline",
+        "meaning": "The score that a new model must beat."
+      },
+      {
+        "term": "Lineage",
+        "meaning": "Which data and code led to which model."
+      },
+      {
+        "term": "Prompt version",
+        "meaning": "A prompt changes results as much as code does. Bedrock Prompt Management keeps its versions."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "MLflow, the model registry and lineage."
+      },
+      {
+        "service": "bedrock",
+        "role": "Versions of prompts, and evaluations to compare them."
+      },
+      {
+        "service": "s3",
+        "role": "Stores data sets and model files."
+      },
+      {
+        "service": "ecr",
+        "role": "Stores the containers that ran."
+      },
+      {
+        "service": "eventbridge",
+        "role": "Starts a deployment when a model is approved."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Last year's model must be built again for an audit. What do you need?",
+        "answer": "The code, the data, the settings and the container of that run. Tracking saves all four."
+      },
+      {
+        "question": "Two data scientists both say that they have the best model. How do you settle it?",
+        "answer": "Same test set, same metric, both runs recorded."
+      }
+    ],
+    "remember": "If you cannot build a model again, you cannot defend it."
+  },
+  {
+    "id": "serving-models",
+    "tasks": {
+      "mla": [
+        "3.1",
+        "3.2"
+      ]
+    },
+    "title": "Ways to serve a model",
+    "summary": "Ask how soon the answer is needed, how large the input is, and how often requests come.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Four ways in SageMaker AI",
+      "columns": [
+        "When",
+        "Limits"
+      ],
+      "rows": [
+        {
+          "label": "Real-time",
+          "cells": [
+            "Steady traffic, answer now",
+            "25 MB, 60 seconds"
+          ]
+        },
+        {
+          "label": "Serverless",
+          "cells": [
+            "Traffic with quiet periods",
+            "4 MB, 60 seconds, no GPU"
+          ]
+        },
+        {
+          "label": "Asynchronous",
+          "cells": [
+            "Large input that can wait",
+            "1 GB, 1 hour"
+          ]
+        },
+        {
+          "label": "Batch transform",
+          "cells": [
+            "All data at once",
+            "No endpoint, runs for days"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A clinic sends scans of 300 MB. Each takes 5 minutes to check, and most arrive between 8 and 10 in the morning.",
+      "solution": "Asynchronous inference. The scan is too large and too slow for a real-time endpoint. Requests wait in a queue, and the endpoint can shrink to zero after the last one, so the nights cost nothing."
+    },
+    "snippet": {
+      "caption": "Ask a real-time endpoint",
+      "language": "Python, boto3",
+      "code": "runtime = boto3.client(\"sagemaker-runtime\")\nanswer = runtime.invoke_endpoint(\n    EndpointName=\"churn\",\n    ContentType=\"text/csv\",\n    Body=\"37,2,monthly\")\nprint(answer[\"Body\"].read())"
+    },
+    "terms": [
+      {
+        "term": "Endpoint",
+        "meaning": "An address where a model waits for requests."
+      },
+      {
+        "term": "Cold start",
+        "meaning": "The first request after a quiet time waits until a serverless endpoint has started."
+      },
+      {
+        "term": "Multi-model endpoint",
+        "meaning": "Many models share the same instances, and load when someone asks for them."
+      },
+      {
+        "term": "Multi-container endpoint",
+        "meaning": "Different containers behind one endpoint, such as two frameworks."
+      },
+      {
+        "term": "Inference pipeline",
+        "meaning": "Prepare, predict and format, one container after the other in a single request."
+      },
+      {
+        "term": "Scaling metric",
+        "meaning": "Usually invocations per instance. For large models, watch GPU use or the waiting line instead."
+      },
+      {
+        "term": "Custom Model Import",
+        "meaning": "Brings a model that you trained elsewhere to Bedrock, without servers."
+      },
+      {
+        "term": "Production variant",
+        "meaning": "One of several models behind the same endpoint, with its own share of the traffic."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "All four ways to serve your own model."
+      },
+      {
+        "service": "bedrock",
+        "role": "Serves foundation models, and models that you import."
+      },
+      {
+        "service": "lambda",
+        "role": "Can run a very small model by itself."
+      },
+      {
+        "service": "ecs",
+        "role": "Runs a model in your own container."
+      },
+      {
+        "service": "eks",
+        "role": "The same with Kubernetes."
+      },
+      {
+        "service": "ecr",
+        "role": "Stores the containers with the model code."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A model checks 2 million images every Sunday. Which way?",
+        "answer": "Batch transform. No endpoint waits during the week."
+      },
+      {
+        "question": "500 customers each have a small model of their own, and most are rarely used. What do you run?",
+        "answer": "A multi-model endpoint. The models share instances and load when needed."
+      }
+    ],
+    "remember": "Now and steady: real-time. Now and then: serverless. Large and slow: asynchronous. Everything at once: batch."
+  },
+  {
+    "id": "model-rollout",
+    "tasks": {
+      "mla": [
+        "3.3",
+        "2.3",
+        "4.1"
+      ]
+    },
+    "title": "Replacing a model safely",
+    "summary": "A better score in the lab does not promise a better result with users. Let the new model prove itself in steps.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Who gets the new model",
+      "columns": [
+        "Users see",
+        "Risk"
+      ],
+      "rows": [
+        {
+          "label": "Shadow test",
+          "cells": [
+            "Only the old answers",
+            "None for users"
+          ]
+        },
+        {
+          "label": "Canary",
+          "cells": [
+            "New for a few, then for all",
+            "Small"
+          ]
+        },
+        {
+          "label": "Linear",
+          "cells": [
+            "New in equal steps",
+            "Small"
+          ]
+        },
+        {
+          "label": "A/B test",
+          "cells": [
+            "Both, for weeks",
+            "Medium, and you learn which is better"
+          ]
+        },
+        {
+          "label": "All at once",
+          "cells": [
+            "New for everyone",
+            "High"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A web shop has a new recommendation model. Its test scores are better than those of the old one.",
+      "solution": "Week 1 is a shadow test, to compare speed and errors. Then a canary gets 10% of the traffic for an hour, with an alarm that rolls back. Then an A/B test for two weeks, half and half. Sales per visitor decide, not the test score."
+    },
+    "snippet": {
+      "caption": "10% first, one hour of watching, back on an alarm",
+      "language": "JSON, SageMaker endpoint update",
+      "code": "\"BlueGreenUpdatePolicy\": {\n  \"TrafficRoutingConfiguration\": {\n    \"Type\": \"CANARY\",\n    \"CanarySize\": { \"Type\": \"CAPACITY_PERCENT\", \"Value\": 10 },\n    \"WaitIntervalInSeconds\": 3600\n  }\n},\n\"AutoRollbackConfiguration\": {\n  \"Alarms\": [{ \"AlarmName\": \"recommender-errors\" }]\n}"
+    },
+    "terms": [
+      {
+        "term": "Shadow test",
+        "meaning": "The new model gets a copy of real requests. Its answers are logged, not shown."
+      },
+      {
+        "term": "Canary",
+        "meaning": "A small share of the traffic goes first, while you watch the alarms."
+      },
+      {
+        "term": "A/B test",
+        "meaning": "Two versions serve real users at the same time, to see which one gives better results."
+      },
+      {
+        "term": "Blue/green",
+        "meaning": "The new version runs next to the old one, and traffic moves over."
+      },
+      {
+        "term": "Baking period",
+        "meaning": "The time you watch the alarms before you go on."
+      },
+      {
+        "term": "Automatic rollback",
+        "meaning": "A CloudWatch alarm sends all traffic back to the old version."
+      },
+      {
+        "term": "Rolling deployment",
+        "meaning": "Replace a few instances at a time. It needs less extra capacity than blue/green."
+      },
+      {
+        "term": "Statistical significance",
+        "meaning": "Enough data to know that a difference is not luck."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Shadow tests, variants, and canary or linear updates."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "The alarms that trigger a rollback."
+      },
+      {
+        "service": "codepipeline",
+        "role": "Runs the release, with a step for approval."
+      },
+      {
+        "service": "agentcore",
+        "role": "Versions and endpoints do the same for agents."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Is a new model fast enough under real load? You may not take any risk with users.",
+        "answer": "A shadow test."
+      },
+      {
+        "question": "The new model scores better on old data. Why still do an A/B test?",
+        "answer": "Old data is the past. Only live users show whether the business result improves."
+      }
+    ],
+    "remember": "A shadow test shows whether it works. An A/B test shows whether it is better."
+  },
+  {
+    "id": "ml-pipelines",
+    "tasks": {
+      "mla": [
+        "3.3",
+        "3.2"
+      ]
+    },
+    "title": "Pipelines for models",
+    "summary": "Software changes when the code changes. A model must also change when the data does, so automate the whole path.",
+    "figure": {
+      "kind": "flow",
+      "caption": "A pipeline that retrains",
+      "steps": [
+        {
+          "label": "Prepare",
+          "note": "Clean data, make features",
+          "service": "glue"
+        },
+        {
+          "label": "Train",
+          "note": "With recorded settings",
+          "service": "sagemaker"
+        },
+        {
+          "label": "Test",
+          "note": "Better than the live model?",
+          "service": "sagemaker"
+        },
+        {
+          "label": "Register",
+          "note": "Wait for approval",
+          "service": "sagemaker"
+        },
+        {
+          "label": "Deploy",
+          "note": "As a canary",
+          "service": "codepipeline"
+        }
+      ],
+      "loop": "New data or drift starts it again"
+    },
+    "example": {
+      "situation": "Fraud patterns change every month. Training by hand costs a data scientist two days each time.",
+      "solution": "New labeled data in S3 starts a pipeline through EventBridge. It trains, tests and registers the model. A person looks at the numbers and approves. CodePipeline then deploys it as a canary. Two days of work become a short review."
+    },
+    "terms": [
+      {
+        "term": "SageMaker Pipelines",
+        "meaning": "Steps for preparing, training and testing, made for ML."
+      },
+      {
+        "term": "Condition step",
+        "meaning": "Go on only if the score is above a limit."
+      },
+      {
+        "term": "Step caching",
+        "meaning": "Skip a step if nothing changed in its input."
+      },
+      {
+        "term": "Retraining trigger",
+        "meaning": "A schedule, new data or a drift alarm."
+      },
+      {
+        "term": "CodeConnections",
+        "meaning": "Links a pipeline to GitHub, GitLab or Bitbucket."
+      },
+      {
+        "term": "Container",
+        "meaning": "Holds the code and its libraries, so that training and serving run the same everywhere."
+      },
+      {
+        "term": "Prompt test",
+        "meaning": "A fixed list of questions that runs after each change to a prompt."
+      },
+      {
+        "term": "Knowledge base refresh",
+        "meaning": "Start a sync when documents change, so that RAG stays current."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Pipelines for the model steps."
+      },
+      {
+        "service": "codepipeline",
+        "role": "Builds, tests and releases code."
+      },
+      {
+        "service": "codebuild",
+        "role": "Runs tests, and builds containers."
+      },
+      {
+        "service": "codecommit",
+        "role": "Keeps the code, if you do not use GitHub."
+      },
+      {
+        "service": "stepfunctions",
+        "role": "Connects ML steps with other services."
+      },
+      {
+        "service": "mwaa",
+        "role": "The same for teams with Airflow."
+      },
+      {
+        "service": "eventbridge",
+        "role": "Starts the pipeline."
+      },
+      {
+        "service": "ecr",
+        "role": "Stores the containers."
+      }
+    ],
+    "checks": [
+      {
+        "question": "SageMaker Pipelines or CodePipeline?",
+        "answer": "SageMaker Pipelines for the model: prepare, train, test. CodePipeline for the code and the release. Many teams use both."
+      },
+      {
+        "question": "The weekly training produces a worse model. What must stop it?",
+        "answer": "A condition step that compares it with the live model, and only registers it if it is better."
+      }
+    ],
+    "remember": "Code, data and models all change. The pipeline must react to each of them."
+  },
+  {
+    "id": "model-monitoring",
+    "tasks": {
+      "mla": [
+        "4.1",
+        "2.3"
+      ]
+    },
+    "title": "Watching a model in production",
+    "summary": "A model does not crash when it goes wrong. It keeps answering, only worse. You have to look for it.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Four kinds of drift",
+      "columns": [
+        "What changed",
+        "Example"
+      ],
+      "rows": [
+        {
+          "label": "Data drift",
+          "cells": [
+            "The input",
+            "Customers are younger than before"
+          ]
+        },
+        {
+          "label": "Concept drift",
+          "cells": [
+            "What is right",
+            "Working from home changed what people buy"
+          ]
+        },
+        {
+          "label": "Quality drift",
+          "cells": [
+            "The score",
+            "Precision fell from 90% to 70%"
+          ]
+        },
+        {
+          "label": "Bias drift",
+          "cells": [
+            "Fairness",
+            "One group gets worse answers"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A model for house prices was trained in 2024. In 2026 it is 15% off.",
+      "solution": "The link between a house and its price has changed. That is concept drift. The houses themselves look the same, so an alarm on the input stays quiet. Compare predictions with real sales every month, and retrain when the error passes a limit, such as 8%."
+    },
+    "terms": [
+      {
+        "term": "Baseline",
+        "meaning": "How the data and the scores looked at training time."
+      },
+      {
+        "term": "Data capture",
+        "meaning": "Saves a share of the requests and answers of an endpoint to S3."
+      },
+      {
+        "term": "Delayed truth",
+        "meaning": "The right answer often comes weeks later, such as whether a loan was paid back."
+      },
+      {
+        "term": "Distribution test",
+        "meaning": "Compares two sets of values and says how different they are."
+      },
+      {
+        "term": "Model Monitor",
+        "meaning": "The SageMaker AI feature for this. Closed to new customers since July 30, 2026. AWS points to MLflow with Evidently, and to CloudWatch."
+      },
+      {
+        "term": "Trace",
+        "meaning": "Every step of an agent: model calls, tools, time and tokens."
+      },
+      {
+        "term": "Generative AI observability",
+        "meaning": "CloudWatch pages for model calls, tokens, speed and agents."
+      },
+      {
+        "term": "Model evaluation",
+        "meaning": "Bedrock scores answers with metrics, a judge model or people."
+      }
+    ],
+    "services": [
+      {
+        "service": "cloudwatch",
+        "role": "Speed, errors, tokens, and your own drift numbers."
+      },
+      {
+        "service": "sagemaker",
+        "role": "Captures requests, and hosts MLflow."
+      },
+      {
+        "service": "bedrock",
+        "role": "Evaluates the answers of foundation models."
+      },
+      {
+        "service": "agentcore",
+        "role": "Shows each step of an agent."
+      },
+      {
+        "service": "quicksight",
+        "role": "Shows the trend to people who own the result."
+      },
+      {
+        "service": "eventbridge",
+        "role": "Starts retraining."
+      }
+    ],
+    "checks": [
+      {
+        "question": "You learn the truth only after 60 days. How do you notice trouble earlier?",
+        "answer": "Watch the input and the predictions. If they move away from the baseline, look into it before the truth arrives."
+      },
+      {
+        "question": "An agent gives good answers, but its cost has doubled. What do you open?",
+        "answer": "Its traces. Look for repeated tool calls, retries and long prompts."
+      }
+    ],
+    "remember": "Speed and errors tell you that it runs. Drift tells you whether it is still right."
+  },
+  {
+    "id": "ml-capacity",
+    "tasks": {
+      "mla": [
+        "4.2",
+        "3.2"
+      ]
+    },
+    "title": "Chips, capacity and cost",
+    "summary": "Most ML money is lost on machines that wait. Choose the smallest chip that is fast enough, and turn it off when it is quiet.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Which chip for which work",
+      "columns": [
+        "Good for"
+      ],
+      "rows": [
+        {
+          "label": "CPU",
+          "cells": [
+            "Tables and small models"
+          ]
+        },
+        {
+          "label": "GPU, G instances",
+          "cells": [
+            "Pictures, and serving medium models"
+          ]
+        },
+        {
+          "label": "GPU, P instances",
+          "cells": [
+            "Training large models"
+          ]
+        },
+        {
+          "label": "Trainium",
+          "cells": [
+            "Training and serving large models for less"
+          ]
+        },
+        {
+          "label": "Inferentia",
+          "cells": [
+            "Serving many requests for less"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A support bot sends the same 6,000-token manual with each of its 10,000 questions per day.",
+      "solution": "That is 60 million input tokens per day, nearly all the same. With prompt caching, the manual is read from the cache at a much lower price. Or use RAG and send only the two pages that matter, about 1,000 tokens. That cuts the input by more than 80%."
+    },
+    "terms": [
+      {
+        "term": "Right-sizing",
+        "meaning": "Measure how busy a machine is, then pick a smaller one."
+      },
+      {
+        "term": "SageMaker Savings Plan",
+        "meaning": "Promise an hourly amount for 1 or 3 years, and pay up to 64% less."
+      },
+      {
+        "term": "Batch inference",
+        "meaning": "Half the on-demand price for many Bedrock models, if the answer can wait."
+      },
+      {
+        "term": "Prompt caching",
+        "meaning": "Text that repeats costs less from the cache."
+      },
+      {
+        "term": "Service tier",
+        "meaning": "In Bedrock, Flex costs less and waits longer. Priority costs more and goes first."
+      },
+      {
+        "term": "Provisioned Throughput",
+        "meaning": "Reserved model capacity per hour, for steady and heavy use."
+      },
+      {
+        "term": "Quantization",
+        "meaning": "Stores the numbers of a model less precisely, so that it fits on a smaller chip."
+      },
+      {
+        "term": "Cost per answer",
+        "meaning": "All costs divided by the number of useful answers. It compares models fairly."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Spot training, automatic scaling and shared endpoints."
+      },
+      {
+        "service": "ec2",
+        "role": "The chips themselves."
+      },
+      {
+        "service": "bedrock",
+        "role": "Pay per token, in batches or per hour."
+      },
+      {
+        "service": "savingsplans",
+        "role": "Lower prices for steady use."
+      },
+      {
+        "service": "computeoptimizer",
+        "role": "Points out machines that are too large."
+      },
+      {
+        "service": "budgets",
+        "role": "Warns before the money runs out."
+      },
+      {
+        "service": "costexplorer",
+        "role": "Shows the cost per tag, such as per model."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Shows GPU use and tokens."
+      }
+    ],
+    "checks": [
+      {
+        "question": "An endpoint runs on a GPU that is 6% busy. What are the options?",
+        "answer": "A smaller instance, more models on the same endpoint, or serverless if the model does not need a GPU."
+      },
+      {
+        "question": "Every night a foundation model writes 100,000 product texts. How do you halve the price?",
+        "answer": "Batch inference in Bedrock. Nobody waits for these answers."
+      }
+    ],
+    "remember": "First ask whether the endpoint must run at all. Then ask how large it must be."
+  },
+  {
+    "id": "ml-security",
+    "tasks": {
+      "mla": [
+        "4.3"
+      ]
+    },
+    "title": "Locking down ML workloads",
+    "summary": "Training data is often the most sensitive data a company has. Treat notebooks, jobs and endpoints as production systems.",
+    "figure": {
+      "kind": "nest",
+      "caption": "Around a training job",
+      "layers": [
+        {
+          "label": "VPC",
+          "note": "Private subnets, with no way to the internet",
+          "frame": "vpc"
+        },
+        {
+          "label": "Job or endpoint",
+          "note": "Its own role and security group"
+        },
+        {
+          "label": "Container",
+          "note": "Scanned, and cut off from the network"
+        },
+        {
+          "label": "Data and model",
+          "note": "Encrypted with your own KMS key"
+        }
+      ]
+    },
+    "example": {
+      "situation": "A hospital trains a model on patient scans. The scans may never leave its network.",
+      "solution": "Training runs in private subnets with network isolation. A gateway endpoint leads to S3, and SageMaker AI copies the data in and out. Disks and results use a KMS key of the hospital. The bucket refuses every request that does not come through its own VPC endpoint."
+    },
+    "snippet": {
+      "caption": "Refuse everything that does not come through the VPC endpoint",
+      "language": "JSON, S3 bucket policy",
+      "code": "{\n  \"Effect\": \"Deny\",\n  \"Principal\": \"*\",\n  \"Action\": \"s3:*\",\n  \"Resource\": [\"arn:aws:s3:::scans\", \"arn:aws:s3:::scans/*\"],\n  \"Condition\": {\n    \"StringNotEquals\": { \"aws:SourceVpce\": \"vpce-1a2b3c4d\" }\n  }\n}"
+    },
+    "terms": [
+      {
+        "term": "Execution role",
+        "meaning": "The permissions of a notebook, job or endpoint. Give each its own."
+      },
+      {
+        "term": "Network isolation",
+        "meaning": "The container cannot make network calls at all. SageMaker AI moves the data for it."
+      },
+      {
+        "term": "Interface endpoint",
+        "meaning": "A private address in your VPC for calls to SageMaker AI or Bedrock."
+      },
+      {
+        "term": "Image scanning",
+        "meaning": "Inspector checks containers in ECR for known weaknesses."
+      },
+      {
+        "term": "Bedrock API key",
+        "meaning": "A quick way to try Bedrock. Short-term keys last up to 12 hours. Applications should use IAM roles."
+      },
+      {
+        "term": "Supply chain",
+        "meaning": "Packages and models from the internet can hold bad code. Keep approved copies in CodeArtifact, ECR and your registry."
+      },
+      {
+        "term": "Guardrail",
+        "meaning": "Filters harmful content and personal data in questions and answers."
+      },
+      {
+        "term": "Audit trail",
+        "meaning": "CloudTrail shows who created, changed or called a model."
+      }
+    ],
+    "services": [
+      {
+        "service": "iam",
+        "role": "One small role per job, and permission per model."
+      },
+      {
+        "service": "vpc",
+        "role": "Private subnets and security groups."
+      },
+      {
+        "service": "kms",
+        "role": "Keys for data, disks and models."
+      },
+      {
+        "service": "inspector",
+        "role": "Finds weak spots in containers and code."
+      },
+      {
+        "service": "ecr",
+        "role": "Holds the approved containers."
+      },
+      {
+        "service": "codeartifact",
+        "role": "Holds the approved packages."
+      },
+      {
+        "service": "cloudtrail",
+        "role": "Records every call."
+      },
+      {
+        "service": "bedrock",
+        "role": "Guardrails for foundation models."
+      },
+      {
+        "service": "secretsmanager",
+        "role": "Keeps passwords out of notebooks."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A training job can no longer read S3 after you moved it to a private subnet. Why?",
+        "answer": "There is no route to S3. Add a gateway endpoint for S3."
+      },
+      {
+        "question": "A developer put a long-term Bedrock key in a web page. What do you do?",
+        "answer": "Revoke it. Let the browser talk to your server, and give the server a role for that one model."
+      }
+    ],
+    "remember": "One role per job, and no way to the internet."
+  }
+]

@@ -1,0 +1,653 @@
+[
+  {
+    "id": "cloud-benefits",
+    "tasks": {
+      "clf": [
+        "1.1",
+        "1.4"
+      ]
+    },
+    "title": "Why use the cloud",
+    "summary": "You rent computing when you need it instead of buying it in advance. That changes both speed and cost.",
+    "figure": {
+      "kind": "split",
+      "caption": "Owning compared with renting",
+      "sides": [
+        {
+          "title": "Your data center",
+          "items": [
+            "Pay up front",
+            "Guess the capacity",
+            "Weeks to get a server",
+            "You run the building"
+          ]
+        },
+        {
+          "title": "AWS Cloud",
+          "items": [
+            "Pay for what you use",
+            "Grow and shrink",
+            "Minutes to get a server",
+            "AWS runs the building"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A start-up wants to test an idea in Japan. With its own hardware that means a contract, a shipment and about three months.",
+      "solution": "On AWS it starts two servers in Tokyo this afternoon. If nobody is interested, it deletes them after a month and pays for that month only."
+    },
+    "terms": [
+      {
+        "term": "Agility",
+        "meaning": "Get resources in minutes, so trying an idea is cheap and fast."
+      },
+      {
+        "term": "Elasticity",
+        "meaning": "Capacity follows demand, up and down, without a person doing it."
+      },
+      {
+        "term": "Economies of scale",
+        "meaning": "AWS buys for millions of customers, so each unit costs less than you would pay alone."
+      },
+      {
+        "term": "Fixed and variable cost",
+        "meaning": "A server you own costs the same when idle. In the cloud the cost follows your use."
+      },
+      {
+        "term": "Global reach",
+        "meaning": "Open your application in another part of the world without building there."
+      },
+      {
+        "term": "Total cost of ownership",
+        "meaning": "Everything a system costs, including power, space, hardware and staff. Compare this, not only the server price."
+      },
+      {
+        "term": "Rightsizing",
+        "meaning": "Choosing the smallest resource that still does the job."
+      },
+      {
+        "term": "Bring your own license (BYOL)",
+        "meaning": "Using software licenses you already own. The alternative is a price with the license included."
+      }
+    ],
+    "services": [
+      {
+        "service": "ec2",
+        "role": "Servers by the second instead of by the year."
+      },
+      {
+        "service": "autoscaling",
+        "role": "Makes elasticity automatic."
+      },
+      {
+        "service": "lambda",
+        "role": "No cost at all when nothing runs."
+      },
+      {
+        "service": "computeoptimizer",
+        "role": "Finds resources that are too large."
+      },
+      {
+        "service": "licensemanager",
+        "role": "Tracks the licenses you bring."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A shop needs ten times more servers in one week of the year. Which benefit matters most?",
+        "answer": "Elasticity. It pays for the extra servers only in that week."
+      },
+      {
+        "question": "A company replaces hardware purchases with a monthly AWS bill. What changed in its costs?",
+        "answer": "A fixed cost, paid up front, became a variable cost that follows use."
+      }
+    ],
+    "remember": "Agility is about speed. Elasticity is about following demand. Exam answers often mix them up."
+  },
+  {
+    "id": "well-architected",
+    "tasks": {
+      "clf": [
+        "1.2"
+      ]
+    },
+    "title": "The six pillars of a good design",
+    "summary": "The Well-Architected Framework is a checklist with six viewpoints. A good design does not forget any of them.",
+    "figure": {
+      "kind": "grid",
+      "caption": "What each pillar asks",
+      "columns": [
+        "The question"
+      ],
+      "rows": [
+        {
+          "label": "Operations",
+          "cells": [
+            "Can we run and improve it?"
+          ]
+        },
+        {
+          "label": "Security",
+          "cells": [
+            "Is it protected?"
+          ]
+        },
+        {
+          "label": "Reliability",
+          "cells": [
+            "Does it recover?"
+          ]
+        },
+        {
+          "label": "Performance",
+          "cells": [
+            "Are the resources right?"
+          ]
+        },
+        {
+          "label": "Cost",
+          "cells": [
+            "Do we pay for waste?"
+          ]
+        },
+        {
+          "label": "Sustainability",
+          "cells": [
+            "Is the footprint small?"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A booking site runs on one large server. It has never failed, and nobody has tested a backup.",
+      "solution": "A review with the framework finds the weak pillar at once: reliability. The team adds a second zone and tests a restore. In the same review it sees that the server is 8% busy, which is a question of cost."
+    },
+    "terms": [
+      {
+        "term": "Operational excellence",
+        "meaning": "Automate, make small changes that can be undone, and learn from failures."
+      },
+      {
+        "term": "Security",
+        "meaning": "Protect data and systems, give few permissions and record what happens."
+      },
+      {
+        "term": "Reliability",
+        "meaning": "Recover from failure automatically, and test that recovery works."
+      },
+      {
+        "term": "Performance efficiency",
+        "meaning": "Use the right type and size of resource, and change it when needs change."
+      },
+      {
+        "term": "Cost optimization",
+        "meaning": "Pay only for what brings value, and know who spends what."
+      },
+      {
+        "term": "Sustainability",
+        "meaning": "Use fewer resources, so that less energy is needed."
+      },
+      {
+        "term": "Trade-off",
+        "meaning": "Pillars can pull against each other. More copies raise reliability and cost."
+      }
+    ],
+    "services": [
+      {
+        "service": "wellarchitected",
+        "role": "Asks the framework's questions about your workload and lists the risks."
+      },
+      {
+        "service": "trustedadvisor",
+        "role": "Checks your account against best practices."
+      },
+      {
+        "service": "cloudformation",
+        "role": "Supports operations with changes you can repeat and undo."
+      },
+      {
+        "service": "autoscaling",
+        "role": "Helps with reliability, performance and cost."
+      },
+      {
+        "service": "costexplorer",
+        "role": "Shows where cost can go down."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A team moves from one zone to two so the site survives a failure. Which pillar?",
+        "answer": "Reliability. The goal is to recover from failure."
+      },
+      {
+        "question": "A team switches to a processor that does more work per watt. Which pillar is the main one?",
+        "answer": "Sustainability, if the goal is less energy. The same change can also help cost and performance."
+      }
+    ],
+    "remember": "Reliability is about recovering from failure. Performance efficiency is about using the right resources."
+  },
+  {
+    "id": "global-infrastructure",
+    "tasks": {
+      "clf": [
+        "3.2"
+      ],
+      "saa": [
+        "2.2"
+      ]
+    },
+    "title": "Regions, zones and edge locations",
+    "summary": "AWS is built in layers. Each layer protects you from a larger failure, or brings you closer to users.",
+    "figure": {
+      "kind": "nest",
+      "caption": "What sits inside what",
+      "layers": [
+        {
+          "label": "Region",
+          "note": "A separate part of the world, such as eu-west-1",
+          "frame": "region"
+        },
+        {
+          "label": "Availability Zone",
+          "note": "One or more data centers with their own power and network",
+          "frame": "zone"
+        },
+        {
+          "label": "Your resource",
+          "note": "For example an EC2 instance"
+        }
+      ]
+    },
+    "example": {
+      "situation": "A bank in Stockholm needs its app to survive a fire in a data center, and its customers use it all over Europe.",
+      "solution": "Run it in the Stockholm Region in three Availability Zones, so that a fire takes out one of them at most. CloudFront serves pictures and pages from edge locations near each customer."
+    },
+    "terms": [
+      {
+        "term": "Region",
+        "meaning": "A geographic area with at least three Availability Zones. Your data stays there unless you move it."
+      },
+      {
+        "term": "Availability Zone (AZ)",
+        "meaning": "One or more data centers, far enough from the other zones to fail alone, and close enough for fast links."
+      },
+      {
+        "term": "Edge location",
+        "meaning": "A small site near users that caches content and answers DNS. There are far more of these than Regions."
+      },
+      {
+        "term": "Local Zone",
+        "meaning": "Compute and storage near a large city, for very low latency."
+      },
+      {
+        "term": "Choosing a Region",
+        "meaning": "Look at legal rules first, then distance to users, available services and price."
+      },
+      {
+        "term": "Several zones",
+        "meaning": "The normal way to get high availability."
+      },
+      {
+        "term": "Several Regions",
+        "meaning": "For disaster recovery, users far away, or laws about where data is kept."
+      }
+    ],
+    "services": [
+      {
+        "service": "ec2",
+        "role": "Runs in one zone, so use two or more."
+      },
+      {
+        "service": "s3",
+        "role": "Copies data over several zones by default."
+      },
+      {
+        "service": "cloudfront",
+        "role": "Serves content from edge locations."
+      },
+      {
+        "service": "route53",
+        "role": "Answers DNS at the edge and can send users to another Region."
+      },
+      {
+        "service": "localzones",
+        "role": "Brings compute close to a city."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A website must survive the loss of one data center. Do you need a second Region?",
+        "answer": "No. Two Availability Zones are enough, and simpler."
+      },
+      {
+        "question": "Customer data may not leave Germany. What decides the Region?",
+        "answer": "The legal rule. Pick the Frankfurt Region, even if another one is cheaper."
+      }
+    ],
+    "remember": "Use zones for availability, Regions for disasters and laws, and edge locations for speed."
+  },
+  {
+    "id": "ways-to-work",
+    "tasks": {
+      "clf": [
+        "3.1"
+      ]
+    },
+    "title": "Ways to run and reach AWS",
+    "summary": "Every action on AWS is an API call. The console, the command line and templates are different ways to make it.",
+    "figure": {
+      "kind": "scale",
+      "caption": "From one-time to repeatable",
+      "measure": "How easy it is to repeat",
+      "steps": [
+        {
+          "label": "Console",
+          "note": "Click in the browser",
+          "level": 1
+        },
+        {
+          "label": "CLI",
+          "note": "Type or script commands",
+          "level": 2
+        },
+        {
+          "label": "SDK",
+          "note": "Call AWS from your code",
+          "level": 3
+        },
+        {
+          "label": "Infrastructure as code",
+          "note": "Describe it in a file, create it any time",
+          "level": 4
+        }
+      ]
+    },
+    "example": {
+      "situation": "A developer creates a test database by clicking in the console. Two weeks later a colleague needs the same one.",
+      "solution": "The colleague has to guess 14 settings. With a CloudFormation template, the second database is one command and an exact copy. Clicking is fine for looking around, not for building."
+    },
+    "terms": [
+      {
+        "term": "Management Console",
+        "meaning": "The website. Good for learning and looking around."
+      },
+      {
+        "term": "Command Line Interface (CLI)",
+        "meaning": "Commands in a terminal. Good for scripts."
+      },
+      {
+        "term": "Software development kit (SDK)",
+        "meaning": "Libraries that let your program use AWS."
+      },
+      {
+        "term": "Infrastructure as code (IaC)",
+        "meaning": "Files that describe resources, so the same setup can be created again."
+      },
+      {
+        "term": "Cloud deployment",
+        "meaning": "Everything runs in the cloud."
+      },
+      {
+        "term": "Hybrid deployment",
+        "meaning": "Part runs in the cloud and part on your premises, with a connection between them."
+      },
+      {
+        "term": "On-premises deployment",
+        "meaning": "Everything runs in your own data center, sometimes with cloud-style tools."
+      }
+    ],
+    "services": [
+      {
+        "service": "cloudformation",
+        "role": "Creates resources from a template."
+      },
+      {
+        "service": "cdk",
+        "role": "Writes templates from real code."
+      },
+      {
+        "service": "systemsmanager",
+        "role": "Runs commands on many servers at once."
+      },
+      {
+        "service": "outposts",
+        "role": "AWS hardware in your building, for hybrid setups."
+      },
+      {
+        "service": "directconnect",
+        "role": "A private line for hybrid setups."
+      }
+    ],
+    "checks": [
+      {
+        "question": "You need the same environment in three Regions, and again next month. Which way?",
+        "answer": "Infrastructure as code. One template gives the same result each time."
+      },
+      {
+        "question": "A bank keeps its core system at home and runs its app on AWS. Which deployment model?",
+        "answer": "Hybrid."
+      }
+    ],
+    "remember": "Something you do once can be clicked. Something you do twice belongs in code."
+  },
+  {
+    "id": "migration",
+    "tasks": {
+      "clf": [
+        "1.3"
+      ],
+      "sap": [
+        "4.1"
+      ]
+    },
+    "title": "Moving to the cloud",
+    "summary": "There are seven ways to move an application, called the 7 Rs. They differ in how much you change.",
+    "figure": {
+      "kind": "scale",
+      "caption": "The moves, from least to most change",
+      "measure": "Effort",
+      "steps": [
+        {
+          "label": "Retire",
+          "note": "Switch it off",
+          "level": 0
+        },
+        {
+          "label": "Rehost",
+          "note": "Move as is: lift and shift",
+          "level": 1
+        },
+        {
+          "label": "Replatform",
+          "note": "Small changes, such as a managed database",
+          "level": 2
+        },
+        {
+          "label": "Refactor",
+          "note": "Rebuild it for the cloud",
+          "level": 4
+        }
+      ]
+    },
+    "example": {
+      "situation": "A company has 120 applications and wants to leave its data center within a year.",
+      "solution": "It sorts them first. 15 are no longer used: retire. 20 have an online product that does the same: repurchase. 70 move as they are: rehost. 10 get a managed database: replatform. Only 5 are worth a rewrite: refactor."
+    },
+    "terms": [
+      {
+        "term": "Rehost",
+        "meaning": "Move servers without changing them. The fastest way out of a data center."
+      },
+      {
+        "term": "Replatform",
+        "meaning": "Change a little to gain a lot, such as moving a database to RDS."
+      },
+      {
+        "term": "Refactor",
+        "meaning": "Redesign the application. Most work, and most benefit in the long run."
+      },
+      {
+        "term": "Repurchase",
+        "meaning": "Drop your own version and buy software as a service."
+      },
+      {
+        "term": "Relocate",
+        "meaning": "Move a whole platform at once, such as VMware, without new hardware or changes."
+      },
+      {
+        "term": "Retain and retire",
+        "meaning": "Keep what cannot move yet. Switch off what nobody uses."
+      },
+      {
+        "term": "Migration waves",
+        "meaning": "Find out which systems depend on each other, then move them in groups."
+      },
+      {
+        "term": "Strangler fig pattern",
+        "meaning": "Replace an old system piece by piece while it keeps running."
+      },
+      {
+        "term": "Cloud Adoption Framework (CAF)",
+        "meaning": "Advice from six perspectives: business, people, governance, platform, security and operations."
+      }
+    ],
+    "services": [
+      {
+        "service": "mgn",
+        "role": "Rehosts servers with little downtime."
+      },
+      {
+        "service": "dms",
+        "role": "Moves databases while they stay in use."
+      },
+      {
+        "service": "transform",
+        "role": "Uses AI to modernize old applications."
+      },
+      {
+        "service": "datasync",
+        "role": "Copies files over the network."
+      },
+      {
+        "service": "rds",
+        "role": "A common target when you replatform."
+      }
+    ],
+    "checks": [
+      {
+        "question": "The lease on the data center ends in three months, and there are 200 servers. Which strategy first?",
+        "answer": "Rehost. Move now and improve later, when there is time."
+      },
+      {
+        "question": "A company swaps its own mail server for an online mail service. Which R?",
+        "answer": "Repurchase."
+      }
+    ],
+    "remember": "Little time points to rehost. Fewer servers to manage points to replatform. New features and scale point to refactor."
+  },
+  {
+    "id": "support",
+    "tasks": {
+      "clf": [
+        "4.3"
+      ]
+    },
+    "title": "Getting help from AWS",
+    "summary": "Every account gets basic help. Paid plans add engineers, faster answers and people who know your setup.",
+    "figure": {
+      "kind": "scale",
+      "caption": "Response when a critical system is down",
+      "measure": "Speed of human help",
+      "steps": [
+        {
+          "label": "Basic",
+          "note": "Billing help only",
+          "level": 0
+        },
+        {
+          "label": "Business Support+",
+          "note": "Under 30 minutes",
+          "level": 2
+        },
+        {
+          "label": "Enterprise",
+          "note": "Under 15 minutes",
+          "level": 3
+        },
+        {
+          "label": "Unified Operations",
+          "note": "Under 5 minutes",
+          "level": 4
+        }
+      ]
+    },
+    "example": {
+      "situation": "A web shop earns most of its money in December. Last year an outage lasted four hours, because nobody knew who to call.",
+      "solution": "Before the season it moves to a paid plan with quick answers for systems that are down. It also checks Trusted Advisor for quota limits, and reads the Health Dashboard for planned maintenance."
+    },
+    "terms": [
+      {
+        "term": "Basic Support",
+        "meaning": "Free for everyone: billing questions, documentation, forums and core Trusted Advisor checks."
+      },
+      {
+        "term": "Business Support+",
+        "meaning": "Technical help at any hour, all Trusted Advisor checks and the Support API. The minimum AWS recommends for production."
+      },
+      {
+        "term": "Enterprise Support",
+        "meaning": "Adds a Technical Account Manager (TAM), who gives advice before problems happen."
+      },
+      {
+        "term": "Unified Operations",
+        "meaning": "For critical systems. Adds engineers who know your application."
+      },
+      {
+        "term": "Old plan names",
+        "meaning": "Developer, Business and Enterprise On-Ramp end on January 1, 2027."
+      },
+      {
+        "term": "re:Post and Knowledge Center",
+        "meaning": "Community questions, and answers to common problems."
+      },
+      {
+        "term": "AWS Partners",
+        "meaning": "Companies that build or advise on AWS. Marketplace sells their software."
+      },
+      {
+        "term": "Trust and Safety team",
+        "meaning": "Where you report abuse that comes from AWS resources."
+      }
+    ],
+    "services": [
+      {
+        "service": "trustedadvisor",
+        "role": "Checks cost, security, performance and limits."
+      },
+      {
+        "service": "health",
+        "role": "Shows AWS events that affect your account."
+      },
+      {
+        "service": "servicequotas",
+        "role": "Requests higher limits without a support case."
+      },
+      {
+        "service": "artifact",
+        "role": "Holds compliance reports."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A company wants a named AWS contact who reviews its architecture. Which plan at least?",
+        "answer": "Enterprise Support, because it includes a Technical Account Manager."
+      },
+      {
+        "question": "You see an attack coming from an AWS IP address. Who do you tell?",
+        "answer": "The AWS Trust and Safety team."
+      }
+    ],
+    "remember": "A Technical Account Manager starts at Enterprise."
+  }
+]

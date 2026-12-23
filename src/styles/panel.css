@@ -135,6 +135,17 @@
     margin-top: 16px;
 }
 
+/* Equal columns: buttons of different lengths would otherwise wrap into a ragged second row. */
+.button-row--even {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+}
+
+.button-row--even .btn {
+    padding: 0 6px;
+    white-space: nowrap;
+}
+
 .legend-list {
     display: grid;
     gap: 6px;

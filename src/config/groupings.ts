@@ -43,9 +43,14 @@ const MANAGEMENT_COLORS: Record<Management, string> = {
   control: 'var(--frame-site)',
 };
 
-/** Exam levels nest in practice: each level assumes the ones before it. */
+/**
+ * Exam levels nest in practice: each level assumes the ones before it. AI Practitioner is foundational too,
+ * but it is a branch of its own, so what it adds to Cloud Practitioner gets a separate zone.
+ */
 const examZone = (id: string, exams: readonly Exam[]): string => {
-  const levels = exams.filter(({ services }) => services.includes(id)).map(({ level }) => level);
+  const named = exams.filter(({ services }) => services.includes(id));
+  const levels = named.map(({ level }) => level);
+  if (named.some((exam) => exam.id === 'aif') && !named.some((exam) => exam.id === 'clf')) return 'ai-practitioner';
   if (levels.includes('Foundational')) return 'foundational';
   if (levels.includes('Associate')) return 'associate';
   return levels.includes('Professional') ? 'professional' : 'beyond';
@@ -94,11 +99,12 @@ export const GROUPINGS: Readonly<Record<GroupingId, Grouping>> = {
     id: 'exam',
     label: 'Exam level',
     description:
-      'Each service sits at the first level where an exam guide names it. Learn the top group first: every later exam builds on it.',
+      'Each service sits at the first level where an exam guide names it. Learn the top group first: every other exam builds on it.',
     layout: 'stack',
     zones: [
       { id: 'foundational', label: 'Foundational', blurb: 'Named in Cloud Practitioner', color: 'var(--cat-storage)' },
-      { id: 'associate', label: 'Added at Associate', blurb: 'Solutions Architect, Developer or CloudOps Engineer', color: 'var(--cat-networking)' },
+      { id: 'ai-practitioner', label: 'Added in AI Practitioner', blurb: 'Some of these return in later exams', color: 'var(--cat-ai)' },
+      { id: 'associate', label: 'Added at Associate', blurb: 'One or more of the five Associate exams', color: 'var(--cat-networking)' },
       { id: 'professional', label: 'Added at Professional', blurb: 'Solutions Architect Professional', color: 'var(--cat-compute)' },
       { id: 'beyond', label: 'Not named in these exams', blurb: 'Useful to know', color: 'var(--frame-site)' },
     ],

@@ -50,8 +50,10 @@ export const createEdgesView = (container: HTMLElement, tiles: ReadonlyMap<strin
 
   const relayout = (): void => {
     const origin = container.getBoundingClientRect();
-    svg.setAttribute('width', String(container.scrollWidth));
-    svg.setAttribute('height', String(container.scrollHeight));
+    // Not scrollHeight: that includes this SVG, so the map could grow but never shrink again.
+    const { clientWidth, clientHeight } = container;
+    svg.setAttribute('width', String(clientWidth));
+    svg.setAttribute('height', String(clientHeight));
 
     // Two-way relationships (A→B and B→A) share one label so their texts don't overlap.
     const pairLabels = new Map<string, Label>();
@@ -67,7 +69,7 @@ export const createEdgesView = (container: HTMLElement, tiles: ReadonlyMap<strin
       const existing = pairLabels.get(key);
       pairLabels.set(key, existing ? { ...existing, lines: [...existing.lines, spec.label] } : { ...mid, kind: spec.kind, lines: [spec.label] });
     });
-    const maxX = Math.max(container.scrollWidth - LABEL_HALF_WIDTH, LABEL_HALF_WIDTH);
+    const maxX = Math.max(clientWidth - LABEL_HALF_WIDTH, LABEL_HALF_WIDTH);
     labels.innerHTML = [...pairLabels.values()]
       .map((label) => labelHtml({ ...label, x: Math.min(Math.max(label.x, LABEL_HALF_WIDTH), maxX) }))
       .join('');

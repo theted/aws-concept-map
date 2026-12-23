@@ -1,0 +1,519 @@
+[
+  {
+    "id": "vpc-basics",
+    "tasks": {
+      "clf": [
+        "3.5"
+      ],
+      "saa": [
+        "1.2"
+      ],
+      "soa": [
+        "5.1"
+      ],
+      "sap": [
+        "1.4"
+      ]
+    },
+    "title": "Inside a VPC",
+    "summary": "A VPC is your own private network. Whether a subnet is public depends on one thing: its route table.",
+    "figure": {
+      "kind": "nest",
+      "caption": "Where things live",
+      "layers": [
+        {
+          "label": "Region",
+          "note": "The VPC spans the whole Region",
+          "frame": "region"
+        },
+        {
+          "label": "VPC",
+          "note": "Your address range, such as 10.0.0.0/16",
+          "frame": "vpc"
+        },
+        {
+          "label": "Availability Zone",
+          "note": "Use at least two",
+          "frame": "zone"
+        },
+        {
+          "label": "Subnet",
+          "note": "Public if its route leads to an internet gateway"
+        },
+        {
+          "label": "Instance",
+          "note": "Protected by a security group"
+        }
+      ]
+    },
+    "example": {
+      "situation": "A web app needs servers that visitors can reach, and a database that nobody outside may reach.",
+      "solution": "Make a VPC with two zones. In each zone, a public subnet holds the load balancer, and private subnets hold the servers and the database. The security group of the database allows only the security group of the servers, on port 5432."
+    },
+    "terms": [
+      {
+        "term": "CIDR block",
+        "meaning": "A range of IP addresses. A smaller number after the slash means more addresses."
+      },
+      {
+        "term": "Public subnet",
+        "meaning": "Has a route to an internet gateway. Load balancers go here."
+      },
+      {
+        "term": "Private subnet",
+        "meaning": "No route from the internet. Servers and databases go here."
+      },
+      {
+        "term": "Route table",
+        "meaning": "Decides where traffic goes. The most specific route wins."
+      },
+      {
+        "term": "NAT gateway",
+        "meaning": "Lets private servers reach out, but nobody can reach in."
+      },
+      {
+        "term": "Security group",
+        "meaning": "A firewall around a resource. It is stateful, so replies are always allowed. It only has allow rules."
+      },
+      {
+        "term": "Network ACL",
+        "meaning": "A firewall around a subnet. It is stateless, so replies need their own rule. It can also deny."
+      },
+      {
+        "term": "VPC endpoint",
+        "meaning": "A private way to AWS services without the internet."
+      },
+      {
+        "term": "Elastic IP",
+        "meaning": "A public address that stays the same."
+      }
+    ],
+    "services": [
+      {
+        "service": "vpc",
+        "role": "The network itself."
+      },
+      {
+        "service": "subnet",
+        "role": "A part of the network in one zone."
+      },
+      {
+        "service": "igw",
+        "role": "The door to the internet."
+      },
+      {
+        "service": "natgateway",
+        "role": "Outgoing traffic only."
+      },
+      {
+        "service": "securitygroup",
+        "role": "Firewall for each resource."
+      },
+      {
+        "service": "nacl",
+        "role": "Firewall for each subnet."
+      },
+      {
+        "service": "privatelink",
+        "role": "Private access to services."
+      }
+    ],
+    "checks": [
+      {
+        "question": "You must block one bad IP address. Security group or network ACL?",
+        "answer": "Network ACL. A security group cannot deny."
+      },
+      {
+        "question": "A database in a private subnet needs updates from the internet. What do you add?",
+        "answer": "A NAT gateway and a route to it. The database still cannot be reached from outside."
+      }
+    ],
+    "remember": "Security groups remember and only allow. Network ACLs forget and can deny."
+  },
+  {
+    "id": "connecting-networks",
+    "tasks": {
+      "clf": [
+        "3.5"
+      ],
+      "saa": [
+        "3.4"
+      ],
+      "sap": [
+        "1.3",
+        "1.4"
+      ]
+    },
+    "title": "Connecting networks",
+    "summary": "First ask what you connect: an office to AWS, a VPC to a VPC, or an app to one service.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Office to AWS: VPN or private line",
+      "columns": [
+        "VPN",
+        "Direct Connect"
+      ],
+      "rows": [
+        {
+          "label": "Path",
+          "cells": [
+            "Internet",
+            "Private line"
+          ]
+        },
+        {
+          "label": "Ready in",
+          "cells": [
+            "Minutes",
+            "Weeks"
+          ]
+        },
+        {
+          "label": "Speed",
+          "cells": [
+            "Varies",
+            "Steady"
+          ]
+        },
+        {
+          "label": "Encrypted",
+          "cells": [
+            "Yes",
+            "Not by default"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A factory wants to send machine data to AWS. The private line takes two months to arrive.",
+      "solution": "Start with a Site-to-Site VPN over the internet, which works the same day. When Direct Connect is ready, move the traffic there and keep the VPN as a backup."
+    },
+    "terms": [
+      {
+        "term": "Site-to-Site VPN",
+        "meaning": "An encrypted tunnel over the internet between your network and AWS."
+      },
+      {
+        "term": "Direct Connect",
+        "meaning": "A private line. Steady speed, but it takes weeks to install."
+      },
+      {
+        "term": "VPN as a backup",
+        "meaning": "A cheap second path if the private line fails."
+      },
+      {
+        "term": "VPC peering",
+        "meaning": "Connects two VPCs directly. It is not transitive: A to B and B to C does not give A to C."
+      },
+      {
+        "term": "Transit Gateway",
+        "meaning": "A hub that connects many VPCs and offices."
+      },
+      {
+        "term": "PrivateLink",
+        "meaning": "Gives access to one service, not to a whole network. Works even if address ranges overlap."
+      },
+      {
+        "term": "Overlapping addresses",
+        "meaning": "Two networks with the same range cannot be peered or routed. Plan the ranges early."
+      },
+      {
+        "term": "Hybrid DNS",
+        "meaning": "Route 53 Resolver endpoints let your office and your VPC look up each other's names."
+      }
+    ],
+    "services": [
+      {
+        "service": "vpngateway",
+        "role": "VPN to one VPC."
+      },
+      {
+        "service": "directconnect",
+        "role": "The private line."
+      },
+      {
+        "service": "transitgateway",
+        "role": "The hub."
+      },
+      {
+        "service": "vpcpeering",
+        "role": "One to one between VPCs."
+      },
+      {
+        "service": "privatelink",
+        "role": "One service, privately."
+      },
+      {
+        "service": "cloudwan",
+        "role": "A worldwide network under one policy."
+      },
+      {
+        "service": "route53",
+        "role": "DNS across both sides."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Thirty VPCs must all reach each other. Peering or Transit Gateway?",
+        "answer": "Transit Gateway. Peering would need 435 connections."
+      },
+      {
+        "question": "An office needs a private connection by tomorrow. Direct Connect?",
+        "answer": "No, it takes weeks. Start with a VPN and add Direct Connect later."
+      }
+    ],
+    "remember": "Two VPCs: peering. Many VPCs: Transit Gateway. One service: PrivateLink."
+  },
+  {
+    "id": "dns-edge",
+    "tasks": {
+      "saa": [
+        "3.4"
+      ],
+      "soa": [
+        "5.2"
+      ],
+      "sap": [
+        "1.4"
+      ]
+    },
+    "title": "DNS routing and the edge",
+    "summary": "DNS decides where users go. The edge decides how far their requests must travel.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Which routing policy",
+      "columns": [
+        "Pick it when"
+      ],
+      "rows": [
+        {
+          "label": "Simple",
+          "cells": [
+            "There is one target"
+          ]
+        },
+        {
+          "label": "Weighted",
+          "cells": [
+            "You split traffic, 90 to 10"
+          ]
+        },
+        {
+          "label": "Latency",
+          "cells": [
+            "Users want the fastest Region"
+          ]
+        },
+        {
+          "label": "Failover",
+          "cells": [
+            "A standby takes over"
+          ]
+        },
+        {
+          "label": "Geolocation",
+          "cells": [
+            "Country decides the answer"
+          ]
+        },
+        {
+          "label": "Multivalue",
+          "cells": [
+            "Return several healthy servers"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A shop runs in Ireland and in Virginia. If Ireland fails, European users should go to Virginia.",
+      "solution": "Use latency routing with a health check on each Region. Users go to the faster one. When the check on Ireland fails, Route 53 stops giving out that address. With a TTL of 60 seconds, most users have moved within a few minutes."
+    },
+    "terms": [
+      {
+        "term": "Hosted zone",
+        "meaning": "All records for one domain. Public for everyone, private for your VPCs."
+      },
+      {
+        "term": "Alias record",
+        "meaning": "Points a name at an AWS resource. Free, and it works for the bare domain."
+      },
+      {
+        "term": "Time to live (TTL)",
+        "meaning": "How long others remember an answer. Lower it before a change."
+      },
+      {
+        "term": "Health check",
+        "meaning": "Tests a target, so DNS can stop sending users there."
+      },
+      {
+        "term": "Content delivery network (CDN)",
+        "meaning": "Copies content to places near users."
+      },
+      {
+        "term": "Origin",
+        "meaning": "Where the CDN gets the original, such as a bucket or a load balancer."
+      },
+      {
+        "term": "Origin access control",
+        "meaning": "Makes a bucket readable only through CloudFront."
+      },
+      {
+        "term": "Anycast IP",
+        "meaning": "One address that leads each user to the nearest AWS site. Global Accelerator uses it."
+      }
+    ],
+    "services": [
+      {
+        "service": "route53",
+        "role": "DNS and health checks."
+      },
+      {
+        "service": "cloudfront",
+        "role": "Caches web content at the edge."
+      },
+      {
+        "service": "globalaccelerator",
+        "role": "Speeds up any TCP or UDP traffic with two fixed addresses."
+      },
+      {
+        "service": "s3",
+        "role": "A common origin."
+      },
+      {
+        "service": "elb",
+        "role": "Another common origin."
+      },
+      {
+        "service": "waf",
+        "role": "Protects at the edge."
+      }
+    ],
+    "checks": [
+      {
+        "question": "You want to send 5% of users to a new version. Which policy?",
+        "answer": "Weighted."
+      },
+      {
+        "question": "A game uses UDP and needs fixed IP addresses worldwide. CloudFront or Global Accelerator?",
+        "answer": "Global Accelerator. CloudFront is for web content."
+      }
+    ],
+    "remember": "Geolocation answers where the user is. Latency answers what is fastest. These are not always the same Region."
+  },
+  {
+    "id": "network-troubleshooting",
+    "tasks": {
+      "soa": [
+        "5.3"
+      ]
+    },
+    "title": "When it does not connect",
+    "summary": "Follow the packet. Check one hop at a time, from the caller to the target, and back again.",
+    "figure": {
+      "kind": "flow",
+      "caption": "Where to look, in order",
+      "steps": [
+        {
+          "label": "Name",
+          "note": "Does DNS give the right address?",
+          "service": "route53"
+        },
+        {
+          "label": "Route",
+          "note": "Does the route table know the way?",
+          "service": "vpc"
+        },
+        {
+          "label": "Subnet firewall",
+          "note": "Network ACL: both directions",
+          "service": "nacl"
+        },
+        {
+          "label": "Resource firewall",
+          "note": "Security group: the right port and source",
+          "service": "securitygroup"
+        },
+        {
+          "label": "Application",
+          "note": "Is it running and listening?",
+          "service": "ec2"
+        }
+      ]
+    },
+    "example": {
+      "situation": "A Lambda function cannot reach a database in the same VPC. It waits, and then times out.",
+      "solution": "Follow the path. Is the function attached to the VPC? Yes. Does its subnet have a route? Yes, local. Does its security group allow traffic out? Yes. Does the database allow the function's security group in? No. One rule fixes it. Reachability Analyzer would have named it."
+    },
+    "terms": [
+      {
+        "term": "Timeout",
+        "meaning": "No answer at all. Usually a firewall or a missing route."
+      },
+      {
+        "term": "Connection refused",
+        "meaning": "The server answered, but nothing listens on that port."
+      },
+      {
+        "term": "VPC Flow Logs",
+        "meaning": "Records of accepted and rejected traffic. They show addresses and ports, not content."
+      },
+      {
+        "term": "Reachability Analyzer",
+        "meaning": "Checks the path between two points and names what blocks it."
+      },
+      {
+        "term": "Ephemeral ports",
+        "meaning": "High port numbers used for replies. A network ACL must let them through."
+      },
+      {
+        "term": "502 and 504 errors",
+        "meaning": "From a load balancer: 502 is a bad answer from the target, 504 is no answer in time."
+      },
+      {
+        "term": "Cache behavior",
+        "meaning": "Old content from CloudFront usually means a long cache time. Use new file names or an invalidation."
+      },
+      {
+        "term": "Return path",
+        "meaning": "The way back must also have a route, especially over a VPN or Transit Gateway."
+      }
+    ],
+    "services": [
+      {
+        "service": "vpc",
+        "role": "Flow logs and Reachability Analyzer."
+      },
+      {
+        "service": "nacl",
+        "role": "Forgets connections, so check replies."
+      },
+      {
+        "service": "securitygroup",
+        "role": "Check port and source."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Holds the logs and network metrics."
+      },
+      {
+        "service": "elb",
+        "role": "Access logs show errors for each request."
+      },
+      {
+        "service": "cloudfront",
+        "role": "Check caching and origin access."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Flow logs show traffic accepted on the way in and rejected on the way out. What is wrong?",
+        "answer": "The network ACL. It is stateless, so the reply needs its own rule. A security group would allow it."
+      },
+      {
+        "question": "A private instance cannot reach the internet, but its security group allows everything. What next?",
+        "answer": "The route table. It needs a route to a NAT gateway."
+      }
+    ],
+    "remember": "A timeout points to the network. A refusal points to the application."
+  }
+]

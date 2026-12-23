@@ -406,5 +406,365 @@
     "goal": "secure",
     "prompt": "A public website behind a load balancer needs HTTPS, and nobody wants to renew certificates by hand.",
     "why": "ACM issues free public certificates and renews them automatically."
+  },
+  {
+    "service": "bedrock",
+    "goal": "secure",
+    "prompt": "A public chat assistant must refuse medical advice and hide personal data, whichever foundation model answers.",
+    "why": "Guardrails in Bedrock apply the same denied topics and privacy filters to every model."
+  },
+  {
+    "service": "bedrock",
+    "goal": "cost",
+    "prompt": "Two million old reviews must be summarized by a foundation model. The results can wait a day, and price matters most.",
+    "why": "Batch inference in Bedrock processes large jobs that can wait, at a lower price per token."
+  },
+  {
+    "service": "bedrock",
+    "goal": "performance",
+    "prompt": "You want to test three foundation models on your own prompts and let another model score the answers.",
+    "why": "Bedrock Evaluations can use a judge model, standard metrics or human reviewers."
+  },
+  {
+    "service": "nova",
+    "goal": "cost",
+    "prompt": "You need a low-cost foundation model made by Amazon that understands text, images and video.",
+    "why": "Nova Lite models read all three and are priced for high volumes. You call them through Bedrock."
+  },
+  {
+    "service": "jumpstart",
+    "goal": "operations",
+    "prompt": "A data team wants to pick an open-source language model from a catalog, tune it and run it on an endpoint with an instance type they choose.",
+    "why": "JumpStart is a hub of pretrained models that deploys to SageMaker AI endpoints. In Bedrock you would not choose instances."
+  },
+  {
+    "service": "sagemaker",
+    "goal": "performance",
+    "prompt": "Data scientists need notebooks, training jobs and hosting for a fraud model they design themselves.",
+    "why": "SageMaker AI covers the whole path for models you build yourself."
+  },
+  {
+    "service": "sagemaker",
+    "goal": "secure",
+    "prompt": "Auditors want one document per model with its intended use, risk rating and test results.",
+    "why": "SageMaker Model Cards record exactly this, and every change creates a new version."
+  },
+  {
+    "service": "personalize",
+    "goal": "operations",
+    "prompt": "An online shop wants to show each visitor products that fit what they viewed and bought before. The team has no data scientists.",
+    "why": "Personalize trains a recommendation model on user activity without machine learning skills."
+  },
+  {
+    "service": "strands",
+    "goal": "operations",
+    "prompt": "Developers want an open-source library to write an AI agent in Python, with the freedom to run it anywhere.",
+    "why": "Strands Agents is a code library. AgentCore would be a place to run the result."
+  },
+  {
+    "service": "agentcore",
+    "goal": "secure",
+    "prompt": "An AI agent may issue refunds, but never above 100 dollars, even if a user tricks the model.",
+    "why": "Policy in AgentCore checks each tool call against fixed rules outside the model."
+  },
+  {
+    "service": "agentcore",
+    "goal": "operations",
+    "prompt": "An AI agent works on a laptop. It now needs hosting with isolated sessions, memory and tracing, without a rewrite in another framework.",
+    "why": "AgentCore runs agents built with any framework and adds memory, identity and observability."
+  },
+  {
+    "service": "kiro",
+    "goal": "operations",
+    "prompt": "Developers want an AI assistant that turns a written specification into code and tests.",
+    "why": "Kiro starts from requirements and design, then writes the code and the tests."
+  },
+  {
+    "service": "comprehend",
+    "goal": "operations",
+    "prompt": "Thousands of written product reviews must be sorted by how happy the customer is.",
+    "why": "Comprehend detects sentiment in text without any training."
+  },
+  {
+    "service": "translate",
+    "goal": "operations",
+    "prompt": "A help center in English must be offered in twelve languages, and product names must stay unchanged.",
+    "why": "Translate supports custom terminology, which keeps names consistent."
+  },
+  {
+    "service": "polly",
+    "goal": "operations",
+    "prompt": "A news site wants to offer every article as audio, read by a natural voice.",
+    "why": "Polly turns text into speech. Transcribe does the opposite."
+  },
+  {
+    "service": "lex",
+    "goal": "operations",
+    "prompt": "Patients should book an appointment by phone or chat with a bot that asks for the missing details.",
+    "why": "Lex collects the details, called slots, and then calls a function to complete the task."
+  },
+  {
+    "service": "quicksight",
+    "goal": "operations",
+    "prompt": "Sales managers who do not know SQL want dashboards, and answers to questions they type in plain language.",
+    "why": "Quick combines Quick Sight dashboards with chat over company data."
+  },
+  {
+    "service": "opensearch",
+    "goal": "performance",
+    "prompt": "An AI assistant must find passages by meaning and by exact keyword across millions of documents.",
+    "why": "OpenSearch combines vector search and full-text search."
+  },
+  {
+    "service": "glue",
+    "goal": "operations",
+    "prompt": "An analyst who does not code must clean messy CSV files in a visual tool before a model is trained on them.",
+    "why": "Glue DataBrew offers more than 250 ready-made steps to clean and normalize data."
+  },
+  {
+    "service": "artifact",
+    "goal": "secure",
+    "prompt": "A customer asks for proof that AWS itself meets ISO 27001 before they approve your AI product.",
+    "why": "Artifact holds the compliance reports of AWS. Evidence about your own app has to come from you."
+  },
+  {
+    "service": "iam",
+    "goal": "secure",
+    "prompt": "One application should be able to call a single approved foundation model and no other.",
+    "why": "An IAM policy can allow the invoke action on that one model."
+  },
+  {
+    "service": "kms",
+    "goal": "secure",
+    "prompt": "Training data and custom models must be encrypted with a key that your company controls and can disable.",
+    "why": "A customer managed key in KMS gives you that control, and its use is logged."
+  },
+  {
+    "service": "cloudwatch",
+    "goal": "cost",
+    "prompt": "You want an alarm as soon as the number of tokens your AI app uses rises sharply.",
+    "why": "Bedrock sends token counts to CloudWatch as metrics, and an alarm can watch them."
+  },
+  {
+    "service": "wellarchitected",
+    "goal": "operations",
+    "prompt": "Before launch, a team wants to review its AI workload against AWS best practices and get a list of risks.",
+    "why": "The Well-Architected Tool asks structured questions and reports the risks. Lenses add questions for specific kinds of workloads."
+  },
+  {
+    "service": "trustedadvisor",
+    "goal": "cost",
+    "prompt": "You want automatic checks of the whole account for idle resources, open ports and limits you are about to reach.",
+    "why": "Trusted Advisor checks cost, security, performance, fault tolerance and service limits."
+  },
+  {
+    "service": "ec2",
+    "goal": "performance",
+    "prompt": "A research lab trains a very large model from scratch and wants full control over servers with AWS Trainium chips.",
+    "why": "Trainium chips come in EC2 instances. Managed services hide this level of control."
+  },
+  {
+    "service": "flink",
+    "goal": "performance",
+    "prompt": "A game must notice when a player wins 20 rounds within any five minutes, while the events are still arriving.",
+    "why": "This needs a memory per player over a sliding window. That is what a Flink program does."
+  },
+  {
+    "service": "flink",
+    "goal": "operations",
+    "prompt": "Sensor readings arrive in a stream. The team needs a running average per sensor every ten seconds, with no servers to look after.",
+    "why": "Flink calculates over time windows, and the managed version needs no servers."
+  },
+  {
+    "service": "mwaa",
+    "goal": "operations",
+    "prompt": "A company has 200 workflows written for Apache Airflow. They must run on AWS with as few changes as possible.",
+    "why": "It runs Airflow itself, so the existing workflows keep working."
+  },
+  {
+    "service": "unifiedstudio",
+    "goal": "operations",
+    "prompt": "Analysts in 15 departments cannot find each other's data sets. They need descriptions, owners and a way to ask for access.",
+    "why": "Its SageMaker Catalog is a business catalog with owners and access requests. The Glue Data Catalog only holds the technical side."
+  },
+  {
+    "service": "glue",
+    "goal": "operations",
+    "prompt": "Each night, 300 GB of new CSV files must become Parquet. The team knows Spark, but does not want to run a cluster.",
+    "why": "Glue jobs run Spark without servers, and bookmarks skip files that were done before."
+  },
+  {
+    "service": "glue",
+    "goal": "operations",
+    "prompt": "A nightly load must stop if more than 1% of the rows have no price. The rules should be part of the job.",
+    "why": "Glue Data Quality checks rules inside the job, and can stop it."
+  },
+  {
+    "service": "emr",
+    "goal": "cost",
+    "prompt": "A team runs Spark and Hive with its own versions and libraries on petabytes. It wants to use Spot Instances and tune the cluster.",
+    "why": "EMR gives full control over the cluster and works well with Spot Instances for task nodes."
+  },
+  {
+    "service": "athena",
+    "goal": "cost",
+    "prompt": "An auditor needs to search a year of CloudTrail files in S3, twice a year. Nothing may run in between.",
+    "why": "You pay only for the data that each query reads, and there is nothing to keep running."
+  },
+  {
+    "service": "redshift",
+    "goal": "performance",
+    "prompt": "Two hundred analysts join tables with billions of rows all day, and their dashboards must stay fast.",
+    "why": "A data warehouse keeps the data sorted and spread over nodes, which suits heavy use all day."
+  },
+  {
+    "service": "dms",
+    "goal": "performance",
+    "prompt": "Changes in an on-premises PostgreSQL database must reach the data lake within minutes, without heavy queries on the source.",
+    "why": "Change data capture reads the log of the database instead of its tables."
+  },
+  {
+    "service": "appflow",
+    "goal": "operations",
+    "prompt": "Sales data from Salesforce must land in S3 every hour. Nobody has time to write code for its API.",
+    "why": "It has a ready-made connector for Salesforce, with a schedule."
+  },
+  {
+    "service": "lakeformation",
+    "goal": "secure",
+    "prompt": "Each month 100 new tables arrive in the data lake. Analysts may see all tables marked \"public\" without a new grant for each one.",
+    "why": "Tag-based access grants the tag once, and new tables with that tag are included."
+  },
+  {
+    "service": "firehose",
+    "goal": "cost",
+    "prompt": "Click events must be stored in S3 as Parquet, in files of a useful size. No code, and no replay needed.",
+    "why": "It collects events, converts them to Parquet and writes larger files, without code."
+  },
+  {
+    "service": "kinesis",
+    "goal": "resilient",
+    "prompt": "Three programs read the same events. One had a bug, and must read the last two days again.",
+    "why": "The stream keeps records for up to 365 days, and each program reads at its own position."
+  },
+  {
+    "service": "msk",
+    "goal": "operations",
+    "prompt": "A company uses Kafka with many Kafka Connect connectors. It wants to stop running the brokers itself.",
+    "why": "It is Kafka, run by AWS, and it supports the same connectors."
+  },
+  {
+    "service": "s3",
+    "goal": "performance",
+    "prompt": "A team wants Apache Iceberg tables for its lake, and does not want to run its own jobs to join small files.",
+    "why": "S3 Tables stores Iceberg tables and does the compaction itself."
+  },
+  {
+    "service": "macie",
+    "goal": "secure",
+    "prompt": "Before a data lake opens to all analysts, someone must find out which files contain ID numbers.",
+    "why": "It searches S3 for personal data and reports where it is."
+  },
+  {
+    "service": "quicksight",
+    "goal": "operations",
+    "prompt": "Shop managers need daily charts, and each may see only their own shop. No servers.",
+    "why": "It is serverless, and row-level security shows each manager only their own rows."
+  },
+  {
+    "service": "cloudtrail",
+    "goal": "secure",
+    "prompt": "A data team must be able to prove who read which object in a bucket.",
+    "why": "Data events record each read of an object. They must be turned on first."
+  },
+  {
+    "service": "kinesisvideo",
+    "goal": "operations",
+    "prompt": "A city wants to store live video from 400 traffic cameras, and analyze it later.",
+    "why": "It takes in live video from devices, stores it, and lets other services read it."
+  },
+  {
+    "service": "sagemaker",
+    "goal": "cost",
+    "prompt": "A model scores all 3 million customers once a week. For the rest of the week nobody needs it.",
+    "why": "Batch transform starts machines for the job and stops them afterwards, with no endpoint in between."
+  },
+  {
+    "service": "sagemaker",
+    "goal": "performance",
+    "prompt": "A model must see the same customer facts in training and in live use, with live reads in milliseconds.",
+    "why": "Feature Store keeps an offline copy for training and an online copy for fast reads, from the same source."
+  },
+  {
+    "service": "sagemaker",
+    "goal": "operations",
+    "prompt": "A team needs versions of its models, each with its scores and a mark that says who approved it.",
+    "why": "The Model Registry keeps versions, scores and approval status."
+  },
+  {
+    "service": "sagemaker",
+    "goal": "resilient",
+    "prompt": "A new model must see real traffic before users see its answers.",
+    "why": "A shadow test sends it a copy of the requests, and only logs what it answers."
+  },
+  {
+    "service": "bedrock",
+    "goal": "cost",
+    "prompt": "A foundation model must summarize 200,000 documents. The results are needed tomorrow, at the lowest price.",
+    "why": "Batch inference costs about half the on-demand price for many models."
+  },
+  {
+    "service": "bedrock",
+    "goal": "secure",
+    "prompt": "A chat app must never show phone numbers or bank accounts, whichever foundation model is behind it.",
+    "why": "Guardrails filter personal data from questions and answers, for each model in the same way."
+  },
+  {
+    "service": "agentcore",
+    "goal": "secure",
+    "prompt": "An AI agent may approve refunds up to 50 euros. The limit must hold, whatever the model decides.",
+    "why": "Its policy checks each tool call outside the model, so a prompt cannot change it."
+  },
+  {
+    "service": "agentcore",
+    "goal": "operations",
+    "prompt": "An AI agent needs separate sessions for each user, memory between visits and a record of every step.",
+    "why": "It offers a runtime with separate sessions, memory and traces, for any framework."
+  },
+  {
+    "service": "codepipeline",
+    "goal": "operations",
+    "prompt": "Each change to the training code must be built, tested, approved by a person and then released to production.",
+    "why": "It connects these steps, with a manual approval in between."
+  },
+  {
+    "service": "ecr",
+    "goal": "secure",
+    "prompt": "A team builds its own containers for training. They must be stored privately, and scanned for weaknesses.",
+    "why": "It stores private images, and can scan them with Inspector."
+  },
+  {
+    "service": "opensearch",
+    "goal": "performance",
+    "prompt": "A search must find parts by exact number and by meaning, in one query over 100 million items.",
+    "why": "It combines word search and vector search, at scale."
+  },
+  {
+    "service": "fsx",
+    "goal": "performance",
+    "prompt": "A training job on 64 GPUs waits for its data, which is stored in S3.",
+    "why": "FSx for Lustre is linked to S3 and feeds many machines at high speed."
+  },
+  {
+    "service": "codecommit",
+    "goal": "secure",
+    "prompt": "Source code may not leave the AWS account, and access to the Git repositories must follow IAM.",
+    "why": "It hosts private Git repositories in the account, with IAM for access."
+  },
+  {
+    "service": "codeguru",
+    "goal": "performance",
+    "prompt": "A Java service uses twice the CPU it used to. Nobody knows which part of the code causes it.",
+    "why": "Its profiler shows where a running application spends its time."
   }
 ]

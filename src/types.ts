@@ -24,21 +24,21 @@ export type Scope = 'global' | 'regional' | 'vpc' | 'zonal' | 'hybrid';
 /** How much capacity and server care is left to you. */
 export type Management = 'self' | 'managed' | 'serverless' | 'control';
 
-export type ExamId = 'clf' | 'saa' | 'dva' | 'soa' | 'sap';
+export type ExamId = 'clf' | 'aif' | 'saa' | 'dva' | 'soa' | 'dea' | 'mla' | 'sap';
 
 /** Ways to arrange the same tiles into zones. */
 export type GroupingId = 'architecture' | 'scope' | 'management' | 'exam';
 
-/** What the side panel offers when no service, story or comparison is open. */
-export type Mode = 'explore' | 'stories' | 'compare' | 'practice';
+/** What the side panel offers when no service, concept, story or comparison is open. */
+export type Mode = 'explore' | 'concepts' | 'stories' | 'compare' | 'practice';
 
 export interface Resource {
   title: string;
   url: string;
 }
 
-/** Shown when AWS has limited or ended access to a service. */
-export interface ServiceStatus {
+/** Shown when AWS has limited or ended access to a service, or is replacing an exam. */
+export interface Status {
   label: string;
   note: string;
   url: string;
@@ -54,8 +54,10 @@ export interface Service {
   management: Management;
   /** The situation that calls for this service, in one sentence */
   pickWhen: string;
-  status?: ServiceStatus;
+  status?: Status;
   summary: string;
+  /** One concrete use, with a who and a what */
+  example: string;
   keyPoints: string[];
   extendedDescription: string;
   resources: Resource[];
@@ -106,16 +108,29 @@ export interface Comparison {
   takeaway: string;
 }
 
+export type * from './conceptTypes';
+
 export interface Exam {
   id: ExamId;
   code: string;
   short: string;
   name: string;
   level: 'Foundational' | 'Associate' | 'Professional';
+  /** One line for the list of exams */
+  focus: string;
+  /** What it covers in broad terms, in a few sentences */
+  about: string;
+  /** Experience the official guide expects */
+  experience: string;
+  /** All questions, including the ones that do not count */
+  questions: number;
+  minutes: number;
   passingScore: number;
   scoredQuestions: number;
   url: string;
-  domains: { title: string; weight: number }[];
+  status?: Status;
+  /** `tasks` is the number of task statements in the guide */
+  domains: { title: string; weight: number; tasks: number }[];
   /** Services the official exam guide names, directly or through a parent service */
   services: string[];
 }
@@ -144,7 +159,7 @@ export interface Quiz {
 export type ThemeName = 'light' | 'dark';
 
 /**
- * Panel layers stack: an open service covers a tour, comparison or quiz without ending it,
+ * Panel layers stack: an open service covers a concept, tour, comparison or quiz without ending it,
  * so closing the service returns to where the user was.
  */
 export interface AppState {
@@ -160,6 +175,7 @@ export interface AppState {
   query: string;
   tour: TourPosition | null;
   comparison: string | null;
+  concept: string | null;
   quiz: Quiz | null;
   hiddenTypes: readonly RelationType[];
   showAllEdges: boolean;

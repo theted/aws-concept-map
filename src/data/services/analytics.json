@@ -8,6 +8,7 @@
     "management": "serverless",
     "pickWhen": "Several consumers need to process ordered streaming data in real time, with replay.",
     "summary": "Kinesis Data Streams captures large volumes of streaming data that several applications can process in real time.",
+    "example": "A web shop streams each click. One program updates recommendations, another counts visitors, and both read the same stream at their own pace.",
     "keyPoints": [
       "Real-time ingestion: records are readable in well under a second",
       "Shards set throughput: 1 MB/s in and 2 MB/s out each",
@@ -39,6 +40,73 @@
       }
     ]
   },
+  "flink": {
+    "name": "Managed Flink",
+    "fullName": "Amazon Managed Service for Apache Flink",
+    "tagline": "Live stream analysis",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You must count, join or detect patterns in a stream while it arrives.",
+    "summary": "Managed Service for Apache Flink runs programs that analyze streaming data continuously, with results within a second.",
+    "example": "A bank wants to block a card that is used in two countries within an hour. Flink remembers where each card was last used, and compares.",
+    "keyPoints": [
+      "Reads from Kinesis Data Streams and MSK",
+      "Windows: tumbling, sliding and session",
+      "Remembers earlier records (state), and saves it in checkpoints",
+      "Write programs in Java, Scala, Python or SQL",
+      "Billed per KPU: 1 virtual CPU and 4 GB of memory",
+      "Was called Kinesis Data Analytics"
+    ],
+    "extendedDescription": "Use it when each result depends on many records, such as \"five payments within ten minutes\" or \"the average per sensor over the last minute\". Lambda is simpler when each record can be handled alone, and Data Firehose when the data only has to be delivered. Checkpoints let a program go on after a failure without counting twice. Snapshots are backups that you use when you update the program. Studio notebooks let you try queries on a live stream. The older SQL applications of Kinesis Data Analytics have been discontinued.",
+    "resources": [
+      {
+        "title": "What is Managed Service for Apache Flink?",
+        "url": "https://docs.aws.amazon.com/managed-flink/latest/java/what-is.html"
+      },
+      {
+        "title": "Fault tolerance with checkpoints",
+        "url": "https://docs.aws.amazon.com/managed-flink/latest/java/how-fault.html"
+      },
+      {
+        "title": "Managed Service for Apache Flink FAQs",
+        "url": "https://aws.amazon.com/managed-service-apache-flink/faqs/"
+      }
+    ]
+  },
+  "kinesisvideo": {
+    "name": "Kinesis Video",
+    "fullName": "Amazon Kinesis Video Streams",
+    "tagline": "Video from cameras",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Cameras or other devices send live video that you want to store, watch or analyze.",
+    "summary": "Kinesis Video Streams takes in live video from devices, stores it, and lets you play or analyze it.",
+    "example": "A doorbell camera sends video when someone rings. The owner sees it live on a phone, and can look back at the last seven days.",
+    "keyPoints": [
+      "Takes in video, audio and other data ordered by time",
+      "Stores video for as long as you set",
+      "Live view and playback in a browser",
+      "WebRTC for two-way calls with little delay",
+      "Rekognition Video can read a stream directly"
+    ],
+    "extendedDescription": "Do not confuse it with Kinesis Data Streams, which carries small records such as clicks. A device sends video with an SDK, and programs read it live or later. Typical uses are doorbells, baby monitors, traffic cameras and checks on a production line. For films and shows for a large audience, exam answers point to CloudFront and the media services instead.",
+    "resources": [
+      {
+        "title": "What is Kinesis Video Streams?",
+        "url": "https://docs.aws.amazon.com/kinesisvideostreams/latest/dg/what-is-kinesis-video.html"
+      },
+      {
+        "title": "Kinesis Video Streams features",
+        "url": "https://aws.amazon.com/kinesis/video-streams/features/"
+      },
+      {
+        "title": "Kinesis Video Streams FAQs",
+        "url": "https://aws.amazon.com/kinesis/video-streams/faqs/"
+      }
+    ]
+  },
   "glue": {
     "name": "Glue",
     "fullName": "AWS Glue",
@@ -48,13 +116,18 @@
     "management": "serverless",
     "pickWhen": "You need serverless ETL or a catalog of the data in S3.",
     "summary": "AWS Glue is a serverless data integration service that makes it easy to discover, prepare, and combine data for analytics and machine learning.",
+    "example": "A crawler finds 2,000 CSV files and creates a table. Each night a job turns the new ones into Parquet, and its bookmark skips the old ones.",
     "keyPoints": [
       "Serverless ETL (Extract, Transform, Load)",
       "Data Catalog stores metadata",
       "Crawlers auto-discover schema",
-      "Supports Spark and Python",
+      "Runs Spark, Spark streaming and Python shell jobs",
       "Integrates with Athena, Redshift, EMR",
-      "Pay only for resources consumed"
+      "Pay only for resources consumed",
+      "DataBrew cleans data visually, without code",
+      "Job bookmarks remember what was processed, so the next run takes only new data",
+      "Data Quality checks rules during a job",
+      "Billed per DPU-hour: 4 virtual CPUs and 16 GB of memory"
     ],
     "extendedDescription": "Glue Data Catalog is a central metadata repository (like Hive metastore) that stores table definitions, schema, and partition information. Athena, Redshift Spectrum, and EMR can query the catalog directly. Crawlers automatically scan data sources (S3, RDS, DynamoDB, JDBC) and populate the catalog with schema information. Glue ETL jobs run Apache Spark under the hood, using either auto-generated PySpark code or custom scripts. Glue Studio provides visual ETL job authoring. Job bookmarks track processed data for incremental ETL. Glue DataBrew is a visual data preparation tool for cleaning and normalizing data without code. Development endpoints allow interactive ETL development in notebooks.",
     "resources": [
@@ -73,6 +146,18 @@
       {
         "title": "Tutorials Dojo - Glue Cheat Sheet",
         "url": "https://tutorialsdojo.com/aws-glue/"
+      },
+      {
+        "title": "What is Glue DataBrew?",
+        "url": "https://docs.aws.amazon.com/databrew/latest/dg/what-is.html"
+      },
+      {
+        "title": "Glue Data Quality",
+        "url": "https://docs.aws.amazon.com/glue/latest/dg/glue-data-quality.html"
+      },
+      {
+        "title": "Job bookmarks",
+        "url": "https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html"
       }
     ]
   },
@@ -85,13 +170,16 @@
     "management": "serverless",
     "pickWhen": "You want to query files in S3 with SQL now and then, with nothing to set up.",
     "summary": "Athena is a serverless query service that analyzes data directly in S3 using standard SQL.",
+    "example": "A site was slow at 3 p.m. An engineer asks the load balancer logs in S3 which addresses took longest, and pays less than a cent for the answer.",
     "keyPoints": [
       "Serverless - no infrastructure to manage",
       "Query data in S3 using SQL",
       "Pay per TB scanned, so partitions and Parquet cut the bill",
       "Supports CSV, JSON, Parquet, ORC",
       "Integrates with Glue Data Catalog",
-      "Great for ad-hoc queries and log analysis"
+      "Great for ad-hoc queries and log analysis",
+      "Federated queries read other sources, such as DynamoDB or RDS",
+      "Workgroups separate teams and limit how much a query reads"
     ],
     "extendedDescription": "Athena is built on the open-source Trino and Presto engines, supporting standard SQL (ANSI SQL). Data is queried in place from S3 - no loading required. Supported formats: CSV, JSON, ORC, Parquet, Avro. Columnar formats (ORC, Parquet) reduce costs by scanning less data. Partitioning by date/region further reduces scanned data. AWS Glue Data Catalog stores schema definitions (databases, tables). Glue crawlers automatically discover schemas. Workgroups separate users, control costs, and manage query history. Prepared statements prevent SQL injection. Federated queries access data in RDS, DynamoDB, and other sources via Lambda connectors. Results stored in S3. Quick Sight visualizes the results.",
     "resources": [
@@ -122,13 +210,18 @@
     "management": "managed",
     "pickWhen": "Analysts run complex SQL over large, structured data all day.",
     "summary": "Redshift is a fast, scalable data warehouse for analyzing large datasets using SQL and BI tools.",
+    "example": "Eighty analysts of a supermarket compare sales per store, week and product over five years. Most of their queries finish within seconds.",
     "keyPoints": [
       "Petabyte-scale data warehouse",
       "Columnar storage for fast queries",
       "SQL-based querying",
       "Integrates with S3, DynamoDB, EMR",
       "Redshift Spectrum queries S3 directly",
-      "Reserved instances for cost savings"
+      "Reserved instances for cost savings",
+      "Distribution key decides on which node a row lives, sort key in which order",
+      "COPY loads from S3, and UNLOAD writes back to it",
+      "Data sharing lets other accounts read live tables",
+      "Redshift Serverless needs no cluster"
     ],
     "extendedDescription": "Redshift uses columnar storage, massive parallel processing (MPP), and advanced compression for fast queries on large datasets. Cluster: leader node (query planning) and compute nodes (data storage, query execution). RA3 nodes use managed storage, so compute and storage scale independently. Redshift Spectrum queries data in S3 without loading it. Concurrency Scaling automatically adds cluster capacity for burst workloads. Materialized views cache complex query results. Workload Management (WLM) prioritizes queries. Data sharing enables queries across Redshift clusters. Redshift Serverless auto-scales without cluster management.",
     "resources": [
@@ -147,6 +240,10 @@
       {
         "title": "Tutorials Dojo - Redshift Cheat Sheet",
         "url": "https://tutorialsdojo.com/amazon-redshift/"
+      },
+      {
+        "title": "Distribution styles",
+        "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_choosing_dist_sort.html"
       }
     ]
   },
@@ -159,6 +256,7 @@
     "management": "serverless",
     "pickWhen": "Streaming data only needs to land in S3, Redshift or OpenSearch.",
     "summary": "Data Firehose captures streaming data and delivers it to S3, Redshift, OpenSearch and other destinations with no code to run.",
+    "example": "A mobile game sends events all day. Firehose collects them for five minutes, writes one Parquet file to S3, and nobody runs a server.",
     "keyPoints": [
       "Fully managed: no shards, no consumers to write",
       "Buffers by size or time, so delivery is near real time",
@@ -190,6 +288,7 @@
     "management": "managed",
     "pickWhen": "Your applications already speak Kafka.",
     "summary": "MSK runs Apache Kafka clusters for you, with the open-source APIs unchanged.",
+    "example": "An airline has used Kafka for years. It moves the brokers to MSK, and its 60 programs only get a new address.",
     "keyPoints": [
       "Choose it when the application already uses Kafka",
       "Provisioned brokers or MSK Serverless",
@@ -221,11 +320,13 @@
     "management": "managed",
     "pickWhen": "You run Spark, Hive or other Hadoop tools at scale and want control over them.",
     "summary": "EMR runs big data frameworks such as Spark, Hive and Presto on managed clusters.",
+    "example": "A telecom company goes through 50 TB of call records with Spark each night. The cluster starts at 1:00, uses Spot nodes, and is gone by 4:00.",
     "keyPoints": [
       "For large-scale processing with open-source frameworks",
       "Run on EC2, EKS or EMR Serverless",
       "Use Spot Instances for task nodes to cut cost",
-      "Keep data in S3 so clusters can be shut down after use"
+      "Keep data in S3 so clusters can be shut down after use",
+      "Core nodes hold data, task nodes only calculate"
     ],
     "extendedDescription": "A cluster has a primary node, core nodes that store HDFS data and optional task nodes that only compute. Because task nodes hold no data, they are safe to run on Spot. Transient clusters start, process data in S3 and stop. EMR gives more control and framework choice than Glue, at the price of more tuning. The exam clue is Hadoop, Spark or HBase by name.",
     "resources": [
@@ -252,6 +353,7 @@
     "management": "managed",
     "pickWhen": "Users need full-text search, or you explore logs interactively.",
     "summary": "OpenSearch Service runs managed search clusters for full-text search, log analytics and vector search.",
+    "example": "A customer types \"runing shoos\". OpenSearch still finds running shoes, and shows sizes and brands to filter by.",
     "keyPoints": [
       "Full-text search over documents, with ranking and fuzzy matching",
       "Dashboards for exploring logs",
@@ -282,8 +384,9 @@
     "category": "analytics",
     "scope": "regional",
     "management": "serverless",
-    "pickWhen": "Business users need dashboards.",
+    "pickWhen": "Business users need dashboards, or want to ask questions about company data in plain language.",
     "summary": "Quick Sight builds interactive business dashboards. It is now one feature of AWS Quick, an AI assistant for business data.",
+    "example": "A regional manager opens a dashboard on a tablet, sees only the shops of that region, and asks \"Which shop grew fastest in May?\"",
     "keyPoints": [
       "Serverless dashboards and reports for business users",
       "Reads from Athena, Redshift, RDS, S3 and many other sources",
@@ -316,6 +419,7 @@
     "management": "control",
     "pickWhen": "Different teams may see different columns or rows of the same data lake.",
     "summary": "Lake Formation secures and shares a data lake with fine-grained permissions, down to columns and rows.",
+    "example": "Finance sees the whole salary table. Team leads see only their own department, and not the bank account column. It is one table with two grants.",
     "keyPoints": [
       "Grant access by database, table, column, row or cell",
       "One permission model for Athena, Redshift Spectrum, EMR and Glue",
@@ -338,6 +442,77 @@
       }
     ]
   },
+  "unifiedstudio": {
+    "name": "Unified Studio",
+    "fullName": "Amazon SageMaker Unified Studio",
+    "tagline": "Data catalog & studio",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Teams must find each other's data, ask for access, and work on it in one place.",
+    "summary": "SageMaker Unified Studio is one workplace for data and AI. It includes SageMaker Catalog, where teams publish, find and share data.",
+    "example": "A marketing analyst searches for \"returns\", finds the table of the logistics team, and asks for access. The owner approves it the same day.",
+    "keyPoints": [
+      "A domain is the company, domain units are its departments, and a project is one team",
+      "SageMaker Catalog adds meaning, owners and quality scores to tables",
+      "Ask for a data set, and its owner approves",
+      "Shows lineage: where data came from",
+      "Opens Athena, Redshift, EMR, Glue and SageMaker AI from one screen",
+      "The catalog is built on Amazon DataZone"
+    ],
+    "extendedDescription": "The names are close, so keep them apart. SageMaker AI trains and hosts models. SageMaker Unified Studio is the workplace around data, analytics and AI. SageMaker Catalog is the business catalog inside it. The Glue Data Catalog stays the technical catalog underneath: it knows columns and locations, while SageMaker Catalog knows meaning and ownership. When an owner approves a request, access is granted for you through Lake Formation or Redshift. DEA-C01 names domains, domain units, projects and the catalog.",
+    "resources": [
+      {
+        "title": "What is SageMaker Unified Studio?",
+        "url": "https://docs.aws.amazon.com/sagemaker-unified-studio/latest/userguide/what-is-sagemaker-unified-studio.html"
+      },
+      {
+        "title": "Working with the business catalog",
+        "url": "https://docs.aws.amazon.com/sagemaker-unified-studio/latest/userguide/working-with-business-catalog.html"
+      },
+      {
+        "title": "SageMaker and DataZone",
+        "url": "https://docs.aws.amazon.com/datazone/latest/userguide/sagemaker-datazone.html"
+      }
+    ]
+  },
+  "dataexchange": {
+    "name": "Data Exchange",
+    "fullName": "AWS Data Exchange",
+    "tagline": "Third-party data",
+    "category": "analytics",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You need licensed data from another organization, such as weather or market data.",
+    "status": {
+      "label": "Ending February 28, 2028",
+      "note": "New subscribers are accepted until January 15, 2027. AWS suggests Data as a Service on AWS Marketplace instead. The exam guides still list it.",
+      "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/data-exchange-end-of-support.html"
+    },
+    "summary": "Data Exchange lets you subscribe to data sets from other organizations and use them in AWS.",
+    "example": "An insurer subscribes to weather data. New files arrive in its S3 bucket every day, and the price is on its AWS bill.",
+    "keyPoints": [
+      "Find and subscribe to third-party data through AWS Marketplace",
+      "Delivers files, API access, S3 access or Redshift tables",
+      "New revisions can be exported to your S3 bucket automatically",
+      "Adds outside data to analytics and model training"
+    ],
+    "extendedDescription": "For the exam, connect it to one phrase: data from a third party. If the data already belongs to your company, the answer is Glue, Lake Formation or S3. In AI projects it can fill gaps in your own training data, but check that the license allows training.",
+    "resources": [
+      {
+        "title": "What is AWS Data Exchange?",
+        "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/what-is.html"
+      },
+      {
+        "title": "End of support",
+        "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/data-exchange-end-of-support.html"
+      },
+      {
+        "title": "Data Exchange product page",
+        "url": "https://aws.amazon.com/data-exchange/"
+      }
+    ]
+  },
   "cleanrooms": {
     "name": "Clean Rooms",
     "fullName": "AWS Clean Rooms",
@@ -347,6 +522,7 @@
     "management": "serverless",
     "pickWhen": "Companies want joint insights without sharing raw data.",
     "summary": "Clean Rooms lets several companies analyze combined data without revealing the underlying records to each other.",
+    "example": "A car maker and a TV channel want to know how many buyers saw the ad. They learn \"18,000\", and neither sees the other's customers.",
     "keyPoints": [
       "Each party keeps its raw data in its own account",
       "Analysis rules limit which queries are allowed",

@@ -2,7 +2,7 @@ import { GROUPINGS } from '../config/groupings';
 import { describeConnection, edgeId } from '../data/graph';
 import { searchServices } from '../data/search';
 import { clampStep, findTour, tourLinks } from '../data/tours';
-import type { AppState, Comparison, Connection, GroupingId, Question, Quiz, RelationType, Tour } from '../types';
+import type { AppState, Connection, GroupingId, Question, Quiz, RelationType, Tour } from '../types';
 import type { AppContext } from './context';
 import { activeQuestion } from './quiz';
 
@@ -104,9 +104,16 @@ const tourScene = (tour: Tour, position: number): Scene => {
   };
 };
 
-/** Shows the candidates and how they relate to each other; hovering one still previews it. */
-const comparisonScene = ({ services }: Comparison, state: AppState, ctx: AppContext): Scene => {
-  const ids = new Set(services.map(({ service }) => service));
+/** What a comparison or concept is about: a set of tiles rather than a path through them. */
+const openGroup = (state: AppState, ctx: AppContext): string[] => {
+  const group =
+    ctx.comparisons.find(({ id }) => id === state.comparison) ?? ctx.concepts.find(({ id }) => id === state.concept);
+  return group?.services.map(({ service }) => service) ?? [];
+};
+
+/** Shows the tiles and how they relate to each other; hovering one still previews it. */
+const groupScene = (group: readonly string[], state: AppState, ctx: AppContext): Scene => {
+  const ids = new Set(group);
   const among = ctx.connections.filter(
     ({ from, to, type }) => ids.has(from) && ids.has(to) && !state.hiddenTypes.includes(type)
   );
@@ -171,8 +178,8 @@ const sceneFor = (state: AppState, ctx: AppContext): Scene => {
   if (!state.selected) {
     const tour = findTour(ctx.tours, state.tour?.id);
     if (tour && state.tour) return tourScene(tour, state.tour.step);
-    const comparison = ctx.comparisons.find(({ id }) => id === state.comparison);
-    if (comparison) return comparisonScene(comparison, state, ctx);
+    const group = openGroup(state, ctx);
+    if (group.length > 0) return groupScene(group, state, ctx);
     const question = activeQuestion(state, ctx);
     if (question && state.quiz) return quizScene(question, state.quiz, ctx);
   }
@@ -183,7 +190,7 @@ const sceneFor = (state: AppState, ctx: AppContext): Scene => {
 const pinnedServices = (state: AppState, ctx: AppContext): string[] => [
   ...(state.selected ? [state.selected] : []),
   ...(findTour(ctx.tours, state.tour?.id)?.steps.map(({ service }) => service) ?? []),
-  ...(ctx.comparisons.find(({ id }) => id === state.comparison)?.services.map(({ service }) => service) ?? []),
+  ...openGroup(state, ctx),
 ];
 
 export const deriveMapView = (state: AppState, ctx: AppContext): MapViewModel => {

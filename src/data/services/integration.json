@@ -8,6 +8,7 @@
     "management": "serverless",
     "pickWhen": "A producer and a consumer should work at their own pace, with no messages lost.",
     "summary": "SQS is a fully managed message queuing service for decoupling application components.",
+    "example": "A shop gets 5,000 orders in one minute, and its billing system handles 200 a minute. The queue keeps the rest, and billing catches up in 25 minutes.",
     "keyPoints": [
       "Asynchronous message processing",
       "Standard (best-effort ordering) or FIFO (guaranteed order)",
@@ -48,6 +49,7 @@
     "management": "serverless",
     "pickWhen": "One message must reach many subscribers at once.",
     "summary": "SNS is a pub/sub messaging service for sending notifications to subscribers.",
+    "example": "A sensor reports smoke. One message to a topic reaches the fire team by text, the manager by email, and a queue that stores the event.",
     "keyPoints": [
       "Push-based notifications",
       "One message to many subscribers",
@@ -88,6 +90,7 @@
     "management": "serverless",
     "pickWhen": "You route events by content between AWS services, SaaS products and your own apps.",
     "summary": "EventBridge is a serverless event bus that connects applications using events. Formerly CloudWatch Events.",
+    "example": "An instance stops in the middle of the night. A rule notices the event and starts a function that writes to the chat of the team on duty.",
     "keyPoints": [
       "Event-driven architecture",
       "Filter events with rules and patterns",
@@ -125,13 +128,15 @@
     "management": "serverless",
     "pickWhen": "A process has several steps with retries, branches or waiting.",
     "summary": "Step Functions coordinates distributed applications using visual workflows. Integrates with Lambda and other AWS services.",
+    "example": "A loan request needs a credit check, a human decision and a letter. The workflow waits three days for the decision, and then goes on where it stopped.",
     "keyPoints": [
       "Visual workflow designer",
       "Standard (long-running) and Express (high-volume) workflows",
       "Built-in error handling and retries",
       "Integrates with 200+ AWS services",
       "State machine based on JSON definition",
-      "Pay per state transition"
+      "Pay per state transition",
+      "Standard runs up to one year, Express up to 5 minutes"
     ],
     "extendedDescription": "Workflows are defined in Amazon States Language (ASL), a JSON-based spec. State types: Task (do work), Choice (branching), Parallel (concurrent execution), Wait (delay), Pass (pass data), Map (iterate over arrays), and Succeed/Fail (terminal states). Standard workflows: up to 1 year duration, exactly-once execution, priced per state transition. Express workflows: up to 5 minutes, at-least-once execution, priced per request and duration (high-volume use cases). Service integrations: optimized (SDK integration), AWS SDK (.request pattern), and Activity tasks (workers pull tasks). Error handling: Catch and Retry at state level. Execution history retained 90 days (Standard).",
     "resources": [
@@ -157,6 +162,39 @@
       }
     ]
   },
+  "mwaa": {
+    "name": "MWAA",
+    "fullName": "Amazon Managed Workflows for Apache Airflow",
+    "tagline": "Managed Airflow",
+    "category": "integration",
+    "scope": "vpc",
+    "management": "managed",
+    "pickWhen": "Your team already writes Airflow workflows, or needs Python for complex schedules.",
+    "summary": "MWAA runs Apache Airflow for you, so that you can schedule and follow data pipelines written as Python code.",
+    "example": "A data team has 80 Airflow workflows on its own server. It copies the Python files to an S3 bucket, and MWAA runs them without that server.",
+    "keyPoints": [
+      "Workflows are DAGs: Python files in an S3 bucket",
+      "Ready-made operators for Glue, EMR, Redshift, SageMaker AI and others",
+      "An environment runs in your VPC, and is billed per hour",
+      "Adds and removes workers by itself",
+      "MWAA Serverless bills per task instead, for simpler workflows"
+    ],
+    "extendedDescription": "The usual exam choice is MWAA or Step Functions. Choose MWAA when the question mentions Airflow, existing DAGs, or moving to AWS without rewriting workflows. Choose Step Functions for the least effort and for workflows that mostly call AWS services. An MWAA environment costs money while it waits. If a workflow does not run, look at the Airflow logs in CloudWatch, the execution role, and whether the private subnets can reach the services they need.",
+    "resources": [
+      {
+        "title": "What is Amazon MWAA?",
+        "url": "https://docs.aws.amazon.com/mwaa/latest/userguide/what-is-mwaa.html"
+      },
+      {
+        "title": "What is MWAA Serverless?",
+        "url": "https://docs.aws.amazon.com/mwaa/latest/mwaa-serverless-userguide/what-is-mwaa-serverless.html"
+      },
+      {
+        "title": "MWAA pricing",
+        "url": "https://aws.amazon.com/managed-workflows-for-apache-airflow/pricing/"
+      }
+    ]
+  },
   "mq": {
     "name": "Amazon MQ",
     "fullName": "Amazon MQ",
@@ -166,6 +204,7 @@
     "management": "managed",
     "pickWhen": "An existing app depends on ActiveMQ, RabbitMQ or JMS and you cannot rewrite it.",
     "summary": "Amazon MQ runs managed ActiveMQ and RabbitMQ brokers for applications that already use standard messaging protocols.",
+    "example": "An old Java system sends messages with JMS to ActiveMQ. The company changes the address to Amazon MQ, and the code stays as it is.",
     "keyPoints": [
       "Choose it to migrate an existing broker without rewriting code",
       "Supports AMQP, MQTT, STOMP, OpenWire and JMS",
@@ -197,6 +236,7 @@
     "management": "serverless",
     "pickWhen": "Data must move regularly between a SaaS product and AWS without code.",
     "summary": "AppFlow moves data between SaaS applications such as Salesforce and AWS services, without custom integration code.",
+    "example": "Every hour, AppFlow copies new deals from Salesforce to S3. The sales team changed nothing, and nobody wrote code for the Salesforce API.",
     "keyPoints": [
       "Connects Salesforce, SAP, Slack, ServiceNow and others to S3 or Redshift",
       "Runs on a schedule, on an event or on demand",

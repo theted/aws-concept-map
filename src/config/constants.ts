@@ -1,12 +1,16 @@
 /** Panel docks beside the map at and above this viewport width (matches styles/layout.css). */
 export const DOCKED_PANEL_MIN_WIDTH = 1024;
 
+/** A service page links to this many concepts, those where the service matters most. */
+export const MAX_CONCEPT_LINKS = 6;
+
 /** URL hash keys — `#service=` is kept compatible with links shared before the redesign. */
 export const HASH_KEYS = {
   service: 'service',
   tour: 'tour',
   step: 'step',
   comparison: 'compare',
+  concept: 'concept',
   mode: 'view',
   grouping: 'group',
   exam: 'exam',

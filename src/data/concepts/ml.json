@@ -1,0 +1,1267 @@
+[
+  {
+    "id": "ai-basics",
+    "tasks": {
+      "aif": [
+        "1.1"
+      ],
+      "clf": [
+        "3.7"
+      ]
+    },
+    "title": "The words of AI",
+    "summary": "AI is the widest term. Machine learning, deep learning and generative AI each sit inside the one before.",
+    "figure": {
+      "kind": "nest",
+      "caption": "Each term sits inside the one before",
+      "layers": [
+        {
+          "label": "Artificial intelligence",
+          "note": "Any system that seems smart"
+        },
+        {
+          "label": "Machine learning",
+          "note": "Learns from data"
+        },
+        {
+          "label": "Deep learning",
+          "note": "Uses large neural networks"
+        },
+        {
+          "label": "Generative AI",
+          "note": "Creates new content"
+        }
+      ]
+    },
+    "example": {
+      "situation": "A parking garage reads number plates, predicts when it will be full, and answers questions in a chat.",
+      "solution": "Reading plates is deep learning on pictures. Predicting a full garage is classic machine learning on a table. The chat is generative AI. Opening the gate when the plate is known is a simple rule, and no AI at all."
+    },
+    "terms": [
+      {
+        "term": "Artificial intelligence (AI)",
+        "meaning": "Systems that do tasks which normally need human intelligence."
+      },
+      {
+        "term": "Machine learning (ML)",
+        "meaning": "AI that learns patterns from data instead of following rules written by people."
+      },
+      {
+        "term": "Deep learning",
+        "meaning": "ML that uses neural networks with many layers. Strong on images, speech and language."
+      },
+      {
+        "term": "Generative AI",
+        "meaning": "Deep learning models that create new content, such as text, images and code."
+      },
+      {
+        "term": "Agentic AI",
+        "meaning": "Systems in which a model plans steps and uses tools to reach a goal, with little supervision."
+      },
+      {
+        "term": "Algorithm and model",
+        "meaning": "The algorithm is the method of learning. The model is the result of running it on data."
+      },
+      {
+        "term": "Training and inference",
+        "meaning": "Training teaches the model. Inference uses the trained model on new input."
+      },
+      {
+        "term": "Natural language processing (NLP)",
+        "meaning": "AI that works with human language."
+      },
+      {
+        "term": "Computer vision",
+        "meaning": "AI that works with images and video."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Trains and hosts machine learning models of your own."
+      },
+      {
+        "service": "bedrock",
+        "role": "Offers generative AI models through an API."
+      },
+      {
+        "service": "agentcore",
+        "role": "Runs AI agents."
+      },
+      {
+        "service": "comprehend",
+        "role": "A ready-made example of NLP."
+      },
+      {
+        "service": "rekognition",
+        "role": "A ready-made example of computer vision."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A team writes 200 if-then rules to catch spam. Is that machine learning?",
+        "answer": "No. People wrote the rules. It becomes machine learning when a model finds the rules in examples."
+      },
+      {
+        "question": "You send a question to a chatbot. Is the model training or doing inference?",
+        "answer": "Inference. It applies what it learned earlier, and your question does not change the model."
+      }
+    ],
+    "remember": "Deep learning is a kind of ML, and ML is a kind of AI. Agentic AI is not a deeper layer. It is a way to use models."
+  },
+  {
+    "id": "learning-types",
+    "tasks": {
+      "aif": [
+        "1.1"
+      ],
+      "mla": [
+        "2.1"
+      ]
+    },
+    "title": "Data, learning and inference",
+    "summary": "The data you have decides how a model can learn. How fast you need answers decides how it should run.",
+    "figure": {
+      "kind": "grid",
+      "caption": "What the data tells the model",
+      "columns": [
+        "It gets",
+        "It finds"
+      ],
+      "rows": [
+        {
+          "label": "Supervised",
+          "cells": [
+            "Examples with answers",
+            "The rule behind them"
+          ]
+        },
+        {
+          "label": "Unsupervised",
+          "cells": [
+            "Examples without answers",
+            "Groups and patterns"
+          ]
+        },
+        {
+          "label": "Reinforcement",
+          "cells": [
+            "Rewards",
+            "The best way to act"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A music service has three wishes: spot fake accounts it has labeled before, find groups of listeners, and learn which song to play next.",
+      "solution": "Fake accounts have labels: supervised. Groups of listeners have none: unsupervised. The next song learns from skips and likes: reinforcement learning."
+    },
+    "terms": [
+      {
+        "term": "Supervised learning",
+        "meaning": "Learns from labeled data, where every example comes with the right answer."
+      },
+      {
+        "term": "Unsupervised learning",
+        "meaning": "Finds patterns in data without labels, such as groups of similar customers."
+      },
+      {
+        "term": "Reinforcement learning",
+        "meaning": "Learns by trial and error, guided by rewards."
+      },
+      {
+        "term": "Structured and unstructured data",
+        "meaning": "Structured data fits in tables. Text, images, audio and video are unstructured."
+      },
+      {
+        "term": "Time-series data",
+        "meaning": "Values recorded over time, such as daily sales. Used for forecasting."
+      },
+      {
+        "term": "Real-time inference",
+        "meaning": "An endpoint that is always on and answers at once."
+      },
+      {
+        "term": "Serverless inference",
+        "meaning": "Runs only when requests arrive. Good for traffic that comes and goes."
+      },
+      {
+        "term": "Asynchronous inference",
+        "meaning": "Puts requests in a queue. Good for large inputs that take minutes."
+      },
+      {
+        "term": "Batch inference",
+        "meaning": "Processes a whole data set at once, with no endpoint to keep running."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Offers all four types of inference for your own models."
+      },
+      {
+        "service": "bedrock",
+        "role": "Offers on-demand and batch inference for foundation models."
+      },
+      {
+        "service": "s3",
+        "role": "Holds training data of any type."
+      },
+      {
+        "service": "redshift",
+        "role": "Holds structured data that models can learn from."
+      }
+    ],
+    "checks": [
+      {
+        "question": "You have a million emails, each marked as spam or not spam. Which type of learning fits?",
+        "answer": "Supervised learning, because the examples have labels."
+      },
+      {
+        "question": "All customers need a new risk score once every night. Which type of inference costs least?",
+        "answer": "Batch. Nobody is waiting for an answer, so an endpoint would be idle all day."
+      }
+    ],
+    "remember": "Labels mean supervised, no labels mean unsupervised, and rewards mean reinforcement learning."
+  },
+  {
+    "id": "when-to-use-ml",
+    "tasks": {
+      "aif": [
+        "1.2"
+      ]
+    },
+    "title": "When AI fits, and when it does not",
+    "summary": "AI predicts. If a rule can give the exact answer, a rule is cheaper and always right.",
+    "figure": {
+      "kind": "grid",
+      "caption": "What do you want to know?",
+      "columns": [
+        "Technique"
+      ],
+      "rows": [
+        {
+          "label": "Which kind is it?",
+          "cells": [
+            "Classification"
+          ]
+        },
+        {
+          "label": "How much will it be?",
+          "cells": [
+            "Regression"
+          ]
+        },
+        {
+          "label": "Which ones are alike?",
+          "cells": [
+            "Clustering"
+          ]
+        },
+        {
+          "label": "What comes next?",
+          "cells": [
+            "Forecasting"
+          ]
+        },
+        {
+          "label": "What does the formula say?",
+          "cells": [
+            "No ML, use code"
+          ]
+        }
+      ],
+      "mark": [
+        "No ML, use code"
+      ]
+    },
+    "example": {
+      "situation": "A shop wants to give free delivery above 50 euros, and to guess which customers will send things back.",
+      "solution": "Free delivery is a rule. Write one line of code. Returns depend on size, brand, season and habit, and nobody can write that down. There a model helps, and being right 80% of the time is already useful."
+    },
+    "terms": [
+      {
+        "term": "Classification",
+        "meaning": "Predicts a category, such as fraud or not fraud."
+      },
+      {
+        "term": "Regression",
+        "meaning": "Predicts a number, such as a house price."
+      },
+      {
+        "term": "Clustering",
+        "meaning": "Groups similar items when no groups are known in advance."
+      },
+      {
+        "term": "Forecasting",
+        "meaning": "Predicts future values from past ones."
+      },
+      {
+        "term": "Good fit for AI",
+        "meaning": "Many examples, patterns that are hard to describe, and room for some mistakes."
+      },
+      {
+        "term": "Poor fit for AI",
+        "meaning": "A fixed rule gives the answer, every answer must be exact, or the cost is higher than the gain."
+      },
+      {
+        "term": "Traditional ML or a foundation model",
+        "meaning": "Traditional ML suits predictions from tables, and it is cheaper and easier to explain. Foundation models suit language, images and tasks that vary."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Builds classification, regression and clustering models."
+      },
+      {
+        "service": "personalize",
+        "role": "Recommendations without building a model."
+      },
+      {
+        "service": "bedrock",
+        "role": "Foundation models for open-ended tasks."
+      },
+      {
+        "service": "lambda",
+        "role": "Runs plain code when a simple rule is enough."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A tax office must calculate tax with a published formula. Is ML a good idea?",
+        "answer": "No. The formula gives the exact answer, while a model would only come close to it."
+      },
+      {
+        "question": "A bank must explain every loan decision to a regulator. Traditional ML or a foundation model?",
+        "answer": "Traditional ML, for example a decision tree. Its reasoning can be followed and shown."
+      }
+    ],
+    "remember": "A category means classification, a number means regression, and unknown groups mean clustering."
+  },
+  {
+    "id": "ml-lifecycle",
+    "tasks": {
+      "aif": [
+        "1.3"
+      ]
+    },
+    "title": "The machine learning lifecycle",
+    "summary": "Building a model is a loop. After deployment you watch it, and you train it again when it gets worse.",
+    "figure": {
+      "kind": "flow",
+      "caption": "The loop",
+      "steps": [
+        {
+          "label": "Set the goal",
+          "note": "What does success mean?"
+        },
+        {
+          "label": "Prepare data",
+          "note": "Collect, clean, label",
+          "service": "glue"
+        },
+        {
+          "label": "Train and tune",
+          "note": "Try settings and compare",
+          "service": "sagemaker"
+        },
+        {
+          "label": "Deploy",
+          "note": "An endpoint or a batch job",
+          "service": "sagemaker"
+        },
+        {
+          "label": "Monitor",
+          "note": "Is it still right?",
+          "service": "cloudwatch"
+        }
+      ],
+      "loop": "Train again when it gets worse"
+    },
+    "example": {
+      "situation": "A bakery wants to know how many loaves to bake for each day.",
+      "solution": "Goal: throw away 20% less. Data: two years of sales, weather and holidays. Train a forecast, and test it on the last three months. Deploy it as a job that runs each night. When a new school opens nearby, the forecast gets worse, and it is trained again."
+    },
+    "terms": [
+      {
+        "term": "Business goal",
+        "meaning": "Decide what success means before you collect any data."
+      },
+      {
+        "term": "Collect and prepare data",
+        "meaning": "Gather, clean and label the data."
+      },
+      {
+        "term": "Feature engineering",
+        "meaning": "Turn raw data into the inputs that help a model most."
+      },
+      {
+        "term": "Train, validate and test",
+        "meaning": "Learn on one part of the data, tune on a second part, and judge on a third that the model has never seen."
+      },
+      {
+        "term": "Hyperparameters",
+        "meaning": "Settings you choose before training, such as how fast the model learns."
+      },
+      {
+        "term": "Deploy",
+        "meaning": "Use a managed API where AWS runs the model, or host the model yourself for more control."
+      },
+      {
+        "term": "Monitor",
+        "meaning": "Watch for drift, which means that live data no longer looks like the training data."
+      },
+      {
+        "term": "MLOps",
+        "meaning": "Makes the loop repeatable with automation, versions, monitoring and retraining."
+      }
+    ],
+    "services": [
+      {
+        "service": "s3",
+        "role": "Stores raw data and finished models."
+      },
+      {
+        "service": "glue",
+        "role": "Cleans and transforms data. DataBrew does it without code."
+      },
+      {
+        "service": "emr",
+        "role": "Processes very large data sets with Spark."
+      },
+      {
+        "service": "sagemaker",
+        "role": "Trains, tunes, deploys and tracks models."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Collects metrics and raises alarms after deployment."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A model was accurate in January and is poor in June, but nobody changed it. What happened?",
+        "answer": "Drift. The world changed and the training data did not. Train the model again with recent data."
+      },
+      {
+        "question": "Why keep a test set apart until the end?",
+        "answer": "It shows how the model handles data it has not seen. Testing on training data gives a score that is too good."
+      }
+    ],
+    "remember": "SageMaker AI covers the whole loop. Bedrock starts at the point where someone else has trained the model."
+  },
+  {
+    "id": "ml-metrics",
+    "tasks": {
+      "aif": [
+        "1.3"
+      ],
+      "mla": [
+        "2.3"
+      ]
+    },
+    "title": "Measuring a model",
+    "summary": "The right metric depends on which mistake hurts more: a false alarm or a missed case.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Confusion matrix for a fraud detector",
+      "columns": [
+        "Really fraud",
+        "Really fine"
+      ],
+      "rows": [
+        {
+          "label": "Flagged",
+          "cells": [
+            "Caught",
+            "False alarm"
+          ]
+        },
+        {
+          "label": "Not flagged",
+          "cells": [
+            "Missed",
+            "Rightly ignored"
+          ]
+        }
+      ],
+      "mark": [
+        "Missed",
+        "False alarm"
+      ]
+    },
+    "example": {
+      "situation": "A filter checks 1,000 emails, and 100 of them are spam. It marks 90 as spam, and 80 of those really are.",
+      "solution": "Precision is 80 of 90, or 89%. Recall is 80 of 100, or 80%. Accuracy is 97%, since only 10 good emails were marked and 20 spam emails slipped through. For a mailbox, the 10 lost good emails hurt the most."
+    },
+    "terms": [
+      {
+        "term": "Accuracy",
+        "meaning": "The share of all predictions that are right. Misleading when one class is rare."
+      },
+      {
+        "term": "Precision",
+        "meaning": "Of everything the model flagged, how much was right. Use it when false alarms are costly."
+      },
+      {
+        "term": "Recall",
+        "meaning": "Of everything it should have flagged, how much it found. Use it when a missed case is costly."
+      },
+      {
+        "term": "F1 score",
+        "meaning": "One number that balances precision and recall."
+      },
+      {
+        "term": "Confusion matrix",
+        "meaning": "A table that counts right and wrong predictions for each class."
+      },
+      {
+        "term": "Regression error",
+        "meaning": "How far predicted numbers are from the real ones, for example root mean squared error (RMSE)."
+      },
+      {
+        "term": "Business metrics",
+        "meaning": "Return on investment, cost per user, development cost and customer feedback."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Reports these metrics for training jobs."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Follows metrics over time and warns you."
+      },
+      {
+        "service": "costexplorer",
+        "role": "Shows what the solution really costs."
+      },
+      {
+        "service": "quicksight",
+        "role": "Shows model and business metrics side by side."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Only 1 in 1,000 payments is fraud. A model that always says \"not fraud\" is 99.9% accurate. Is it good?",
+        "answer": "No. Its recall is zero, because it finds no fraud at all. Accuracy hides that."
+      },
+      {
+        "question": "A test looks for a dangerous disease. Precision or recall?",
+        "answer": "Recall. A missed patient is worse than a second test for a healthy person."
+      }
+    ],
+    "remember": "Precision is about false alarms. Recall is about missed cases."
+  },
+  {
+    "id": "responsible-ai",
+    "tasks": {
+      "aif": [
+        "4.1"
+      ],
+      "sap": [
+        "2.5"
+      ],
+      "mla": [
+        "1.3",
+        "2.2"
+      ]
+    },
+    "title": "Responsible AI",
+    "summary": "A model learns the gaps and prejudices in its data. Look for them before your users find them.",
+    "figure": {
+      "kind": "split",
+      "caption": "Two ways a model goes wrong",
+      "sides": [
+        {
+          "title": "Underfitting",
+          "items": [
+            "High bias",
+            "Too simple",
+            "Bad in training",
+            "Bad in real use"
+          ]
+        },
+        {
+          "title": "Overfitting",
+          "items": [
+            "High variance",
+            "Learned the noise",
+            "Great in training",
+            "Bad in real use"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "An app that recognizes skin problems works well in tests. Users with dark skin get wrong answers far more often.",
+      "solution": "The team measures the score per group instead of one average: 94% and 71%. Only 4% of the training pictures showed dark skin. It collects more, trains again, and until then the app says when it is not sure."
+    },
+    "terms": [
+      {
+        "term": "Fairness and inclusivity",
+        "meaning": "The system works well for all groups of people."
+      },
+      {
+        "term": "Robustness",
+        "meaning": "It keeps working with unusual or hostile input."
+      },
+      {
+        "term": "Safety",
+        "meaning": "It does not cause harm and is hard to misuse."
+      },
+      {
+        "term": "Veracity",
+        "meaning": "Its answers are true."
+      },
+      {
+        "term": "Bias",
+        "meaning": "Errors that push results in one direction. A model with high bias is too simple. This is underfitting."
+      },
+      {
+        "term": "Variance",
+        "meaning": "Results change a lot with the training data. A model with high variance learned the noise. This is overfitting."
+      },
+      {
+        "term": "Balanced data set",
+        "meaning": "All groups are represented well enough for the model to learn about them."
+      },
+      {
+        "term": "Subgroup analysis",
+        "meaning": "Measure results for each group. A good average can hide a group that gets poor results."
+      },
+      {
+        "term": "Legal risks",
+        "meaning": "Copyright claims, biased decisions, made-up facts and loss of customer trust."
+      },
+      {
+        "term": "Sustainability",
+        "meaning": "Large models use much energy. Choose a smaller model when it is good enough."
+      }
+    ],
+    "services": [
+      {
+        "service": "bedrock",
+        "role": "Guardrails block harmful content, denied topics and personal data."
+      },
+      {
+        "service": "sagemaker",
+        "role": "Clarify measures bias in data and models. It is closed to new customers."
+      },
+      {
+        "service": "rekognition",
+        "role": "Returns confidence scores, so doubtful results can go to a person."
+      },
+      {
+        "service": "glue",
+        "role": "Profiles data, so you can see gaps before training."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A model scores 98% on training data and 70% on new data. What is wrong?",
+        "answer": "Overfitting, which is high variance. More varied data or a simpler model can help."
+      },
+      {
+        "question": "A hiring model learned from ten years of mostly male hires. What is the risk?",
+        "answer": "It may rate women lower. The data is unbalanced, so check the results for each group and correct the data."
+      }
+    ],
+    "remember": "Underfitting is poor everywhere. Overfitting is good in training and poor in real use."
+  },
+  {
+    "id": "explainability",
+    "tasks": {
+      "aif": [
+        "4.2"
+      ],
+      "mla": [
+        "2.3"
+      ]
+    },
+    "title": "Transparent and explainable models",
+    "summary": "People trust and correct a decision more easily when they can see how it was made.",
+    "figure": {
+      "kind": "scale",
+      "caption": "The usual trade-off",
+      "measure": "How easy it is to explain",
+      "steps": [
+        {
+          "label": "Decision tree",
+          "note": "You can read every step",
+          "level": 4
+        },
+        {
+          "label": "Linear model",
+          "note": "Each input has a weight",
+          "level": 4
+        },
+        {
+          "label": "Many trees together",
+          "note": "You see which inputs matter",
+          "level": 2
+        },
+        {
+          "label": "Deep neural network",
+          "note": "Only an estimate of why",
+          "level": 1
+        }
+      ]
+    },
+    "example": {
+      "situation": "A customer is refused a loan and asks why.",
+      "solution": "With feature attributions, the bank can say: two late payments counted most, then the short time at your address. That is an answer the customer can act on. \"The computer decided\" is not, and in many countries it is not allowed."
+    },
+    "terms": [
+      {
+        "term": "Transparency",
+        "meaning": "Being open about how a model was built, on what data, and what it can and cannot do."
+      },
+      {
+        "term": "Interpretability",
+        "meaning": "You can follow how the model works inside, as with a decision tree."
+      },
+      {
+        "term": "Explainability",
+        "meaning": "You can describe why it gave a result, even if the inside is too complex to follow."
+      },
+      {
+        "term": "The trade-off",
+        "meaning": "Simple models are easier to explain. Complex models are often more accurate."
+      },
+      {
+        "term": "Safety and transparency",
+        "meaning": "Sharing every detail can also help attackers, so decide what to publish."
+      },
+      {
+        "term": "Model card",
+        "meaning": "A document with the intended use, training data, results, limits and risk of a model."
+      },
+      {
+        "term": "Open source and licenses",
+        "meaning": "Open models can be inspected, but check what their licenses allow."
+      },
+      {
+        "term": "Human-centered design",
+        "meaning": "Show how sure the system is, explain its decisions and let users give feedback or object."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Model Cards document your own models. Clarify explains predictions."
+      },
+      {
+        "service": "bedrock",
+        "role": "Evaluations show how models compare on your own data."
+      },
+      {
+        "service": "jumpstart",
+        "role": "Shows the source and license of each model."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A regulator wants to see exactly how each loan decision is made. Deep neural network or decision tree?",
+        "answer": "A decision tree. You can show every step, even if it is a little less accurate."
+      },
+      {
+        "question": "Where do you record that a model must not be used for medical decisions?",
+        "answer": "In its model card, under intended and out-of-scope uses."
+      }
+    ],
+    "remember": "Interpretable means you can see inside. Explainable means you can give a reason for the result."
+  },
+  {
+    "id": "feature-engineering",
+    "tasks": {
+      "mla": [
+        "1.2"
+      ]
+    },
+    "title": "Turning data into features",
+    "summary": "A model only sees numbers. How you turn raw data into those numbers often matters more than the algorithm.",
+    "figure": {
+      "kind": "grid",
+      "caption": "The same data, made useful",
+      "columns": [
+        "Before",
+        "After"
+      ],
+      "rows": [
+        {
+          "label": "Scaling",
+          "cells": [
+            "Income 84,000",
+            "0.42"
+          ]
+        },
+        {
+          "label": "One-hot encoding",
+          "cells": [
+            "Color: red",
+            "1, 0, 0"
+          ]
+        },
+        {
+          "label": "Binning",
+          "cells": [
+            "Age 37",
+            "30 to 39"
+          ]
+        },
+        {
+          "label": "Log transform",
+          "cells": [
+            "1 to 1,000,000",
+            "0 to 6"
+          ]
+        },
+        {
+          "label": "Splitting",
+          "cells": [
+            "Dec 23, 17:40",
+            "Weekday and hour"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A bank predicts late payments. All it has is a list of payments with a date and an amount.",
+      "solution": "Turn the list into facts that matter: the number of late payments in 90 days, the average amount, the days since the last one. Keep them in SageMaker Feature Store. Training reads the offline store in S3, and the live app reads the online store in milliseconds."
+    },
+    "snippet": {
+      "caption": "Scale without looking at the test set",
+      "language": "Python, scikit-learn",
+      "code": "scaler = StandardScaler().fit(X_train)  # training data only\nX_train = scaler.transform(X_train)\nX_test = scaler.transform(X_test)       # same numbers, no new fit"
+    },
+    "terms": [
+      {
+        "term": "Feature",
+        "meaning": "One input of a model, such as age or number of visits."
+      },
+      {
+        "term": "Normalization",
+        "meaning": "Squeezes values between 0 and 1."
+      },
+      {
+        "term": "Standardization",
+        "meaning": "Centers values around 0, measured in standard deviations. Outliers disturb it less."
+      },
+      {
+        "term": "One-hot encoding",
+        "meaning": "One column per category, with a 1 in the right one."
+      },
+      {
+        "term": "Binning",
+        "meaning": "Puts numbers in groups."
+      },
+      {
+        "term": "Imputation",
+        "meaning": "Fills a gap, for example with the median."
+      },
+      {
+        "term": "Tokenization",
+        "meaning": "Cuts text into pieces that a model can count."
+      },
+      {
+        "term": "Feature store",
+        "meaning": "One place for features, so that training and live use see the same values."
+      },
+      {
+        "term": "Training-serving skew",
+        "meaning": "Live code calculates a feature differently from training, and the model quietly gets worse."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Data Wrangler prepares features, and Feature Store keeps them."
+      },
+      {
+        "service": "glue",
+        "role": "Cleans and joins the raw data."
+      },
+      {
+        "service": "emr",
+        "role": "Does the same with Spark for very large data."
+      },
+      {
+        "service": "lambda",
+        "role": "Calculates features from a stream."
+      },
+      {
+        "service": "s3",
+        "role": "Holds the offline store."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Income runs to 200,000 and age to 100. Why does a model that compares distances ignore age?",
+        "answer": "Income has the larger numbers, so it dominates the distance. Scale both first."
+      },
+      {
+        "question": "A model was good in tests and poor from its first live day. Where do you look?",
+        "answer": "At how the features are made. If the live code calculates them in another way, use one feature store for both."
+      }
+    ],
+    "remember": "Learn the scaling from the training set only, and use the same numbers everywhere."
+  },
+  {
+    "id": "training-data",
+    "tasks": {
+      "mla": [
+        "1.3"
+      ]
+    },
+    "title": "Fair and balanced training data",
+    "summary": "A model copies its examples. If a case is rare or treated unfairly in the data, it will be in the predictions too.",
+    "figure": {
+      "kind": "split",
+      "caption": "Trouble, and what helps",
+      "sides": [
+        {
+          "title": "What you see",
+          "items": [
+            "99% of the rows are one class",
+            "One group is hardly there",
+            "Test rows also appear in training"
+          ]
+        },
+        {
+          "title": "What you do",
+          "items": [
+            "Weight or resample the rare class",
+            "Collect more, or create variations",
+            "Split first, then prepare"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A model that ranks job applications scores women lower. In the data, 85% of past hires were men.",
+      "solution": "The data repeats an old habit. Measure it first: how often does each group get the good label? Then balance or reweight the training data, remove fields that reveal gender, and measure again. Keep a person in the decision."
+    },
+    "terms": [
+      {
+        "term": "Class imbalance",
+        "meaning": "One answer is far more common than the other, as with fraud."
+      },
+      {
+        "term": "Oversampling",
+        "meaning": "Repeat rare examples, or invent similar ones. SMOTE is the best-known method."
+      },
+      {
+        "term": "Undersampling",
+        "meaning": "Use fewer rows of the common class."
+      },
+      {
+        "term": "Class weight",
+        "meaning": "Mistakes on the rare class count more during training."
+      },
+      {
+        "term": "Data leakage",
+        "meaning": "The model sees something in training that it will not know later. Its scores look too good."
+      },
+      {
+        "term": "Stratified split",
+        "meaning": "Training and test sets have the same share of each class."
+      },
+      {
+        "term": "Augmentation",
+        "meaning": "New examples from old ones, such as a turned photo or a rephrased sentence."
+      },
+      {
+        "term": "Labeling",
+        "meaning": "People or models add the right answers. SageMaker Ground Truth did this, and is closed to new customers."
+      },
+      {
+        "term": "Difference in proportions of labels (DPL)",
+        "meaning": "A number for bias: does one group get the good label more often?"
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Prepares and splits data. Clarify measures bias, but is closed to new customers."
+      },
+      {
+        "service": "glue",
+        "role": "Finds gaps and duplicates before training."
+      },
+      {
+        "service": "bedrock",
+        "role": "Can suggest labels, or write extra examples."
+      },
+      {
+        "service": "s3",
+        "role": "Keeps each version of the data set."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Only 1% of parts are broken, and the model never finds one. What do you try first?",
+        "answer": "Give the rare class more weight, or oversample it. Then judge the model by recall, not accuracy."
+      },
+      {
+        "question": "You predict next month's sales. May you split the rows at random?",
+        "answer": "No. The model would learn from the future. Train on older months, and test on the newest."
+      }
+    ],
+    "remember": "Split first. Then balance only the training part, and leave the test set as it is in real life."
+  },
+  {
+    "id": "algorithms",
+    "tasks": {
+      "mla": [
+        "2.1"
+      ]
+    },
+    "title": "Choosing an algorithm",
+    "summary": "The kind of question points to the algorithm. Start with the simplest one that could work.",
+    "figure": {
+      "kind": "grid",
+      "caption": "Question and first try",
+      "columns": [
+        "Try"
+      ],
+      "rows": [
+        {
+          "label": "Yes or no, or a number, from a table",
+          "cells": [
+            "XGBoost"
+          ]
+        },
+        {
+          "label": "The same, but easy to explain",
+          "cells": [
+            "Linear Learner"
+          ]
+        },
+        {
+          "label": "Groups that nobody has named",
+          "cells": [
+            "K-means"
+          ]
+        },
+        {
+          "label": "Values that look odd",
+          "cells": [
+            "Random Cut Forest"
+          ]
+        },
+        {
+          "label": "The next weeks or months",
+          "cells": [
+            "DeepAR"
+          ]
+        },
+        {
+          "label": "Too many columns",
+          "cells": [
+            "PCA"
+          ]
+        },
+        {
+          "label": "Pictures or text",
+          "cells": [
+            "A pretrained model"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "A gym wants to know which members will leave. It has 40,000 rows with age, visits and type of contract.",
+      "solution": "This is yes or no from a table, so train XGBoost. Compare it with a simple rule, such as no visit in 30 days. If the model is hardly better than the rule, use the rule."
+    },
+    "terms": [
+      {
+        "term": "Classification",
+        "meaning": "Predicts a category."
+      },
+      {
+        "term": "Regression",
+        "meaning": "Predicts a number."
+      },
+      {
+        "term": "Clustering",
+        "meaning": "Finds groups without labels."
+      },
+      {
+        "term": "Built-in algorithm",
+        "meaning": "Ready to use in SageMaker AI. You bring the data and the settings."
+      },
+      {
+        "term": "Script mode",
+        "meaning": "Your own training code in a ready-made container for PyTorch, TensorFlow or scikit-learn."
+      },
+      {
+        "term": "Your own container",
+        "meaning": "For anything that the ready-made ones cannot run."
+      },
+      {
+        "term": "Transfer learning",
+        "meaning": "Start from a trained model, and teach it your task with little data."
+      },
+      {
+        "term": "Baseline",
+        "meaning": "The simplest thing that could work. A complex model must beat it."
+      },
+      {
+        "term": "Interpretable",
+        "meaning": "A person can follow how the answer was made."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Built-in algorithms, script mode and your own containers."
+      },
+      {
+        "service": "jumpstart",
+        "role": "Pretrained models to start from."
+      },
+      {
+        "service": "bedrock",
+        "role": "Foundation models, when the input is language or pictures."
+      },
+      {
+        "service": "rekognition",
+        "role": "Ready-made answers about pictures."
+      },
+      {
+        "service": "comprehend",
+        "role": "Ready-made answers about text."
+      },
+      {
+        "service": "personalize",
+        "role": "Ready-made recommendations."
+      }
+    ],
+    "checks": [
+      {
+        "question": "A bank must explain every refused loan. Deep neural network or linear model?",
+        "answer": "Linear model. Each input has a weight that you can show."
+      },
+      {
+        "question": "You want to read fields from invoices. Which algorithm do you train?",
+        "answer": "None. Textract already does it."
+      }
+    ],
+    "remember": "An AI service first, a foundation model second, your own model last. For tables, start with XGBoost."
+  },
+  {
+    "id": "training",
+    "tasks": {
+      "mla": [
+        "2.2"
+      ]
+    },
+    "title": "Training that works on new data",
+    "summary": "A good model learns the pattern, not the examples. Compare its score on known and on new data.",
+    "figure": {
+      "kind": "split",
+      "caption": "Two ways to go wrong",
+      "sides": [
+        {
+          "title": "Underfitting",
+          "items": [
+            "Poor on training data and on new data",
+            "The model is too simple",
+            "Train longer, or add features"
+          ]
+        },
+        {
+          "title": "Overfitting",
+          "items": [
+            "Great on training data, poor on new data",
+            "It learned the examples by heart",
+            "Add data or regularization, or stop earlier"
+          ]
+        }
+      ]
+    },
+    "example": {
+      "situation": "Training takes 20 hours on an instance of 4 US dollars per hour, and the team repeats it every week.",
+      "solution": "Use managed Spot training with checkpoints in S3. Spot costs up to 90% less. If it saves 70%, a run costs 24 dollars instead of 80. If AWS takes the instance back, training continues from the last checkpoint."
+    },
+    "snippet": {
+      "caption": "The parts of a training job that save money",
+      "language": "Python, boto3",
+      "code": "sagemaker.create_training_job(\n    TrainingJobName=\"churn-2026-12-23\",\n    EnableManagedSpotTraining=True,\n    StoppingCondition={\n        \"MaxRuntimeInSeconds\": 3600,\n        \"MaxWaitTimeInSeconds\": 7200},\n    CheckpointConfig={\"S3Uri\": \"s3://ml-demo/checkpoints/\"},\n    **data_container_and_role)"
+    },
+    "terms": [
+      {
+        "term": "Epoch",
+        "meaning": "One pass over all the training data."
+      },
+      {
+        "term": "Batch size",
+        "meaning": "How many examples the model sees before it corrects itself."
+      },
+      {
+        "term": "Learning rate",
+        "meaning": "How large each correction is. Too high jumps around, and too low takes forever."
+      },
+      {
+        "term": "Early stopping",
+        "meaning": "Stop when the score on validation data no longer improves."
+      },
+      {
+        "term": "Regularization",
+        "meaning": "A penalty for complexity. L1 can remove features, L2 keeps weights small, and dropout switches off parts at random."
+      },
+      {
+        "term": "Automatic model tuning",
+        "meaning": "SageMaker AI tries settings for you, and learns from earlier tries."
+      },
+      {
+        "term": "Distributed training",
+        "meaning": "Split the data over chips, or split the model when it does not fit on one."
+      },
+      {
+        "term": "Ensemble",
+        "meaning": "Several models together. Bagging averages them. In boosting, each one corrects the last."
+      },
+      {
+        "term": "Catastrophic forgetting",
+        "meaning": "Fine-tuning on a new task makes a model lose old skills. LoRA, which trains only small added parts, limits this."
+      }
+    ],
+    "services": [
+      {
+        "service": "sagemaker",
+        "role": "Runs, tunes and stops training jobs."
+      },
+      {
+        "service": "ec2",
+        "role": "GPU and Trainium instances."
+      },
+      {
+        "service": "s3",
+        "role": "Training data and checkpoints."
+      },
+      {
+        "service": "fsx",
+        "role": "FSx for Lustre feeds data to many chips quickly."
+      },
+      {
+        "service": "cloudwatch",
+        "role": "Shows whether the error still falls."
+      }
+    ],
+    "checks": [
+      {
+        "question": "Training accuracy is 99%, and validation accuracy is 71%. What is it, and what do you do?",
+        "answer": "Overfitting. Add data or regularization, or stop earlier."
+      },
+      {
+        "question": "The error jumps up and down and never settles. Which setting do you change first?",
+        "answer": "Lower the learning rate."
+      }
+    ],
+    "remember": "Look at the gap between the training score and the validation score. It tells you what to fix."
+  }
+]

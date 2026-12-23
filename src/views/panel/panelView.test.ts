@@ -1,33 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { baseState, fixtureContext as ctx } from '../../test/fixtures';
+import { setupPanel } from '../../test/panel';
 import { createQuiz } from '../../state/quiz';
 import type { Quiz } from '../../types';
-import { createPanelView, panelMode, type PanelCallbacks } from './panelView';
-
-const setup = () => {
-  const root = document.createElement('aside');
-  document.body.replaceChildren(root);
-  const callbacks: PanelCallbacks = {
-    onSelect: vi.fn(),
-    onTour: vi.fn(),
-    onComparison: vi.fn(),
-    onExam: vi.fn(),
-    onStep: vi.fn(),
-    onNext: vi.fn(),
-    onPrev: vi.fn(),
-    onClose: vi.fn(),
-    onPractice: vi.fn(),
-    onStartQuiz: vi.fn(),
-    onHint: vi.fn(),
-    onReveal: vi.fn(),
-    onNextQuestion: vi.fn(),
-    onFocusEdge: vi.fn(),
-  };
-  const view = createPanelView(root, ctx, callbacks);
-  const click = (selector: string) =>
-    root.querySelector(selector)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  return { root, view, callbacks, click };
-};
+import { createPanelView, panelMode } from './panelView';
 
 describe('panelMode', () => {
   it('puts an open service on top of a story, comparison or quiz', () => {
@@ -36,14 +12,16 @@ describe('panelMode', () => {
     expect(panelMode(baseState({ tour }))).toBe('tour');
     expect(panelMode(baseState({ selected: 'lambda', tour }))).toBe('service');
     expect(panelMode(baseState({ comparison: 'stores' }))).toBe('comparison');
+    expect(panelMode(baseState({ concept: 'state' }))).toBe('concept');
+    expect(panelMode(baseState({ concept: 'state', selected: 'ddb' }))).toBe('service');
     expect(panelMode(baseState({ mode: 'practice', quiz: createQuiz([0]) }))).toBe('quiz');
   });
 });
 
 describe('createPanelView', () => {
-  let env: ReturnType<typeof setup>;
+  let env: ReturnType<typeof setupPanel>;
   beforeEach(() => {
-    env = setup();
+    env = setupPanel();
   });
 
   it('offers exams on the start page, and details once one is active', () => {
@@ -76,6 +54,57 @@ describe('createPanelView', () => {
     expect(env.callbacks.onSelect).toHaveBeenCalledWith('ddb');
   });
 
+  it('describes an exam: what it covers, how it works and where to start', () => {
+    env.view.render(baseState());
+    expect([...env.root.querySelectorAll('.exam-level')].map((el) => el.textContent)).toEqual([
+      'Foundational',
+      'Associate',
+      'Professional',
+    ]);
+    expect(env.root.querySelector('[data-exam="clf"]')?.textContent).toContain('What clf is for');
+
+    env.view.render(baseState({ exam: 'aif' }));
+    expect(env.root.querySelector('.panel-title')?.textContent).toBe('aif exam');
+    expect(env.root.querySelector('.lead')?.textContent).toBe('All about aif');
+    expect(env.root.querySelector('.facts')?.textContent).toContain('65 questions in 90 minutes');
+    env.click('[data-action="concepts"]');
+    expect(env.callbacks.onConcepts).toHaveBeenCalled();
+    env.click('[data-action="practice"]');
+    expect(env.callbacks.onPractice).toHaveBeenCalled();
+
+    env.view.render(baseState({ exam: 'saa' }));
+    expect(env.root.querySelector('[data-action="concepts"]')).toBeNull();
+  });
+
+  it('returns to the same place in a long list', () => {
+    env.view.render(baseState({ mode: 'concepts' }));
+    env.root.querySelector('#theme-data')!.setAttribute('open', '');
+    env.root.scrollTop = 240;
+    env.view.render(baseState({ mode: 'concepts', concept: 'state' }));
+    expect(env.root.scrollTop).toBe(0);
+    env.view.render(baseState({ mode: 'concepts' }));
+    expect(env.root.querySelector<HTMLDetailsElement>('#theme-data')?.open).toBe(true);
+    expect(env.root.querySelector<HTMLDetailsElement>('#theme-security')?.open).toBe(false);
+    expect(env.root.scrollTop).toBe(240);
+  });
+
+  it('warns when AWS is replacing an exam or closing a service', () => {
+    const status = { label: 'In beta', note: 'The old one ends soon.', url: 'https://example.com/notice' };
+    const root = document.createElement('div');
+    const changed = {
+      ...ctx,
+      exams: ctx.exams.map((exam) => (exam.id === 'saa' ? { ...exam, status } : exam)),
+      services: { ...ctx.services, s3: { ...ctx.services.s3, status } },
+    };
+    const view = createPanelView(root, changed, env.callbacks);
+    view.render(baseState({ exam: 'saa' }));
+    expect(root.querySelector('.callout--warning')?.textContent).toContain('In beta');
+    view.render(baseState({ selected: 's3' }));
+    expect(root.querySelector<HTMLAnchorElement>('.callout--warning a')?.href).toBe('https://example.com/notice');
+    view.render(baseState({ exam: 'clf' }));
+    expect(root.querySelector('.callout--warning')).toBeNull();
+  });
+
   it('asks, explains and scores questions', () => {
     const quiz = createQuiz([1]);
     const practice = (overrides: Partial<Quiz>) => baseState({ mode: 'practice', quiz: { ...quiz, ...overrides } });
@@ -103,6 +132,7 @@ describe('createPanelView', () => {
     env.view.render(baseState({ selected: 'lambda' }));
     expect(env.root.querySelector('.panel-title')?.textContent).toBe('Lambda');
     expect(env.root.querySelector('.full-name')?.textContent).toBe('Amazon Lambda');
+    expect(env.root.textContent).toContain('A shop uses Lambda');
     const rows = [...env.root.querySelectorAll('.rel-row')].map((row) => row.textContent?.replace(/\s+/g, ' ').trim());
     expect(rows).toContain('API Gateway invokes Lambda');
     expect(rows).toContain('Lambda writes to DynamoDB');

@@ -8,6 +8,7 @@
     "management": "serverless",
     "pickWhen": "You need DNS, a domain name, or routing between Regions by health, latency or location.",
     "summary": "Route 53 is a scalable DNS web service that routes users to applications.",
+    "example": "A shop moves to a new load balancer. It sends 5% of its visitors there with a weighted record, watches for a day, and then raises the share to 100%.",
     "keyPoints": [
       "Domain name registration",
       "DNS routing (simple, weighted, latency, failover, geolocation)",
@@ -48,6 +49,7 @@
     "management": "serverless",
     "pickWhen": "Users are far from your origin and want fast HTTP content, static or dynamic.",
     "summary": "CloudFront is a CDN that delivers content with low latency using edge locations worldwide.",
+    "example": "A news site stores its pictures in Ireland. A reader in Sydney gets them from an edge location in Sydney, and only the first reader there has to wait for Ireland.",
     "keyPoints": [
       "Hundreds of edge locations worldwide",
       "Caches content closer to users",
@@ -84,6 +86,7 @@
     "management": "serverless",
     "pickWhen": "You need static IPs, TCP/UDP traffic or failover between Regions in seconds.",
     "summary": "AWS Global Accelerator routes traffic through the AWS global network to improve availability and performance of your applications.",
+    "example": "A payment company gives its clients two fixed IP addresses. When its Region in Frankfurt fails, the same addresses lead to Ireland within a minute.",
     "keyPoints": [
       "Uses AWS global network instead of internet",
       "Static anycast IP addresses",
@@ -121,6 +124,7 @@
     "management": "serverless",
     "pickWhen": "You want throttling, API keys, request validation or authorizers in front of an API.",
     "summary": "API Gateway is a fully managed service for creating REST, HTTP, and WebSocket APIs. It acts as the front door for applications.",
+    "example": "A weather app sells its data. API Gateway checks the key of each customer, allows 100 requests per second for each, and passes them on to Lambda.",
     "keyPoints": [
       "REST, HTTP, and WebSocket API support",
       "Integrates with Lambda, EC2, any HTTP endpoint",
@@ -162,6 +166,7 @@
     "management": "serverless",
     "pickWhen": "Clients want GraphQL or live updates from several data sources in one call.",
     "summary": "AWS AppSync is a fully managed service that makes it easy to develop GraphQL APIs by handling connection management and real-time subscriptions.",
+    "example": "A chat app asks for a user, their last ten messages and the unread count in one GraphQL query. New messages arrive on the phone without asking again.",
     "keyPoints": [
       "Managed GraphQL API service",
       "Real-time data with subscriptions",
@@ -199,6 +204,7 @@
     "management": "serverless",
     "pickWhen": "Devices need to send messages to AWS, usually over MQTT.",
     "summary": "IoT Core lets devices connect to AWS securely and exchange messages over MQTT, HTTPS or WebSockets.",
+    "example": "10,000 freezers report their temperature every minute over MQTT. A rule sends each value above -15 degrees to Lambda, and the rest to S3.",
     "keyPoints": [
       "Managed MQTT broker for very large device fleets",
       "Each device authenticates with its own X.509 certificate",
