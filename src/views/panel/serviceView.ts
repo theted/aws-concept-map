@@ -3,6 +3,7 @@ import { MAX_CONCEPT_LINKS } from '../../config/constants';
 import { MANAGEMENT, SCOPES } from '../../config/facets';
 import { RELATION_TYPES, RELATION_TYPE_IDS } from '../../config/relations';
 import { edgeId, groupByType, type Relation } from '../../data/graph';
+import { tripEnds } from '../../state/url';
 import { conceptsFeaturing } from '../../data/concepts';
 import { toursFeaturing } from '../../data/tours';
 import type { AppContext } from '../../state/context';
@@ -36,7 +37,8 @@ const relationsSection = (id: string, ctx: AppContext): string => {
   const relations = ctx.graph.relationsOf(id);
   if (relations.length === 0) return '';
   const groups = groupByType(relations, RELATION_TYPE_IDS).map((group) => relationGroup(group, ctx)).join('');
-  return section('How it connects', groups, `<span class="count">${relations.length}</span>`);
+  const start = `<button type="button" class="btn trip-start" data-trip="${esc(tripEnds({ from: id, to: null }))}">Find a route from here</button>`;
+  return section('How it connects', `${start}${groups}`, `<span class="count">${relations.length}</span>`);
 };
 
 const factsHtml = (id: string, { scope, management }: Service, { exams }: AppContext): string => {
@@ -87,10 +89,11 @@ const resourcesSection = ({ resources }: ServicePage): string =>
       );
 
 /** Tells the user what closing this page returns to. */
-const closeLabel = ({ tour, comparison, concept, quiz, mode }: AppState): string => {
+const closeLabel = ({ tour, comparison, concept, trip, quiz, mode }: AppState): string => {
   if (tour) return 'Back to the story';
   if (comparison) return 'Back to the comparison';
   if (concept) return 'Back to the concept';
+  if (trip) return 'Back to the route';
   return quiz && mode === 'practice' ? 'Back to practice' : 'Close';
 };
 

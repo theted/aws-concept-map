@@ -13,8 +13,10 @@ import { deriveMapView } from './state/derive';
 import { missingPacks, neededPacks } from './state/packs';
 import { activeQuestion, firstOfCategory, questionPool, shuffle } from './state/quiz';
 import { connectRouter } from './state/router';
+import { isFolded, tripStops } from './state/trip';
 import { createStore } from './state/store';
 import { applyTheme, initialTheme } from './state/theme';
+import { parseTripEnds } from './state/url';
 import type { AppState, Mode, PackId } from './types';
 import { isTypingTarget, qs } from './utils/dom';
 import { createHeaderView } from './views/header';
@@ -25,6 +27,8 @@ import { createSearchView } from './views/search';
 import { createToolbarView } from './views/toolbar';
 
 const ctx = createContext(content);
+
+const isDocked = (): boolean => window.matchMedia(`(min-width: ${DOCKED_PANEL_MIN_WIDTH}px)`).matches;
 
 const store = createStore<AppState>({
   mode: 'explore',
@@ -37,6 +41,9 @@ const store = createStore<AppState>({
   tour: null,
   comparison: null,
   concept: null,
+  trip: null,
+  // A phone shows too little of the map for lines across it to make sense.
+  wholeMap: isDocked(),
   quiz: null,
   mixups: loadMixups(),
   hiddenTypes: [],
@@ -61,14 +68,14 @@ const library = createLibrary({
 const loadFor = (state: AppState): void =>
   library.need(missingPacks(neededPacks(state, ctx), state.packs).filter((id) => state.packs[id] !== 'failed'));
 
-const isDocked = (): boolean => window.matchMedia(`(min-width: ${DOCKED_PANEL_MIN_WIDTH}px)`).matches;
-
-/** The tile to keep in view: the open service, story step, first service of a comparison or concept, or revealed quiz answer. */
+/** The tile to keep in view: the open service, story step, first service of a comparison, concept or trip, or revealed quiz answer. */
 const anchorTile = (state: AppState): string | null => {
   if (state.selected) return state.selected;
   if (state.tour) return currentStepService(ctx.tours, state.tour);
   const group = findComparison(ctx, state.comparison) ?? ctx.concepts.find(({ id }) => id === state.concept);
   if (group) return group.services[0].service;
+  // While an end is missing the user looks for a tile, so the map stays where they put it.
+  if (state.trip) return state.trip.from && state.trip.to ? tripStops(state, ctx)[0] : null;
   const question = activeQuestion(state, ctx);
   if (!question) return null;
   if (state.quiz?.picked !== null) return question.service;
@@ -77,7 +84,9 @@ const anchorTile = (state: AppState): string | null => {
 
 /** On small screens the panel covers the lower part of the map, so bring the tile to the top. */
 const revealAnchor = (): void => {
-  const anchor = anchorTile(store.get());
+  const state = store.get();
+  if (isFolded(state, ctx)) return map.revealStart();
+  const anchor = anchorTile(state);
   if (anchor) map.reveal(anchor, isDocked() ? 'nearest' : 'start');
 };
 
@@ -97,7 +106,7 @@ const search = createSearchView(qs(document, '.search'), ctx.services, {
   onOpen: () => library.need(missingPacks(['pages'], store.get().packs)),
   onQuery: (query) => store.set({ query }),
   onPick: (id) => {
-    store.set({ ...actions.selectService(id), query: '' });
+    store.set((state) => ({ ...actions.pickService(id)(state), query: '' }));
     // The search field gives up focus, so hand it to the tile that was asked for.
     map.focus(id);
   },
@@ -129,6 +138,10 @@ const panel = createPanelView(qs(document, '#panel'), ctx, {
   onTour: (id, step) => store.set(actions.startTour(id, step)),
   onComparison: (id) => store.set(actions.openComparison(id)),
   onConcept: (id) => store.set(actions.openConcept(id)),
+  onTrip: (ends) => store.set(actions.openTrip(parseTripEnds(ends))),
+  onWay: (way) => store.set(actions.chooseWay(way)),
+  onWholeMap: () => store.set(actions.toggleWholeMap),
+  onAllTypes: () => store.set(actions.showAllTypes),
   onExam: (id) => store.set(actions.setExam(id)),
   onStep: (step) => store.set(actions.goToStep(ctx.tours, step)),
   onNext: () => store.set(actions.stepBy(ctx.tours, 1)),

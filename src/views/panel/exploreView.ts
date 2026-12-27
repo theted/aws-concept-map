@@ -55,18 +55,26 @@ const examIntro = (exam: Exam): string => {
     </dl>
     ${section('What it tests', `<ul class="domains">${domains.map(domainRow).join('')}</ul>
       <p class="prose domains-note">${questions - scoredQuestions} of the ${questions} questions do not count. AWS tries them out, and does not say which ones they are.</p>`)}
-    ${section('On the map', `<p class="prose">You now see the ${services.length} services from this site that the exam guide names. AWS says its own list is not complete.</p>`)}`;
+    ${section('On the map', `<p class="prose">You now see the ${services.length} services from this site that the exam guide names. AWS says its own list is not complete.</p>${TRIP_BUTTON}`)}`;
 };
+
+const TRIP_BUTTON = `
+  <button type="button" class="btn trip-start" data-trip=".">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18.500" r="2.500" /><circle cx="18" cy="5.500" r="2.500" /><path d="M8.500 18.500H15a3.250 3.250 0 000-6.500H9a3.250 3.250 0 010-6.500h6.500" /></svg>
+    Find a route between two services
+  </button>`;
 
 const welcome = (ctx: AppContext): string => `
   <h2 class="panel-title">See how AWS fits together</h2>
   <p class="lead">${Object.keys(ctx.services).length} services and ${ctx.connections.length} relationships on one map. Colors match the official AWS diagrams.</p>
+  ${TRIP_BUTTON}
   ${examPicker(ctx)}`;
 
 const HOW_TO = `
   <ul class="howto">
     <li><strong>Hover a tile</strong> to see what it connects to.</li>
     <li><strong>Select it</strong> to read when to pick it and what the exam asks.</li>
+    <li><strong>Find a route</strong> to see how one service reaches another.</li>
     <li><strong>Regroup the map</strong> to see the same services by where they live, what you manage or exam level.</li>
   </ul>`;
 

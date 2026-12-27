@@ -191,13 +191,21 @@ export interface Quiz {
   missed: readonly number[];
 }
 
+/** A walk over the map from one service to another. An end is null until the user has picked it. */
+export interface Trip {
+  from: string | null;
+  to: string | null;
+  /** Which of the possible ways is shown, best first */
+  way: number;
+}
+
 /** How often each pair of services was mistaken for one another, keyed `a.b` */
 export type Mixups = Readonly<Record<string, number>>;
 
 export type ThemeName = 'light' | 'dark';
 
 /**
- * Panel layers stack: an open service covers a concept, tour, comparison or quiz without ending it,
+ * Panel layers stack: an open service covers a concept, tour, comparison, trip or quiz without ending it,
  * so closing the service returns to where the user was.
  */
 export interface AppState {
@@ -214,6 +222,9 @@ export interface AppState {
   tour: TourPosition | null;
   comparison: string | null;
   concept: string | null;
+  trip: Trip | null;
+  /** Keeps every tile in place while a trip is shown, instead of only its stops */
+  wholeMap: boolean;
   quiz: Quiz | null;
   /** Saved between visits */
   mixups: Mixups;

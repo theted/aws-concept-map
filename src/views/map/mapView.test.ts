@@ -63,6 +63,20 @@ describe('createMapView', () => {
     expect(env.root.querySelectorAll('.is-dimmed, .is-selected')).toHaveLength(0);
   });
 
+  it('puts the stops of a trip in the order of travel when it stands alone', () => {
+    const alone = baseState({ trip: { from: 'ddb', to: 'apigw', way: 0 } });
+    env.view.render(deriveMapView(alone, ctx));
+    const order = (id: string) => env.tile(id).parentElement?.style.order;
+    expect(['ddb', 'lambda', 'apigw'].map(order)).toEqual(['1', '2', '3']);
+    expect(env.root.querySelectorAll('.tile-slot:not([hidden])')).toHaveLength(3);
+    expect(env.root.querySelectorAll('.edge.is-leg')).toHaveLength(2);
+    expect(env.root.querySelector('[data-edge="leg:1:apigw->lambda"].is-against')?.getAttribute('marker-end')).toBe('url(#arrow-leg-invoke)');
+
+    env.view.render(deriveMapView({ ...alone, wholeMap: true }, ctx));
+    expect(order('ddb')).toBe('');
+    expect(env.root.querySelectorAll('.tile-slot[hidden]')).toHaveLength(0);
+  });
+
   it('draws one path per visible edge', () => {
     env.view.render(deriveMapView(baseState({ selected: 'lambda' }), ctx));
     expect(env.root.querySelectorAll('.edges-layer path')).toHaveLength(4);

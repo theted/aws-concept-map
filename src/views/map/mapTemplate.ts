@@ -8,14 +8,15 @@ import { icon } from '../icon';
 
 const ARROW_KINDS = [...RELATION_TYPE_IDS, 'tour'];
 
+const marker = (id: string, kind: string, size: number): string => `
+  <marker id="${id}" class="arrow arrow--${kind}" viewBox="0 0 10 10" refX="9" refY="5"
+    markerWidth="${size}" markerHeight="${size}" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M 0 1 L 9 5 L 0 9 z" />
+  </marker>`;
+
+/** The legs of a trip are thicker lines, so they get a larger head. */
 const markerDefs = (): string =>
-  ARROW_KINDS.map(
-    (kind) => `
-      <marker id="arrow-${kind}" class="arrow arrow--${kind}" viewBox="0 0 10 10" refX="9" refY="5"
-        markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
-        <path d="M 0 1 L 9 5 L 0 9 z" />
-      </marker>`
-  ).join('');
+  ARROW_KINDS.map((kind) => marker(`arrow-${kind}`, kind, 7) + marker(`arrow-leg-${kind}`, kind, 12)).join('');
 
 /** Tiles are created once and moved between zones, so a regrouping can animate them. */
 export const tileHtml = (id: string, services: ServiceMap): string => {

@@ -8,11 +8,12 @@ import { missingPacks, neededPacks } from './packs';
 import type { Store } from './store';
 import { EMPTY_ROUTE, isMinorChange, parseHash, sameRoute, toHash, type Route } from './url';
 
-const routeOf = ({ selected, tour, comparison, concept, mode, grouping, exam }: AppState): Route => ({
+const routeOf = ({ selected, tour, comparison, concept, trip, mode, grouping, exam }: AppState): Route => ({
   service: selected,
   tour,
   comparison,
   concept,
+  trip,
   mode,
   grouping,
   exam,
@@ -21,6 +22,12 @@ const routeOf = ({ selected, tour, comparison, concept, mode, grouping, exam }: 
 /** Whether everything the route points at is here. Until then nobody can tell if its ids exist. */
 const canCheck = ({ service, ...layers }: Route, ctx: AppContext, packs: Packs): boolean =>
   missingPacks(neededPacks({ selected: service, ...layers }, ctx), packs).length === 0;
+
+const knownTrip = ({ trip }: Route, { services }: AppContext): Route['trip'] => {
+  if (!trip) return null;
+  const [from, to] = [trip.from, trip.to].map((id) => (id && Object.hasOwn(services, id) ? id : null));
+  return { from, to: to === from ? null : to, way: trip.way };
+};
 
 /** Drops unknown ids so a stale or hand-edited link falls back to the overview. */
 export const sanitizeRoute = (route: Route, ctx: AppContext, packs: Packs): Route => {
@@ -38,6 +45,7 @@ export const sanitizeRoute = (route: Route, ctx: AppContext, packs: Packs): Rout
   return {
     service: route.service && Object.hasOwn(ctx.services, route.service) ? route.service : null,
     ...(checked ? layers : { tour: route.tour, comparison: route.comparison, concept: route.concept }),
+    trip: knownTrip(route, ctx),
     mode: !lostContent && Object.hasOwn(MODES, route.mode) ? route.mode : EMPTY_ROUTE.mode,
     grouping: Object.hasOwn(GROUPINGS, route.grouping) ? route.grouping : EMPTY_ROUTE.grouping,
     exam: ctx.exams.find(({ id }) => id === route.exam)?.id ?? null,

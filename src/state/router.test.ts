@@ -18,6 +18,13 @@ describe('connectRouter', () => {
     expect(window.location.hash).toBe('#service=lambda&exam=saa');
   });
 
+  it('keeps the end of a trip that exists, and drops the one that does not', () => {
+    history.replaceState(null, '', '/#route=lambda.nope&way=3');
+    const store = createStore(baseState());
+    connectRouter(store, ctx);
+    expect(store.get()).toMatchObject({ mode: 'explore', trip: { from: 'lambda', to: null } });
+  });
+
   describe('with a link to content that has not arrived', () => {
     const follow = (hash: string) => {
       history.replaceState(null, '', `/${hash}`);

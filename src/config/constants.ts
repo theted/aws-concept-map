@@ -11,6 +11,8 @@ export const HASH_KEYS = {
   step: 'step',
   comparison: 'compare',
   concept: 'concept',
+  trip: 'route',
+  way: 'way',
   mode: 'view',
   grouping: 'group',
   exam: 'exam',
