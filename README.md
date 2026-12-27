@@ -9,6 +9,9 @@ Live: https://aws-concept-map.sundbergsolutions.se
 ## What you can do
 
 - **Explore.** Hover a tile to see what it connects to. Select it for when to pick it, a concrete example, where it lives, what you manage, which exams name it, key facts and links.
+- **Find a route.** Pick two services, and the map draws how one reaches the other, stop by stop, with other ways to get there. The map can fold to the stops alone, as it does on a phone.
+
+  ![The route from Route 53 to Aurora, drawn through ELB and EC2 inside frames for the Region, the VPC and the Availability Zone, and read out in the side panel](docs/route.png)
 - **Regroup.** The same tiles rearrange to answer different questions:
   | Group by | Shows |
   |----------|-------|
@@ -26,11 +29,11 @@ Live: https://aws-concept-map.sundbergsolutions.se
 
 Also: search (<kbd>/</kbd>), <kbd>Esc</kbd> to go back, <kbd>←</kbd>/<kbd>→</kbd> in stories, light and dark themes, a bottom sheet on small screens, full keyboard access and reduced-motion support.
 
-URLs are shareable: `#service=lambda`, `#tour=data-lake&step=3`, `#compare=caching`, `#concept=rag`, `#view=practice`, each optionally with `&group=scope` and `&exam=saa`.
+URLs are shareable: `#service=lambda`, `#tour=data-lake&step=3`, `#compare=caching`, `#concept=rag`, `#route=route53.dynamodb`, `#view=practice`, each optionally with `&group=scope` and `&exam=saa`.
 
 ### Relationships with meaning
 
-Each of the 453 relationships is directed, typed and reads as a sentence: _"API Gateway **invokes** Lambda"_.
+Each of the 463 relationships is directed, typed and reads as a sentence: _"API Gateway **invokes** Lambda"_.
 
 | Type | Color | Meaning |
 |------|-------|---------|
@@ -54,7 +57,7 @@ npm run build      # type-check and build to dist/
 ## Project structure
 
 ```
-scripts/                    # Icon sprite builder and its service → icon map
+scripts/                    # Icon sprite builder, and json-parts.mjs, which cuts content into what loads when
 src/
 ├── main.ts                 # Wires store, views, router and keyboard shortcuts
 ├── types.ts                # Domain + app state types
@@ -70,21 +73,29 @@ src/
 │   ├── concepts/*.json     # Ideas exams test apart from any one service, one file per theme
 │   ├── questions.json      # Practice scenarios
 │   ├── exams.json          # Descriptions, domains, scoring and services in scope
+│   ├── index.ts, packs/    # What the map opens with, and what comes later
+│   ├── library.ts          # Loads the packs: when a view needs one, else while the page is idle
+│   ├── ways.ts             # Finds the way from one service to another
 │   └── concepts.ts, graph.ts, search.ts, tours.ts
 ├── state/
 │   ├── store.ts            # Tiny observable store
 │   ├── actions.ts          # State transitions (pure patch builders)
-│   ├── derive.ts           # State → map view model (zones, tile states, edges)
+│   ├── derive.ts, scenes.ts  # State → map view model (zones, tile states, edges)
+│   ├── packs.ts, trip.ts   # Which packs a view needs; which route is shown
 │   ├── quiz.ts             # Practice rounds
 │   └── router.ts, url.ts   # URL hash ⇄ state
 ├── views/
 │   ├── map/                # Zones and tiles (DOM), regroup animation, edges (SVG)
-│   ├── panel/              # Explore, concepts, stories, compare, practice and service pages
+│   ├── panel/              # Explore, routes, concepts, stories, compare, practice and service pages
 │   └── header.ts, search.ts, toolbar.ts, legend.ts
 └── styles/                 # Tokens, layout and component CSS (index.css imports all)
 ```
 
 Rendering is plain DOM + SVG, with no framework and no canvas. `derive.ts` computes what the map shows from the store state. Tiles are created once and moved between zones, so regrouping can animate every tile from its old place to its new one.
+
+### What loads when
+
+The map opens with what it draws: names, relationships and exams. Everything else is a separate file that loads when a view asks for it, or in the background once the page is idle: service pages, stories with comparisons and concept cards, practice questions, and the concepts of each theme. The content files are not split by hand. An import such as `services/ai.json?part=tile` gives only that part of each entry, and `scripts/json-parts.mjs` says which fields belong to which part. A new field of a service lands on its page unless you add it to `TILE_FIELDS` there.
 
 ## Editing content
 
