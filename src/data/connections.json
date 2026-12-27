@@ -412,5 +412,12 @@
   { "from": "stepfunctions", "to": "glue", "type": "invoke", "verb": "starts jobs in" },
   { "from": "s3", "to": "eventbridge", "type": "invoke", "verb": "reports new files to" },
   { "from": "codepipeline", "to": "cloudformation", "type": "ops", "verb": "deploys templates with" },
-  { "from": "cloudwatch", "to": "sagemaker", "type": "ops", "verb": "monitors" }
+  { "from": "cloudwatch", "to": "sagemaker", "type": "ops", "verb": "monitors" },
+  { "from": "amazonq", "to": "bedrock", "type": "invoke", "verb": "is built on" },
+  { "from": "kiro", "to": "amazonq", "type": "ops", "verb": "takes over coding help from" },
+  { "from": "mgn", "to": "migrationhub", "type": "data", "verb": "reports progress to" },
+  { "from": "dms", "to": "migrationhub", "type": "data", "verb": "reports status to" },
+  { "from": "devopsagent", "to": "cloudwatch", "type": "data", "verb": "investigates incidents with" },
+  { "from": "cloudwatch", "to": "devopsagent", "type": "invoke", "verb": "alerts" },
+  { "from": "securityagent", "to": "codepipeline", "type": "security", "verb": "reviews code shipped by" }
 ]

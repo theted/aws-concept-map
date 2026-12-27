@@ -121,7 +121,7 @@
 }
 
 .callout--warning {
-    background: color-mix(in srgb, var(--rel-invoke) 16%, var(--surface));
+    background: color-mix(in srgb, var(--warn) 16%, var(--surface));
 }
 
 .callout a {

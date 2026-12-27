@@ -62,7 +62,7 @@
       "Built-in UI for authentication",
       "MFA and password policies"
     ],
-    "extendedDescription": "User Pools are user directories with sign-up, sign-in, account recovery, and MFA. They issue JWT tokens (ID, access, refresh). Triggers (Lambda) customize auth flows. App clients configure which apps can authenticate. Hosted UI provides pre-built auth pages. Identity Pools (Federated Identities) exchange tokens for temporary AWS credentials, enabling direct AWS service access from apps. Identity Pools support User Pool tokens, social providers, SAML, OIDC, and developer-authenticated identities. IAM roles define permissions for authenticated and unauthenticated users. Advanced security detects compromised credentials and suspicious sign-ins. New user pools include 10,000 monthly active users in the free tier.",
+    "extendedDescription": "User Pools are user directories with sign-up, sign-in, account recovery, and MFA. They issue JWT tokens (ID, access, refresh). Triggers (Lambda) customize auth flows. App clients configure which apps can authenticate. Managed login (formerly the hosted UI) provides pre-built sign-in pages. Identity Pools (Federated Identities) exchange tokens for temporary AWS credentials, enabling direct AWS service access from apps. Identity Pools support User Pool tokens, social providers, SAML, OIDC, and developer-authenticated identities. IAM roles define permissions for authenticated and unauthenticated users. Threat protection detects compromised credentials and suspicious sign-ins. New user pools include 10,000 monthly active users in the free tier.",
     "resources": [
       {
         "title": "Cognito Documentation",
@@ -718,6 +718,38 @@
       {
         "title": "Verified Permissions FAQs",
         "url": "https://aws.amazon.com/verified-permissions/faqs/"
+      }
+    ]
+  },
+  "securityagent": {
+    "name": "Security Agent",
+    "fullName": "AWS Security Agent",
+    "tagline": "AI security review",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "An AI agent should review designs and code for security, or run penetration tests on demand.",
+    "summary": "Security Agent checks design documents and code against your security rules, and tests running applications. It is now part of AWS Continuum.",
+    "example": "Before a release, a team lets the agent attack the test site. It reports a login flaw with the steps that reproduce it.",
+    "keyPoints": [
+      "Reviews designs and code against rules you define once",
+      "Builds threat models",
+      "Runs penetration tests on demand",
+      "SOA-C03 names it"
+    ],
+    "extendedDescription": "It covers the time before and during release. Inspector finds known vulnerabilities in packages and images, and GuardDuty watches for attacks as they happen. The agent reasons about your own application: how its parts fit together and how someone could abuse them.",
+    "resources": [
+      {
+        "title": "User guide",
+        "url": "https://docs.aws.amazon.com/securityagent/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Product page",
+        "url": "https://aws.amazon.com/security-agent/"
+      },
+      {
+        "title": "SOA-C03 services in scope",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/soa-03-in-scope-services.html"
       }
     ]
   }

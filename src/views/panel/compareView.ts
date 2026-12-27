@@ -1,17 +1,19 @@
 import type { AppContext } from '../../state/context';
-import type { Comparison } from '../../types';
+import type { AppState, Comparison } from '../../types';
 import { esc } from '../../utils/dom';
 import { card, section, serviceLink, topbar } from './fragments';
+import { mixupsSection } from './mixupsView';
 
 const comparisonCard = ({ id, title, question, services }: Comparison): string =>
   card(`data-comparison="${esc(id)}"`, title, question, services.map(({ service }) => service));
 
-export const compareListView = ({ comparisons }: AppContext): string => `
+export const compareListView = ({ mixups }: AppState, ctx: AppContext): string => `
   <div class="panel-body">
     ${topbar('Compare', 'Close comparisons')}
     <h2 class="panel-title">Tell similar services apart</h2>
     <p class="lead">Exam answers often differ by one detail. Each comparison lists the clues that point to one service.</p>
-    <ul class="card-list card-list--spaced">${comparisons.map(comparisonCard).join('')}</ul>
+    ${mixupsSection(mixups, ctx)}
+    <ul class="card-list card-list--spaced">${ctx.comparisons.map(comparisonCard).join('')}</ul>
   </div>`;
 
 export const comparisonView = ({ title, question, services, clues, takeaway }: Comparison, ctx: AppContext): string => {

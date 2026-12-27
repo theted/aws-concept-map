@@ -37,11 +37,28 @@ export interface Resource {
   url: string;
 }
 
-/** Shown when AWS has limited or ended access to a service, or is replacing an exam. */
+/** Shown when AWS is replacing an exam. */
 export interface Status {
   label: string;
   note: string;
   url: string;
+}
+
+/** AWS closing a service, or a part of one. Dates are ISO days. */
+export interface Notice {
+  /** The part that is closing; absent when it is the whole service */
+  what?: string;
+  /** From this day new customers cannot start */
+  closed?: string;
+  /** On this day AWS ends support */
+  ends?: string;
+  /** What AWS recommends instead, when its notice says */
+  instead?: string;
+  url: string;
+  /** Further AWS pages, where `url` alone does not show the date */
+  sources?: string[];
+  /** When the notice was last compared with AWS */
+  checked: string;
 }
 
 export interface Service {
@@ -54,7 +71,7 @@ export interface Service {
   management: Management;
   /** The situation that calls for this service, in one sentence */
   pickWhen: string;
-  status?: Status;
+  notices?: Notice[];
   summary: string;
   /** One concrete use, with a who and a what */
   example: string;
@@ -133,6 +150,8 @@ export interface Exam {
   domains: { title: string; weight: number; tasks: number }[];
   /** Services the official exam guide names, directly or through a parent service */
   services: string[];
+  /** Closures of things the guide names that have no tile here */
+  notices?: Notice[];
 }
 
 export type QuestionGoal = 'secure' | 'resilient' | 'performance' | 'cost' | 'operations';
@@ -156,6 +175,9 @@ export interface Quiz {
   missed: readonly number[];
 }
 
+/** How often each pair of services was mistaken for one another, keyed `a.b` */
+export type Mixups = Readonly<Record<string, number>>;
+
 export type ThemeName = 'light' | 'dark';
 
 /**
@@ -177,6 +199,8 @@ export interface AppState {
   comparison: string | null;
   concept: string | null;
   quiz: Quiz | null;
+  /** Saved between visits */
+  mixups: Mixups;
   hiddenTypes: readonly RelationType[];
   showAllEdges: boolean;
   /** Small screens: panel opened manually to show the current mode's list */

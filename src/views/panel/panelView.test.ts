@@ -94,15 +94,32 @@ describe('createPanelView', () => {
     const changed = {
       ...ctx,
       exams: ctx.exams.map((exam) => (exam.id === 'saa' ? { ...exam, status } : exam)),
-      services: { ...ctx.services, s3: { ...ctx.services.s3, status } },
+      services: {
+        ...ctx.services,
+        s3: {
+          ...ctx.services.s3,
+          notices: [{ closed: '2026-07-30', instead: 'Something newer', url: status.url, checked: '2026-12-27' }],
+        },
+        ddb: {
+          ...ctx.services.ddb,
+          notices: [{ what: 'Streams', ends: '2027-03-31', url: status.url, checked: '2026-12-27' }],
+        },
+      },
     };
     const view = createPanelView(root, changed, env.callbacks);
     view.render(baseState({ exam: 'saa' }));
     expect(root.querySelector('.callout--warning')?.textContent).toContain('In beta');
     view.render(baseState({ selected: 's3' }));
     expect(root.querySelector<HTMLAnchorElement>('.callout--warning a')?.href).toBe('https://example.com/notice');
+    expect(root.textContent).toContain('Closed to new customers since July 30, 2026');
+    expect(root.textContent).toContain('AWS recommends Something newer');
+    expect(root.textContent).toContain('checked December 27, 2026');
+    view.render(baseState({ selected: 'ddb' }));
+    expect(root.querySelector('.notices')?.textContent).toContain('Streams: ');
     view.render(baseState({ exam: 'clf' }));
     expect(root.querySelector('.callout--warning')).toBeNull();
+    // DynamoDB is not on the CLF list here, so its closure is not listed for that exam.
+    expect(root.querySelector('.closing')).toBeNull();
   });
 
   it('asks, explains and scores questions', () => {
@@ -189,5 +206,41 @@ describe('createPanelView', () => {
     const body = env.root.querySelector('.panel-body');
     env.view.render(baseState({ selected: 'lambda', hovered: 's3', query: 'x' }));
     expect(env.root.querySelector('.panel-body')).toBe(body);
+  });
+
+  describe('keyboard focus', () => {
+    const press = (selector: string) => env.root.querySelector<HTMLElement>(selector)!.focus();
+
+    it('moves to the heading of what was just opened', () => {
+      env.view.render(baseState({ mode: 'stories' }));
+      press('[data-tour="api"]');
+      env.view.render(baseState({ tour: { id: 'api', step: 0 } }));
+      expect(document.activeElement).toBe(env.root.querySelector('.panel-title'));
+    });
+
+    it('stays on the story step that was pressed', () => {
+      env.view.render(baseState({ tour: { id: 'api', step: 0 } }));
+      press('[data-step="2"]');
+      env.view.render(baseState({ tour: { id: 'api', step: 2 } }));
+      expect(document.activeElement).toBe(env.root.querySelector('[data-step="2"]'));
+    });
+
+    it('goes to "Next question" after an answer, and to the next prompt after that', () => {
+      const quiz: Quiz = createQuiz([0, 1]);
+      env.view.render(baseState({ mode: 'practice', quiz }));
+      press('[data-action="reveal"]');
+      env.view.render(baseState({ mode: 'practice', quiz: { ...quiz, picked: '', missed: [0] } }));
+      expect(document.activeElement).toBe(env.root.querySelector('[data-action="next-question"]'));
+      env.view.render(baseState({ mode: 'practice', quiz: { ...quiz, index: 1, missed: [0] } }));
+      expect(document.activeElement).toBe(env.root.querySelector('.quiz-prompt'));
+    });
+
+    it('is left alone when it is outside the panel', () => {
+      const outside = document.body.appendChild(document.createElement('button'));
+      env.view.render(baseState());
+      outside.focus();
+      env.view.render(baseState({ selected: 'lambda' }));
+      expect(document.activeElement).toBe(outside);
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { findComparison } from '../../data/comparisons';
 import { clampStep, findTour } from '../../data/tours';
 import type { AppContext } from '../../state/context';
 import type { AppState, ExamId } from '../../types';
@@ -25,6 +26,7 @@ export interface PanelCallbacks {
   onClose: () => void;
   onConcepts: () => void;
   onPractice: () => void;
+  onForgetMixups: () => void;
   onStartQuiz: () => void;
   onHint: () => void;
   onReveal: () => void;
@@ -46,7 +48,7 @@ export const panelMode = ({ selected, tour, comparison, concept, quiz, mode }: A
 
 /** Identity of what the panel shows; it only re-renders when this changes. */
 const contentKey = (state: AppState): string => {
-  const { selected, tour, comparison, concept, quiz, mode, grouping, exam } = state;
+  const { selected, tour, comparison, concept, quiz, mode, grouping, exam, mixups } = state;
   switch (panelMode(state)) {
     case 'service':
       return `service:${selected}`;
@@ -59,14 +61,14 @@ const contentKey = (state: AppState): string => {
     case 'quiz':
       return `quiz:${quiz?.order.join()}:${quiz?.index}:${quiz?.picked}:${quiz?.hint}`;
     default:
-      return `browse:${mode}:${grouping}:${exam}`;
+      return `browse:${mode}:${grouping}:${exam}:${Object.keys(mixups).join()}`;
   }
 };
 
 const browseView = (state: AppState, ctx: AppContext): string => {
   if (state.mode === 'concepts') return conceptListView(state, ctx);
   if (state.mode === 'stories') return storiesView(ctx);
-  if (state.mode === 'compare') return compareListView(ctx);
+  if (state.mode === 'compare') return compareListView(state, ctx);
   return state.mode === 'practice' ? practiceView(state, ctx) : exploreView(state, ctx);
 };
 
@@ -74,7 +76,7 @@ const contentFor = (state: AppState, ctx: AppContext): string => {
   if (state.selected && ctx.services[state.selected]) return serviceView(state.selected, state, ctx);
   const tour = findTour(ctx.tours, state.tour?.id);
   if (tour && state.tour) return tourView(tour, clampStep(tour, state.tour.step), ctx);
-  const comparison = ctx.comparisons.find(({ id }) => id === state.comparison);
+  const comparison = findComparison(ctx, state.comparison);
   if (comparison) return comparisonView(comparison, ctx);
   const concept = ctx.concepts.find(({ id }) => id === state.concept);
   return concept ? conceptView(concept, state, ctx) : browseView(state, ctx);
@@ -84,6 +86,24 @@ const contentFor = (state: AppState, ctx: AppContext): string => {
 const sameSubject = (a: string, b: string): boolean => {
   const subject = (key: string): string => key.split(':').slice(0, 2).join(':');
   return subject(a) === subject(b) && !a.startsWith('quiz');
+};
+
+/**
+ * Re-rendering drops the control that held focus, which would send a keyboard user back to the top
+ * of the page. Returns where to put them instead: the same control, else what comes next.
+ */
+const focusTarget = (root: HTMLElement, { action, step }: DOMStringMap): HTMLElement => {
+  const selectors = [
+    action && `[data-action="${action}"]:not([disabled])`,
+    step && `[data-step="${step}"]`,
+    '[data-action="next-question"]',
+    '.panel-title, .quiz-prompt',
+  ];
+  const found = selectors.map((selector) => (selector ? root.querySelector<HTMLElement>(selector) : null)).find(Boolean);
+  const target = found ?? root;
+  // Headings take focus only when it is put there.
+  if (!target.matches('button, a, summary')) target.tabIndex = -1;
+  return target;
 };
 
 export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: PanelCallbacks): PanelView => {
@@ -103,6 +123,7 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
     prev: callbacks.onPrev,
     concepts: callbacks.onConcepts,
     practice: callbacks.onPractice,
+    'forget-mixups': callbacks.onForgetMixups,
     'start-quiz': callbacks.onStartQuiz,
     hint: callbacks.onHint,
     reveal: callbacks.onReveal,
@@ -145,13 +166,12 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
     rememberPlace();
     const place = places.get(key);
     const scroll = sameSubject(renderedKey, key) ? root.scrollTop : (place?.scroll ?? 0);
-    // Re-rendering drops the pressed button; keep keyboard users on the same control.
-    const focused = root.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.action : undefined;
+    const focused = root.contains(document.activeElement) ? { ...(document.activeElement as HTMLElement).dataset } : null;
     renderedKey = key;
     root.innerHTML = contentFor(state, ctx);
     place?.open.forEach((id) => root.querySelector(`#${id}`)?.setAttribute('open', ''));
     root.scrollTop = scroll;
-    if (focused) root.querySelector<HTMLElement>(`[data-action="${focused}"]`)?.focus({ preventScroll: true });
+    if (focused) focusTarget(root, focused).focus({ preventScroll: true });
     root.querySelector('.step.is-current')?.scrollIntoView({ block: 'nearest' });
   };
 

@@ -3,8 +3,10 @@ import { CATEGORY_IDS } from '../config/categories';
 import { RELATION_TYPE_IDS } from '../config/relations';
 import { MANAGEMENT, QUESTION_GOALS, SCOPES, TOUR_GOALS } from '../config/facets';
 import { comparisons, concepts, connections, exams, questions, services, tours } from '.';
+import type { Notice } from '../types';
 import { examTask } from './concepts';
 import iconMap from '../../scripts/icon-map.json';
+import noticesData from './notices.json';
 import sprite from '../assets/aws-icons.svg?raw';
 
 /** Guards the content files: the JSON is hand-edited, so these catch typos and dangling ids. */
@@ -173,6 +175,26 @@ describe('exams.json', () => {
     expect(exam.domains.reduce((sum, { weight }) => sum + weight, 0)).toBe(100);
     expect(new Set(exam.services).size).toBe(exam.services.length);
     exam.services.forEach((id) => expect(services[id], `unknown service: ${id}`).toBeDefined());
+  });
+});
+
+describe('notices.json', () => {
+  const notices = [
+    ...Object.entries(noticesData.services),
+    ...Object.entries(noticesData.exams),
+  ].flatMap(([id, list]) => list.map((notice) => [id, notice as Notice] as const));
+
+  it('only names real services and exams', () => {
+    Object.keys(noticesData.services).forEach((id) => expect(services[id], `unknown service: ${id}`).toBeDefined());
+    Object.keys(noticesData.exams).forEach((id) => expect(exams.map((e) => e.id as string)).toContain(id));
+  });
+
+  it.each(notices)('%s has a dated, sourced notice', (_, { closed, ends, url, sources = [], checked }) => {
+    expect(closed ?? ends).toBeDefined();
+    [closed, ends, checked].forEach((day) => day && expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/));
+    expect(checked).toBeDefined();
+    [url, ...sources].forEach((source) => expect(source).toMatch(/^https:\/\/(docs\.)?aws\.amazon\.com\//));
+    if (closed && ends) expect(closed < ends).toBe(true);
   });
 });
 

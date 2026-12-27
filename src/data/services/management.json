@@ -57,7 +57,7 @@
       "Can integrate with CloudWatch",
       "Enabled by default (90 day history)"
     ],
-    "extendedDescription": "CloudTrail events: Management events (control plane operations like creating EC2), Data events (data plane operations like S3 GetObject, Lambda Invoke), and Insights events (unusual API activity). Event History provides 90-day free lookup without creating a trail. Trails deliver events to S3 bucket (and optionally CloudWatch Logs). Organization trails aggregate logs from all accounts. Trails can be single-region or all-regions (recommended). Log file integrity validation ensures logs haven't been tampered with. CloudTrail Lake, for SQL queries over events, is closed to new customers; query the S3 logs with Athena instead. CloudTrail integrates with EventBridge for real-time event processing.",
+    "extendedDescription": "CloudTrail events: Management events (control plane operations like creating EC2), Data events (data plane operations like S3 GetObject, Lambda Invoke), and Insights events (unusual API activity). Event History provides 90-day free lookup without creating a trail. Trails deliver events to S3 bucket (and optionally CloudWatch Logs). Organization trails aggregate logs from all accounts. Trails can be single-region or all-regions (recommended). Log file integrity validation ensures logs haven't been tampered with. CloudTrail Lake, for SQL queries over events, is closed to new customers; AWS points to CloudWatch, and you can still query the S3 logs with Athena. CloudTrail integrates with EventBridge for real-time event processing.",
     "resources": [
       {
         "title": "CloudTrail Documentation",
@@ -285,11 +285,6 @@
     "scope": "regional",
     "management": "serverless",
     "pickWhen": "You already use it. New projects should look at the alternatives that AWS lists.",
-    "status": {
-      "label": "Ending September 30, 2027",
-      "note": "DevOps Guru stopped accepting new customers on October 29, 2026.",
-      "url": "https://docs.aws.amazon.com/devops-guru/latest/userguide/devops-guru-end-of-support.html"
-    },
     "summary": "DevOps Guru learns how your application normally behaves, and warns when something looks wrong. AWS is ending the service.",
     "example": "A database gets slower each day, without passing any limit. DevOps Guru notices that this is not normal, and names the query behind it.",
     "keyPoints": [
@@ -504,6 +499,39 @@
       {
         "title": "ARC FAQs",
         "url": "https://aws.amazon.com/application-recovery-controller/faqs/"
+      }
+    ]
+  },
+  "devopsagent": {
+    "name": "DevOps Agent",
+    "fullName": "AWS Ops Agent, formerly AWS DevOps Agent",
+    "tagline": "AI incident response",
+    "category": "management",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "An AI agent should investigate an incident and say what probably caused it.",
+    "summary": "DevOps Agent investigates incidents by itself, using metrics, logs, code and deployment history. AWS now calls it AWS Ops Agent.",
+    "example": "An alarm fires at night. Before anyone is awake, the agent has matched the errors to a deployment an hour earlier and suggests rolling it back.",
+    "keyPoints": [
+      "Starts investigating when an alert or ticket arrives",
+      "Reads telemetry, code and deployments together",
+      "Suggests a fix, and people decide",
+      "Also reviews code changes for production risk",
+      "SOA-C03 names it as AWS DevOps Agent"
+    ],
+    "extendedDescription": "It works with the observability tools and code repositories you already have, including ones outside AWS. It is not the same as DevOps Guru, which AWS is ending: Guru looked for unusual metrics, while the agent investigates a problem and proposes what to do.",
+    "resources": [
+      {
+        "title": "User guide",
+        "url": "https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent.html"
+      },
+      {
+        "title": "Product page",
+        "url": "https://aws.amazon.com/devops-agent/"
+      },
+      {
+        "title": "SOA-C03 services in scope",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/soa-03-in-scope-services.html"
       }
     ]
   }

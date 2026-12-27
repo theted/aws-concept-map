@@ -1,6 +1,7 @@
 import { MAX_SEARCH_RESULTS } from '../config/constants';
 import type { ServiceMap } from '../types';
 import { closestWithData, esc, qs } from '../utils/dom';
+import { MARK_WORDS, markOf } from '../data/notices';
 import { icon } from './icon';
 
 export interface SearchCallbacks {
@@ -26,10 +27,15 @@ export const createSearchView = (root: HTMLElement, services: ServiceMap, callba
   let isOpen = false;
   let renderedKey = '';
 
-  const optionHtml = (id: string, index: number): string => `
+  const optionHtml = (id: string, index: number): string => {
+    const { name, tagline } = services[id];
+    const mark = markOf(services[id]);
+    const word = mark && MARK_WORDS[mark];
+    return `
     <li role="option" class="result" id="${optionId(id)}" data-result="${esc(id)}" aria-selected="${index === active}">
-      ${icon(id)}<span class="result-name">${esc(services[id].name)}</span><span class="result-tag">${esc(services[id].tagline)}</span>
+      ${icon(id)}<span class="result-name">${esc(name)}</span><span class="result-tag">${esc(tagline)}${word ? `<span class="result-mark">${word}</span>` : ''}</span>
     </li>`;
+  };
 
   const draw = (): void => {
     list.innerHTML = isOpen ? results.map(optionHtml).join('') : '';

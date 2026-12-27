@@ -13,6 +13,7 @@ import resilienceConcepts from './concepts/resilience.json';
 import securityConcepts from './concepts/security.json';
 import connectionsData from './connections.json';
 import examsData from './exams.json';
+import noticesData from './notices.json';
 import questionsData from './questions.json';
 import toursData from './tours.json';
 import ai from './services/ai.json';
@@ -45,8 +46,10 @@ const conceptsByTheme: Record<ConceptTheme, readonly object[]> = {
   genai: genaiConcepts,
 };
 
-// JSON imports widen string unions to `string`; data tests guard the narrower types.
-export const services = {
+const noticesById: Record<string, readonly object[] | undefined> = noticesData.services;
+const examNotices: Record<string, readonly object[] | undefined> = noticesData.exams;
+
+const allServices = {
   ...edge,
   ...networking,
   ...compute,
@@ -61,12 +64,20 @@ export const services = {
   ...devtools,
   ...migration,
   ...enduser,
-} as unknown as ServiceMap;
+};
+
+// JSON imports widen string unions to `string`; data tests guard the narrower types.
+export const services = Object.fromEntries(
+  Object.entries(allServices).map(([id, service]) => [
+    id,
+    noticesById[id] ? { ...service, notices: noticesById[id] } : service,
+  ])
+) as unknown as ServiceMap;
 export const connections = connectionsData as Connection[];
 export const tours = toursData as Tour[];
 export const comparisons = comparisonsData as Comparison[];
 export const concepts = Object.entries(conceptsByTheme).flatMap(([theme, list]) =>
   list.map((concept) => ({ ...concept, theme }) as Concept)
 );
-export const exams = examsData as Exam[];
+export const exams = examsData.map((exam) => ({ ...exam, notices: examNotices[exam.id] })) as unknown as Exam[];
 export const questions = questionsData as Question[];

@@ -149,6 +149,7 @@ export const baseState = (overrides: Partial<AppState> = {}): AppState => ({
   comparison: null,
   concept: null,
   quiz: null,
+  mixups: {},
   hiddenTypes: [],
   showAllEdges: false,
   guideOpen: false,

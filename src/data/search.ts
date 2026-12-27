@@ -2,8 +2,20 @@ import type { Service, ServiceMap } from '../types';
 
 const normalize = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-const haystack = (id: string, { name, fullName, tagline, summary, pickWhen }: Service): string =>
-  normalize([id, name, fullName, tagline, summary, pickWhen].join(' '));
+const haystack = (id: string, { name, fullName, tagline, summary, pickWhen, notices = [] }: Service): string =>
+  normalize([id, name, fullName, tagline, summary, pickWhen, ...notices.map(({ what }) => what ?? '')].join(' '));
+
+/**
+ * The exam notes mention many features (Parameter Store, Guardrails) that are no tile of their own.
+ * They are long and name other services, so only the exact phrase counts there, from the start of
+ * a word, and never for a query that is simply the name of a service.
+ */
+const MIN_PHRASE_LENGTH = 3;
+/** Below every match in the names and summaries. */
+const NOTES_RANK = 5;
+
+const notes = ({ keyPoints, extendedDescription }: Service): string =>
+  ` ${normalize([...keyPoints, extendedDescription].join(' . '))}`;
 
 /** Name matches rank above matches in the full name or tagline, and those above body text. */
 const score = (id: string, service: Service, needle: string): number => {
@@ -23,11 +35,15 @@ export const searchServices = (services: ServiceMap, query: string): string[] =>
   if (!needle) return [];
   const words = needle.split(' ');
 
+  const isName = Object.entries(services).some(([id, { name }]) => id === needle || normalize(name) === needle);
+  const searchNotes = !isName && needle.length >= MIN_PHRASE_LENGTH;
+
   return Object.entries(services)
-    .filter(([id, service]) => {
+    .flatMap(([id, service]) => {
       const text = haystack(id, service);
-      return words.every((word) => text.includes(word));
+      if (words.every((word) => text.includes(word))) return [{ id, rank: score(id, service, needle) }];
+      return searchNotes && notes(service).includes(` ${needle}`) ? [{ id, rank: NOTES_RANK }] : [];
     })
-    .sort(([idA, a], [idB, b]) => score(idA, a, needle) - score(idB, b, needle))
-    .map(([id]) => id);
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ id }) => id);
 };

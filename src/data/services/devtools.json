@@ -250,11 +250,6 @@
     "scope": "regional",
     "management": "serverless",
     "pickWhen": "A running application uses too much CPU, and you want to know which lines cause it.",
-    "status": {
-      "label": "Partly closed",
-      "note": "CodeGuru Reviewer takes no new repositories since November 7, 2025. CodeGuru Profiler is a separate part.",
-      "url": "https://docs.aws.amazon.com/codeguru/latest/reviewer-ug/codeguru-reviewer-availability-change.html"
-    },
     "summary": "CodeGuru Profiler shows where a running application spends its time. CodeGuru Reviewer checks code, but takes no new repositories.",
     "example": "A service needs 12 servers. Profiler shows that a third of the CPU time goes to writing logs. After a small change, 8 are enough.",
     "keyPoints": [

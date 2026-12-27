@@ -299,7 +299,7 @@
       "Route tables control traffic flow",
       "Reduces complex VPC peering meshes"
     ],
-    "extendedDescription": "Transit Gateway solves the N×(N-1)/2 VPC peering problem by providing a central hub. Attachments connect VPCs, VPN connections, Direct Connect gateways, and other Transit Gateways. Route tables (multiple per TGW) determine how traffic flows between attachments - enabling network segmentation (production vs development). Inter-region peering connects Transit Gateways across regions for global networks. Multicast support enables one-to-many communication. Network Manager provides a global view of your network across regions and on-premises. Transit Gateway Connect enables SD-WAN integration with GRE and BGP. Bandwidth: 50 Gbps per VPC attachment, supports ECMP for higher throughput to VPN/Direct Connect. Common patterns: shared services VPC, centralized egress, network segmentation.",
+    "extendedDescription": "Transit Gateway solves the N×(N-1)/2 VPC peering problem by providing a central hub. Attachments connect VPCs, VPN connections, Direct Connect gateways, and other Transit Gateways. Route tables (multiple per TGW) determine how traffic flows between attachments - enabling network segmentation (production vs development). Inter-region peering connects Transit Gateways across regions for global networks. Multicast support enables one-to-many communication. Network Manager provides a global view of your network across regions and on-premises. Transit Gateway Connect enables SD-WAN integration with GRE and BGP. Bandwidth: up to 100 Gbps per VPC attachment per Availability Zone; ECMP adds up the throughput of several VPN tunnels. Common patterns: shared services VPC, centralized egress, network segmentation.",
     "resources": [
       {
         "title": "Transit Gateway Documentation",
@@ -341,7 +341,7 @@
       "Can be used as backup for Direct Connect",
       "Pay per VPN connection hour"
     ],
-    "extendedDescription": "Site-to-Site VPN: Virtual Private Gateway (VGW) on AWS side, Customer Gateway (CGW) representing your device. Each VPN connection has two tunnels to different AZs for redundancy. Supports static routing or dynamic (BGP). Accelerated VPN uses AWS Global Accelerator for improved performance. AWS VPN CloudHub connects multiple sites in hub-and-spoke model. For individual remote users, see Client VPN. VPN connections can be terminated on Transit Gateway for multi-VPC access. Bandwidth: up to 1.25 Gbps per tunnel. Common pattern: Direct Connect primary, VPN backup.",
+    "extendedDescription": "Site-to-Site VPN: Virtual Private Gateway (VGW) on AWS side, Customer Gateway (CGW) representing your device. Each VPN connection has two tunnels to different AZs for redundancy. Supports static routing or dynamic (BGP). Accelerated VPN uses AWS Global Accelerator for improved performance. AWS VPN CloudHub connects multiple sites in hub-and-spoke model. For individual remote users, see Client VPN. VPN connections can be terminated on Transit Gateway for multi-VPC access. Bandwidth: up to 1.25 Gbps per tunnel. Connections on Transit Gateway or Cloud WAN can also use large tunnels of up to 5 Gbps, which a virtual private gateway cannot. Common pattern: Direct Connect primary, VPN backup.",
     "resources": [
       {
         "title": "Site-to-Site VPN Documentation",
@@ -546,7 +546,7 @@
       "IAM-based auth policies on each service",
       "No peering or Transit Gateway needed between the VPCs"
     ],
-    "extendedDescription": "You register services, group them in a service network, then associate the VPCs that need access. Clients call a DNS name and Lattice handles discovery, routing, TLS and authorization. It works with overlapping IP ranges because it routes at the application layer. It fits service-mesh requirements in exam questions, now that App Mesh is being retired.",
+    "extendedDescription": "You register services, group them in a service network, then associate the VPCs that need access. Clients call a DNS name and Lattice handles discovery, routing, TLS and authorization. It works with overlapping IP ranges because it routes at the application layer. It fits service-mesh requirements in exam questions, now that App Mesh is gone: it was shut down on September 30, 2026.",
     "resources": [
       {
         "title": "What is VPC Lattice?",

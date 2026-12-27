@@ -29,4 +29,16 @@ describe('searchServices', () => {
   it('ignores punctuation', () => {
     expect(searchServices(fixtureServices, 'api-gateway')).toEqual(['apigw']);
   });
+
+  it('finds a feature that only the exam notes mention, after any name matches', () => {
+    expect(searchServices(fixtureServices, 'deep dive')).toHaveLength(Object.keys(fixtureServices).length);
+    expect(searchServices(fixtureServices, 'lambda dive')).toEqual([]);
+    expect(searchServices(fixtureServices, 's3 point')).toEqual(['s3']);
+  });
+
+  it('keeps a search for a service by name to that service, not every page mentioning it', () => {
+    const mentions = { ...fixtureServices, iam: { ...fixtureServices.iam, keyPoints: ['Grants Lambda a role'] } };
+    expect(searchServices(mentions, 'lambda')).toEqual(['lambda']);
+    expect(searchServices(mentions, 'grants lambda')).toEqual(['iam']);
+  });
 });
