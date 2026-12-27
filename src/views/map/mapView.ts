@@ -16,6 +16,8 @@ export interface MapView {
   render: (model: MapViewModel) => void;
   reveal: (id: string, block: ScrollLogicalPosition) => void;
   relayout: () => void;
+  /** Moves keyboard focus to a tile, without scrolling to it */
+  focus: (id: string) => void;
 }
 
 const applyStatus = (tile: HTMLElement, status: TileStatus): void => {
@@ -86,5 +88,7 @@ export const createMapView = (root: HTMLElement, ctx: AppContext, callbacks: Map
   const reveal = (id: string, block: ScrollLogicalPosition): void =>
     tiles.get(id)?.scrollIntoView({ block, inline: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 
-  return { render, reveal, relayout: edges.relayout };
+  const focus = (id: string): void => tiles.get(id)?.focus({ preventScroll: true });
+
+  return { render, reveal, relayout: edges.relayout, focus };
 };

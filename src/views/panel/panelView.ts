@@ -86,6 +86,24 @@ const sameSubject = (a: string, b: string): boolean => {
   return subject(a) === subject(b) && !a.startsWith('quiz');
 };
 
+/**
+ * Re-rendering drops the control that held focus, which would send a keyboard user back to the top
+ * of the page. Returns where to put them instead: the same control, else what comes next.
+ */
+const focusTarget = (root: HTMLElement, { action, step }: DOMStringMap): HTMLElement => {
+  const selectors = [
+    action && `[data-action="${action}"]:not([disabled])`,
+    step && `[data-step="${step}"]`,
+    '[data-action="next-question"]',
+    '.panel-title, .quiz-prompt',
+  ];
+  const found = selectors.map((selector) => (selector ? root.querySelector<HTMLElement>(selector) : null)).find(Boolean);
+  const target = found ?? root;
+  // Headings take focus only when it is put there.
+  if (!target.matches('button, a, summary')) target.tabIndex = -1;
+  return target;
+};
+
 export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: PanelCallbacks): PanelView => {
   let renderedKey = '';
   /** Where the reader was on each start page, so "back" returns to the same place in a long list. */
@@ -145,13 +163,12 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
     rememberPlace();
     const place = places.get(key);
     const scroll = sameSubject(renderedKey, key) ? root.scrollTop : (place?.scroll ?? 0);
-    // Re-rendering drops the pressed button; keep keyboard users on the same control.
-    const focused = root.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.action : undefined;
+    const focused = root.contains(document.activeElement) ? { ...(document.activeElement as HTMLElement).dataset } : null;
     renderedKey = key;
     root.innerHTML = contentFor(state, ctx);
     place?.open.forEach((id) => root.querySelector(`#${id}`)?.setAttribute('open', ''));
     root.scrollTop = scroll;
-    if (focused) root.querySelector<HTMLElement>(`[data-action="${focused}"]`)?.focus({ preventScroll: true });
+    if (focused) focusTarget(root, focused).focus({ preventScroll: true });
     root.querySelector('.step.is-current')?.scrollIntoView({ block: 'nearest' });
   };
 

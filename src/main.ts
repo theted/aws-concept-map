@@ -75,7 +75,11 @@ const switchMode = (mode: Mode): void => {
 
 const search = createSearchView(qs(document, '.search'), ctx.services, {
   onQuery: (query) => store.set({ query }),
-  onPick: (id) => store.set({ ...actions.selectService(id), query: '' }),
+  onPick: (id) => {
+    store.set({ ...actions.selectService(id), query: '' });
+    // The search field gives up focus, so hand it to the tile that was asked for.
+    map.focus(id);
+  },
 });
 
 const header = createHeaderView(qs(document, '.app-header'), {

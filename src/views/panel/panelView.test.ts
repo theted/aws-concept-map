@@ -207,4 +207,40 @@ describe('createPanelView', () => {
     env.view.render(baseState({ selected: 'lambda', hovered: 's3', query: 'x' }));
     expect(env.root.querySelector('.panel-body')).toBe(body);
   });
+
+  describe('keyboard focus', () => {
+    const press = (selector: string) => env.root.querySelector<HTMLElement>(selector)!.focus();
+
+    it('moves to the heading of what was just opened', () => {
+      env.view.render(baseState({ mode: 'stories' }));
+      press('[data-tour="api"]');
+      env.view.render(baseState({ tour: { id: 'api', step: 0 } }));
+      expect(document.activeElement).toBe(env.root.querySelector('.panel-title'));
+    });
+
+    it('stays on the story step that was pressed', () => {
+      env.view.render(baseState({ tour: { id: 'api', step: 0 } }));
+      press('[data-step="2"]');
+      env.view.render(baseState({ tour: { id: 'api', step: 2 } }));
+      expect(document.activeElement).toBe(env.root.querySelector('[data-step="2"]'));
+    });
+
+    it('goes to "Next question" after an answer, and to the next prompt after that', () => {
+      const quiz: Quiz = createQuiz([0, 1]);
+      env.view.render(baseState({ mode: 'practice', quiz }));
+      press('[data-action="reveal"]');
+      env.view.render(baseState({ mode: 'practice', quiz: { ...quiz, picked: '', missed: [0] } }));
+      expect(document.activeElement).toBe(env.root.querySelector('[data-action="next-question"]'));
+      env.view.render(baseState({ mode: 'practice', quiz: { ...quiz, index: 1, missed: [0] } }));
+      expect(document.activeElement).toBe(env.root.querySelector('.quiz-prompt'));
+    });
+
+    it('is left alone when it is outside the panel', () => {
+      const outside = document.body.appendChild(document.createElement('button'));
+      env.view.render(baseState());
+      outside.focus();
+      env.view.render(baseState({ selected: 'lambda' }));
+      expect(document.activeElement).toBe(outside);
+    });
+  });
 });
