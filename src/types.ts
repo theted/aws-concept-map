@@ -55,6 +55,8 @@ export interface Notice {
   /** What AWS recommends instead, when its notice says */
   instead?: string;
   url: string;
+  /** Further AWS pages, where `url` alone does not show the date */
+  sources?: string[];
   /** When the notice was last compared with AWS */
   checked: string;
 }

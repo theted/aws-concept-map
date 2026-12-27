@@ -6,14 +6,21 @@ import { section, serviceLink } from './fragments';
 
 /** Everything the panel says about services and features that AWS is closing. */
 
-const sourceLine = ({ url, checked }: Notice): string =>
-  `<span class="notice-source"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">AWS notice</a>,
+const sourceLink = (url: string, label: string): string =>
+  `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+
+const sourceLine = ({ url, sources = [], checked }: Notice): string => {
+  const extra = sources.map((source) =>
+    sourceLink(source, source.includes('/whats-new/') ? 'AWS announcement' : 'AWS page')
+  );
+  return `<span class="notice-source">${[sourceLink(url, 'AWS notice'), ...extra].join(', ')},
     checked ${esc(formatDay(checked))}</span>`;
+};
 
 const insteadLine = ({ instead }: Notice): string =>
-  `<span>${instead ? `AWS recommends ${esc(instead)}.` : 'The AWS notice names no replacement.'}</span>`;
+  `<span>${instead ? `AWS recommends ${esc(instead)}.` : 'See the AWS notice for options.'}</span>`;
 
-const noticeBody = (notice: Notice): string => `
+export const noticeBody = (notice: Notice): string => `
   <strong>${notice.what ? `${esc(notice.what)}: ` : ''}${esc(noticeLabel(notice))}.</strong>
   ${insteadLine(notice)} ${sourceLine(notice)}`;
 

@@ -89,7 +89,7 @@
       "Stores video for as long as you set",
       "Live view and playback in a browser",
       "WebRTC for two-way calls with little delay",
-      "Rekognition Video can read a stream directly"
+      "Rekognition Video can read a stream directly, though new customers cannot start on streaming video analysis since April 30, 2026"
     ],
     "extendedDescription": "Do not confuse it with Kinesis Data Streams, which carries small records such as clicks. A device sends video with an SDK, and programs read it live or later. Typical uses are doorbells, baby monitors, traffic cameras and checks on a production line. For films and shows for a large audience, exam answers point to CloudFront and the media services instead.",
     "resources": [

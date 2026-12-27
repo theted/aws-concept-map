@@ -120,7 +120,7 @@ Then give it an icon in `scripts/icon-map.json`, rebuild the sprite (commands ar
 ]
 ```
 
-Leave out `what` when the whole service is closing. `closed` is the day new customers are turned away and `ends` the day AWS ends support; give at least one. Labels follow from the dates. `exams` in the same file holds closures of things a guide names that have no tile. Compare against the [AWS service lifecycle pages](https://docs.aws.amazon.com/general/latest/gr/service-lifecycle.html).
+Leave out `what` when the whole service is closing. Add `sources` (a list of AWS URLs) when `url` alone does not show the date. `closed` is the day new customers are turned away and `ends` the day AWS ends support; give at least one. Labels follow from the dates. `exams` in the same file holds closures of things a guide names that have no tile. Compare against the [AWS service lifecycle pages](https://docs.aws.amazon.com/general/latest/gr/service-lifecycle.html).
 
 **Add a relationship** to `src/data/connections.json`. It must read as `<from> <verb> <to>`:
 

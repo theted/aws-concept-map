@@ -189,11 +189,11 @@ describe('notices.json', () => {
     Object.keys(noticesData.exams).forEach((id) => expect(exams.map((e) => e.id as string)).toContain(id));
   });
 
-  it.each(notices)('%s has a dated, sourced notice', (_, { closed, ends, url, checked }) => {
+  it.each(notices)('%s has a dated, sourced notice', (_, { closed, ends, url, sources = [], checked }) => {
     expect(closed ?? ends).toBeDefined();
     [closed, ends, checked].forEach((day) => day && expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/));
     expect(checked).toBeDefined();
-    expect(url).toMatch(/^https:\/\/(docs\.)?aws\.amazon\.com\//);
+    [url, ...sources].forEach((source) => expect(source).toMatch(/^https:\/\/(docs\.)?aws\.amazon\.com\//));
     if (closed && ends) expect(closed < ends).toBe(true);
   });
 });
