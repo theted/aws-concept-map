@@ -43,11 +43,19 @@ const routePatch = ({ service, ...rest }: Route): Partial<AppState> => ({
 
 const urlFor = (route: Route): string => `${window.location.pathname}${window.location.search}${toHash(route)}`;
 
+/** `#map-root` and the like point at an element, not at a view: every route has a `key=value`. */
+const isPageAnchor = (hash: string): boolean => hash.length > 1 && !hash.includes('=');
+
 /** Two-way sync between the store and `location.hash`, with Back/Forward support. */
 export const connectRouter = (store: Store<AppState>, ctx: AppContext): void => {
   let syncingFromUrl = false;
 
   const applyUrl = (): void => {
+    // Following "Skip to map" must not reset the view; put its address back instead.
+    if (isPageAnchor(window.location.hash)) {
+      history.replaceState(null, '', urlFor(routeOf(store.get())));
+      return;
+    }
     syncingFromUrl = true;
     const route = sanitizeRoute(parseHash(window.location.hash), ctx);
     // As in `setExam`: a quiz does not survive a change of exam.
