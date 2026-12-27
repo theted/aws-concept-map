@@ -451,5 +451,15 @@
   { "from": "adot", "to": "cloudwatch", "type": "data", "verb": "sends metrics to" },
   { "from": "adot", "to": "prometheus", "type": "data", "verb": "sends metrics to" },
   { "from": "adot", "to": "lambda", "type": "ops", "verb": "collects traces from" },
-  { "from": "adot", "to": "ecs", "type": "ops", "verb": "collects traces and metrics from" }
+  { "from": "adot", "to": "ecs", "type": "ops", "verb": "collects traces and metrics from" },
+  { "from": "ec2", "to": "rds", "type": "data", "verb": "runs SQL queries on" },
+  { "from": "ec2", "to": "aurora", "type": "data", "verb": "runs SQL queries on" },
+  { "from": "ec2", "to": "s3", "type": "data", "verb": "reads and writes objects in" },
+  { "from": "sqs", "to": "ec2", "type": "invoke", "verb": "hands messages to workers on" },
+  { "from": "lambda", "to": "s3", "type": "data", "verb": "saves files to" },
+  { "from": "lambda", "to": "sqs", "type": "invoke", "verb": "can send failed events to" },
+  { "from": "ecs", "to": "secretsmanager", "type": "security", "verb": "fetches passwords from" },
+  { "from": "eks", "to": "secretsmanager", "type": "security", "verb": "mounts secrets from" },
+  { "from": "apigateway", "to": "sqs", "type": "invoke", "verb": "can put requests straight into" },
+  { "from": "ec2", "to": "dynamodb", "type": "data", "verb": "reads and writes items in" }
 ]
