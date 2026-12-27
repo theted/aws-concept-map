@@ -102,8 +102,8 @@
     }
 }
 
-/* Vertical space is precious here; let the controls scroll away with the map. */
-@media (max-width: 679px) {
+/* Vertical space is precious here (and on a phone on its side); let the controls scroll away with the map. */
+@media (max-width: 679px), (max-height: 560px) {
     .map-toolbar,
     .legend-bar {
         position: static;
