@@ -37,11 +37,26 @@ export interface Resource {
   url: string;
 }
 
-/** Shown when AWS has limited or ended access to a service, or is replacing an exam. */
+/** Shown when AWS is replacing an exam. */
 export interface Status {
   label: string;
   note: string;
   url: string;
+}
+
+/** AWS closing a service, or a part of one. Dates are ISO days. */
+export interface Notice {
+  /** The part that is closing; absent when it is the whole service */
+  what?: string;
+  /** From this day new customers cannot start */
+  closed?: string;
+  /** On this day AWS ends support */
+  ends?: string;
+  /** What AWS recommends instead, when its notice says */
+  instead?: string;
+  url: string;
+  /** When the notice was last compared with AWS */
+  checked: string;
 }
 
 export interface Service {
@@ -54,7 +69,7 @@ export interface Service {
   management: Management;
   /** The situation that calls for this service, in one sentence */
   pickWhen: string;
-  status?: Status;
+  notices?: Notice[];
   summary: string;
   /** One concrete use, with a who and a what */
   example: string;
@@ -133,6 +148,8 @@ export interface Exam {
   domains: { title: string; weight: number; tasks: number }[];
   /** Services the official exam guide names, directly or through a parent service */
   services: string[];
+  /** Closures of things the guide names that have no tile here */
+  notices?: Notice[];
 }
 
 export type QuestionGoal = 'secure' | 'resilient' | 'performance' | 'cost' | 'operations';

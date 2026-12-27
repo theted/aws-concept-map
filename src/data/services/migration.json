@@ -7,11 +7,6 @@
     "scope": "hybrid",
     "management": "control",
     "pickWhen": "You already use it. New projects should look at AWS Transform.",
-    "status": {
-      "label": "Ending March 31, 2027",
-      "note": "New customers have not been accepted since November 7, 2025. AWS suggests AWS Transform instead.",
-      "url": "https://docs.aws.amazon.com/migrationhub/latest/ug/migrationhub-availability-change.html"
-    },
     "summary": "Application Discovery Service collects facts about servers in your data center, to plan a migration. AWS is ending the service.",
     "example": "A company thinks it has 300 servers. After two weeks the list says 412, and shows that the payroll server depends on an old PC.",
     "keyPoints": [
@@ -87,11 +82,6 @@
     "scope": "hybrid",
     "management": "managed",
     "pickWhen": "You already use it. New projects should look at DataSync or Data Transfer Terminal.",
-    "status": {
-      "label": "Closed to new customers",
-      "note": "Snowball Edge stopped accepting new customers on November 7, 2025. AWS suggests DataSync for online transfers, Data Transfer Terminal for in-person uploads and Outposts for edge computing.",
-      "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"
-    },
     "summary": "The Snow Family moves large data sets into AWS on physical devices. It is now limited to existing customers.",
     "example": "A research ship collects 150 TB and has almost no internet. Its team copies the data to a Snowball device and ships it from the harbor.",
     "keyPoints": [
@@ -312,6 +302,38 @@
       {
         "title": "Snowball Edge availability",
         "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"
+      }
+    ]
+  },
+  "migrationhub": {
+    "name": "Migration Hub",
+    "fullName": "AWS Migration Hub",
+    "tagline": "Tracks migrations",
+    "category": "migration",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "An exam question asks for one place to follow the progress of many migrations.",
+    "summary": "Migration Hub shows the progress of a migration across several tools. AWS is ending the service.",
+    "example": "A company moves 200 servers. One page shows which are still waiting, which are replicating and which have moved.",
+    "keyPoints": [
+      "One view of progress across MGN and DMS",
+      "Groups servers into applications",
+      "CLF-C02 still lists it",
+      "AWS Transform now does this work"
+    ],
+    "extendedDescription": "Migration Hub never moved anything itself. It collected status from the tools that did, and used what Application Discovery Service had found. Know the role it played, and that AWS Transform is where new migrations start.",
+    "resources": [
+      {
+        "title": "User guide",
+        "url": "https://docs.aws.amazon.com/migrationhub/latest/ug/whatishub.html"
+      },
+      {
+        "title": "Availability change",
+        "url": "https://docs.aws.amazon.com/migrationhub/latest/ug/migrationhub-availability-change.html"
+      },
+      {
+        "title": "AWS Transform",
+        "url": "https://aws.amazon.com/transform/"
       }
     ]
   }

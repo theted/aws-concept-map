@@ -151,7 +151,7 @@
       "Runs in VPC with Security Groups",
       "Multi-AZ with automatic failover (Valkey and Redis OSS)"
     ],
-    "extendedDescription": "Valkey, the open-source successor to Redis OSS, is the default choice for new caches. Compared with Memcached, Valkey and Redis OSS support complex data types (lists, sets, sorted sets, hashes), persistence, replication, clustering, Lua scripting, and pub/sub. Memcached is simpler, multi-threaded, good for simple caching. For Valkey and Redis OSS: cluster mode disabled (single shard, up to 5 read replicas) or cluster mode enabled (up to 500 shards, automatic partitioning). Global Datastore enables cross-region replication. Multi-AZ with automatic failover for high availability. Backup and restore to S3. Encryption at rest and in transit. IAM authentication (Redis 6.0+). ElastiCache Serverless provides auto-scaling without capacity planning. Common patterns: database caching, session store, leaderboards, real-time analytics.",
+    "extendedDescription": "Valkey, the open-source successor to Redis OSS, is the default choice for new caches. Compared with Memcached, Valkey and Redis OSS support complex data types (lists, sets, sorted sets, hashes), persistence, replication, clustering, Lua scripting, and pub/sub. Memcached is simpler, multi-threaded, good for simple caching. For Valkey and Redis OSS: cluster mode disabled (single shard, up to 5 read replicas) or cluster mode enabled (up to 500 shards, automatic partitioning). Global Datastore enables cross-region replication. Multi-AZ with automatic failover for high availability. Backup and restore to S3. Encryption at rest and in transit. IAM authentication (Valkey 7.2+ and Redis OSS 7.0+). ElastiCache Serverless provides auto-scaling without capacity planning. Common patterns: database caching, session store, leaderboards, real-time analytics.",
     "resources": [
       {
         "title": "ElastiCache Documentation",
@@ -312,11 +312,6 @@
     "scope": "vpc",
     "management": "managed",
     "pickWhen": "Data arrives constantly and is queried by time.",
-    "status": {
-      "label": "Partly closed",
-      "note": "Timestream for LiveAnalytics is closed to new customers. Timestream for InfluxDB is available.",
-      "url": "https://docs.aws.amazon.com/timestream/latest/developerguide/what-is-timestream.html"
-    },
     "summary": "Timestream is a managed time-series database for metrics, sensor readings and events ordered by time.",
     "example": "A wind farm stores the speed of each turbine every second. Timestream averages the last hour quickly, and drops raw values after a year.",
     "keyPoints": [

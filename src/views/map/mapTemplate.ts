@@ -3,6 +3,7 @@ import type { Grouping, ZoneMeta } from '../../config/groupings';
 import { RELATION_TYPE_IDS } from '../../config/relations';
 import type { CategoryId, ServiceMap } from '../../types';
 import { esc } from '../../utils/dom';
+import { MARK_WORDS, markOf, noticeLabel, wholeNotice } from '../../data/notices';
 import { icon } from '../icon';
 
 const ARROW_KINDS = [...RELATION_TYPE_IDS, 'tour'];
@@ -18,17 +19,22 @@ const markerDefs = (): string =>
 
 /** Tiles are created once and moved between zones, so a regrouping can animate them. */
 export const tileHtml = (id: string, services: ServiceMap): string => {
-  const { name, fullName, tagline, category } = services[id];
+  const service = services[id];
+  const { name, fullName, tagline, category } = service;
+  const mark = markOf(service);
+  const whole = wholeNotice(service);
+  const warning = whole ? `. ${noticeLabel(whole)}` : mark ? '. Some parts are closed or ending' : '';
   return `
     <li class="tile-slot" style="--cat: var(--cat-${category})">
-      <button type="button" class="tile" data-id="${esc(id)}" aria-pressed="false"
-        aria-label="${esc(`${name}: ${tagline}`)}" title="${esc(fullName)}">
+      <button type="button" class="tile" data-id="${esc(id)}" aria-pressed="false" ${mark ? `data-mark="${mark}"` : ''}
+        aria-label="${esc(`${name}: ${tagline}${warning}`)}" title="${esc(`${fullName}${warning}`)}">
         ${icon(id, 'tile-icon')}
         <span class="tile-text">
           <span class="tile-name">${esc(name)}</span>
           <span class="tile-tag">${esc(tagline)}</span>
         </span>
         <span class="tile-step" aria-hidden="true"></span>
+        ${mark ? `<span class="tile-mark" aria-hidden="true">${MARK_WORDS[mark]}</span>` : ''}
       </button>
     </li>`;
 };

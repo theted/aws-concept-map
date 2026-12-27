@@ -1,0 +1,378 @@
+{
+  "services": {
+    "kendra": [
+      {
+        "closed": "2026-07-30",
+        "instead": "Amazon Bedrock Knowledge Bases",
+        "url": "https://docs.aws.amazon.com/kendra/latest/dg/kendra-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "dataexchange": [
+      {
+        "closed": "2027-01-15",
+        "ends": "2028-02-28",
+        "instead": "Data as a Service on AWS Marketplace",
+        "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/data-exchange-end-of-support.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "devopsguru": [
+      {
+        "closed": "2026-10-29",
+        "ends": "2027-09-30",
+        "instead": "Amazon CloudWatch for anomaly alarms, and AWS DevOps Agent to investigate incidents",
+        "url": "https://docs.aws.amazon.com/devops-guru/latest/userguide/devops-guru-end-of-support.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "discovery": [
+      {
+        "closed": "2025-11-07",
+        "ends": "2027-03-31",
+        "instead": "AWS Transform",
+        "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/application-discovery-service-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "migrationhub": [
+      {
+        "closed": "2025-11-07",
+        "ends": "2027-03-31",
+        "instead": "AWS Transform",
+        "url": "https://docs.aws.amazon.com/migrationhub/latest/ug/migrationhub-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "snowfamily": [
+      {
+        "closed": "2025-11-07",
+        "instead": "AWS DataSync online, AWS Data Transfer Terminal in person, AWS Outposts at the edge",
+        "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "bedrock": [
+      {
+        "what": "Bedrock Agents Classic",
+        "closed": "2026-07-30",
+        "instead": "Amazon Bedrock AgentCore",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-classic-maintenance-mode.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "sagemaker": [
+      {
+        "what": "Clarify",
+        "closed": "2026-07-30",
+        "instead": "open-source bias metrics and SHAP, MLflow, Amazon CloudWatch and Bedrock Evaluations",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-availability-change.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "Model Monitor",
+        "closed": "2026-07-30",
+        "instead": "AWS’s open-source monitoring solutions with CloudWatch and Amazon Quick",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "Ground Truth",
+        "closed": "2026-07-30",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/sms.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "Augmented AI (A2I)",
+        "closed": "2026-07-30",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/a2i-use-augmented-ai-a2i-human-review-loops.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "Debugger",
+        "closed": "2026-07-30",
+        "instead": "SageMaker AI with MLflow, TensorBoard and CloudWatch",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/debugger-availability-change.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "Role Manager",
+        "closed": "2026-07-30",
+        "instead": "IAM roles, IAM Identity Center and infrastructure as code",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/role-manager-availability-change.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "Studio Lab",
+        "closed": "2026-07-30",
+        "instead": "Amazon SageMaker Studio",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/studio-lab-availability-change.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "Profiler",
+        "ends": "2027-06-30",
+        "instead": "PyTorch or TensorFlow profilers with TensorBoard, and CloudWatch",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/profiler-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "comprehend": [
+      {
+        "what": "Topic modeling, event detection and prompt safety classification",
+        "closed": "2026-04-30",
+        "instead": "Amazon Bedrock models for topics and events, Bedrock Guardrails for prompt safety",
+        "url": "https://docs.aws.amazon.com/comprehend/latest/dg/comprehend-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "rekognition": [
+      {
+        "what": "Streaming video events and batch content moderation",
+        "closed": "2026-04-30",
+        "url": "https://docs.aws.amazon.com/general/latest/gr/maintenance_services.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "amazonq": [
+      {
+        "what": "Amazon Q Business",
+        "closed": "2026-07-30",
+        "instead": "Amazon Quick",
+        "url": "https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/qbusiness-availability-change.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "Amazon Q Developer IDE plugins and paid subscriptions",
+        "closed": "2026-05-15",
+        "ends": "2027-04-30",
+        "instead": "Kiro",
+        "url": "https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/",
+        "checked": "2026-12-27"
+      }
+    ],
+    "codeguru": [
+      {
+        "what": "CodeGuru Reviewer",
+        "closed": "2025-11-07",
+        "instead": "Amazon Inspector for security checks of code",
+        "url": "https://docs.aws.amazon.com/codeguru/latest/reviewer-ug/codeguru-reviewer-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "timestream": [
+      {
+        "what": "Timestream for LiveAnalytics",
+        "closed": "2025-06-20",
+        "instead": "Amazon Timestream for InfluxDB",
+        "url": "https://docs.aws.amazon.com/timestream/latest/developerguide/timestream-for-influxdb.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "glue": [
+      {
+        "what": "Glue for Ray",
+        "closed": "2026-04-30",
+        "instead": "Amazon EKS with KubeRay",
+        "url": "https://docs.aws.amazon.com/glue/latest/dg/awsglue-ray-jobs-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "cloudtrail": [
+      {
+        "what": "CloudTrail Lake",
+        "closed": "2026-05-31",
+        "instead": "Amazon CloudWatch",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake-service-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "sns": [
+      {
+        "what": "Message data protection",
+        "closed": "2026-04-30",
+        "instead": "AWS Lambda with Amazon Bedrock Guardrails",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-data-protection-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "systemsmanager": [
+      {
+        "what": "Change Manager",
+        "closed": "2025-11-07",
+        "instead": "tools from AWS Partners",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/change-manager-availability-change.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "Incident Manager",
+        "closed": "2025-11-07",
+        "url": "https://docs.aws.amazon.com/incident-manager/latest/userguide/incident-manager-availability-change.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "Application Manager",
+        "closed": "2026-07-30",
+        "instead": "tags, Resource Groups, Resource Explorer and CloudWatch Application Signals",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/application-manager-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "cognito": [
+      {
+        "what": "Cognito Sync",
+        "closed": "2026-07-30",
+        "instead": "AWS AppSync with Amazon DynamoDB",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-sync-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "directoryservice": [
+      {
+        "what": "Simple AD",
+        "closed": "2026-07-30",
+        "instead": "AWS Managed Microsoft AD",
+        "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/simple-ad-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "s3": [
+      {
+        "what": "S3 Select",
+        "closed": "2024-07-25",
+        "instead": "querying in the application, or Amazon Athena",
+        "url": "https://aws.amazon.com/blogs/storage/how-to-optimize-querying-your-data-in-amazon-s3/",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "S3 Object Lambda",
+        "closed": "2025-11-07",
+        "instead": "AWS Lambda behind CloudFront, API Gateway or function URLs",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/amazons3-ol-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "glacier": [
+      {
+        "what": "The vault-based Amazon Glacier service",
+        "closed": "2025-12-15",
+        "instead": "the S3 Glacier storage classes",
+        "url": "https://aws.amazon.com/s3/glacier/pricing/",
+        "checked": "2026-12-27"
+      }
+    ],
+    "storagegateway": [
+      {
+        "what": "FSx File Gateway",
+        "closed": "2024-10-28",
+        "instead": "Amazon FSx for Windows File Server",
+        "url": "https://aws.amazon.com/blogs/storage/switch-your-file-share-access-from-amazon-fsx-file-gateway-to-amazon-fsx-for-windows-file-server/",
+        "checked": "2026-12-27"
+      }
+    ],
+    "arc": [
+      {
+        "what": "Readiness check",
+        "closed": "2026-04-30",
+        "instead": "ARC Region switch, routing controls and zonal shift, which are not affected",
+        "url": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-readiness-availability-change.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "firehose": [
+      {
+        "what": "Snowflake as a destination",
+        "closed": "2027-01-14",
+        "ends": "2027-12-15",
+        "instead": "Snowflake’s own Snowpipe Streaming",
+        "url": "https://docs.aws.amazon.com/firehose/latest/dev/firehose-snowflake-end-of-support.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "mgn": [
+      {
+        "what": "Agentless replication",
+        "ends": "2027-12-15",
+        "instead": "agent-based replication",
+        "url": "https://docs.aws.amazon.com/mgn/latest/ug/mgn-agentless-replication-end-of-support.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "workspaces": [
+      {
+        "what": "PCoIP protocol",
+        "closed": "2026-07-31",
+        "ends": "2027-10-31",
+        "instead": "WorkSpaces over the Amazon DCV protocol",
+        "url": "https://docs.aws.amazon.com/workspaces/latest/adminguide/workspaces-pcoip-end-of-support.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "WorkSpaces Pools",
+        "closed": "2026-07-31",
+        "ends": "2027-12-31",
+        "instead": "Amazon WorkSpaces Applications",
+        "url": "https://docs.aws.amazon.com/workspaces/latest/adminguide/wsp-pools-end-of-support.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "WorkSpaces Secure Browser",
+        "closed": "2026-10-29",
+        "instead": "WorkSpaces Applications with a self-managed browser",
+        "url": "https://docs.aws.amazon.com/workspaces-web/latest/adminguide/workspaces-secure-browser-maintenance-mode.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "WorkSpaces Thin Client",
+        "ends": "2027-03-31",
+        "instead": "third-party thin client devices",
+        "url": "https://docs.aws.amazon.com/general/latest/gr/sunset_services.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "flink": [
+      {
+        "what": "Kinesis Data Analytics for SQL",
+        "ends": "2026-01-27",
+        "instead": "Managed Service for Apache Flink itself",
+        "url": "https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "waf": [
+      {
+        "what": "AWS WAF Classic",
+        "ends": "2026-10-07",
+        "instead": "the current AWS WAF",
+        "url": "https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html",
+        "checked": "2026-12-27"
+      }
+    ],
+    "iotcore": [
+      {
+        "what": "IoT Greengrass V1",
+        "ends": "2026-10-07",
+        "instead": "AWS IoT Greengrass V2",
+        "url": "https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html",
+        "checked": "2026-12-27"
+      }
+    ]
+  },
+  "exams": {
+    "saa": [
+      {
+        "what": "AWS Proton",
+        "ends": "2026-10-07",
+        "url": "https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html",
+        "checked": "2026-12-27"
+      },
+      {
+        "what": "AWS Data Pipeline",
+        "closed": "2024-07-25",
+        "instead": "AWS Glue, Step Functions or Amazon MWAA",
+        "url": "https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/migration.html",
+        "checked": "2026-12-27"
+      }
+    ]
+  }
+}

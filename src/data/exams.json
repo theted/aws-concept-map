@@ -142,7 +142,9 @@
       "appstream",
       "connect",
       "ses",
-      "discovery"
+      "discovery",
+      "amazonq",
+      "migrationhub"
     ]
   },
   {
@@ -610,7 +612,9 @@
       "kiro",
       "datasync",
       "storagegateway",
-      "ses"
+      "ses",
+      "devopsagent",
+      "securityagent"
     ]
   },
   {
@@ -727,7 +731,8 @@
       "ebs",
       "efs",
       "s3",
-      "glacier"
+      "glacier",
+      "amazonq"
     ]
   },
   {

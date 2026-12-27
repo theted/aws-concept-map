@@ -6,6 +6,7 @@ import { currentQuestion, isFinished, questionPool } from '../../state/quiz';
 import type { AppState, Question, Quiz } from '../../types';
 import { esc } from '../../utils/dom';
 import { serviceLink, serviceName, topbar } from './fragments';
+import { serviceWarning } from './noticeView';
 
 const startView = ({ exam: examId }: AppState, ctx: AppContext): string => {
   const exam = ctx.exams.find(({ id }) => id === examId);
@@ -37,6 +38,7 @@ const answerHtml = (question: Question, quiz: Quiz, ctx: AppContext): string => 
       <p class="verdict-title">${verdictText(question, quiz, ctx)}</p>
       ${serviceLink(question.service, ctx)}
       <p>${esc(question.why)}</p>
+      ${serviceWarning(question.service, ctx)}
     </div>
     <div class="button-row">
       <button type="button" class="btn btn--primary" data-action="next-question">${isLast ? 'See result' : 'Next question'}</button>

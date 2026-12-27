@@ -20,6 +20,10 @@ const chip = (type: RelationType): string =>
 export const createLegendView = (root: HTMLElement, callbacks: LegendCallbacks): LegendView => {
   root.innerHTML = `
     <div class="legend" role="group" aria-label="Kinds of links to show">${RELATION_TYPE_IDS.map(chip).join('')}</div>
+    <p class="mark-key">
+      <span><i aria-hidden="true"></i>Closed or ending</span>
+      <span><i class="mark-key-part" aria-hidden="true"></i>Part of it closed</span>
+    </p>
     <label class="switch">
       <input type="checkbox" data-action="all-edges" />
       <span class="switch-track" aria-hidden="true"></span>

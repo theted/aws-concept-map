@@ -2,8 +2,8 @@ import type { Service, ServiceMap } from '../types';
 
 const normalize = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-const haystack = (id: string, { name, fullName, tagline, summary, pickWhen }: Service): string =>
-  normalize([id, name, fullName, tagline, summary, pickWhen].join(' '));
+const haystack = (id: string, { name, fullName, tagline, summary, pickWhen, notices = [] }: Service): string =>
+  normalize([id, name, fullName, tagline, summary, pickWhen, ...notices.map(({ what }) => what ?? '')].join(' '));
 
 /** Name matches rank above matches in the full name or tagline, and those above body text. */
 const score = (id: string, service: Service, needle: string): number => {

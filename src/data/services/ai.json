@@ -206,11 +206,6 @@
     "scope": "regional",
     "management": "managed",
     "pickWhen": "You already use it. New projects should look at Bedrock Knowledge Bases.",
-    "status": {
-      "label": "Closed to new customers",
-      "note": "Kendra stopped accepting new customers on July 30, 2026. AWS suggests Bedrock Knowledge Bases instead.",
-      "url": "https://docs.aws.amazon.com/kendra/latest/dg/kendra-availability-change.html"
-    },
     "summary": "Kendra searches company documents and answers questions in plain language. It is now limited to existing customers.",
     "example": "A consultant asks \"How many days of parental leave do we have?\" Kendra finds the sentence in a PDF from HR that the consultant may read.",
     "keyPoints": [
@@ -521,6 +516,38 @@
       {
         "title": "Personalize FAQs",
         "url": "https://aws.amazon.com/personalize/faqs/"
+      }
+    ]
+  },
+  "amazonq": {
+    "name": "Amazon Q",
+    "fullName": "Amazon Q",
+    "tagline": "AWS AI assistants",
+    "category": "ai",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "An exam question asks for the AWS assistant that answers questions about AWS, code or company data.",
+    "summary": "Amazon Q is the name of a family of AI assistants from AWS. Its parts are being folded into newer products.",
+    "example": "A team reads an older course that answers \"chat with our company documents\" with Amazon Q Business. A new account would use Amazon Quick for that today.",
+    "keyPoints": [
+      "Amazon Q Business answers questions from company data and respects who may read what",
+      "Amazon Q Developer explains AWS and helps to write code",
+      "For new customers, AWS points to Amazon Quick and to Kiro",
+      "Exam guides still name Amazon Q"
+    ],
+    "extendedDescription": "Learn what each part did, because older questions use these names. Q Business was the ready-made assistant over company data. Q Developer was the assistant for builders: in the console it is now called the AWS assistant, and in code editors AWS sends people to Kiro. Bedrock is the choice when you build your own assistant.",
+    "resources": [
+      {
+        "title": "Amazon Q Developer",
+        "url": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/what-is.html"
+      },
+      {
+        "title": "Q Business availability change",
+        "url": "https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/qbusiness-availability-change.html"
+      },
+      {
+        "title": "Amazon Q",
+        "url": "https://aws.amazon.com/q/"
       }
     ]
   }

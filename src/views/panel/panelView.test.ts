@@ -94,15 +94,32 @@ describe('createPanelView', () => {
     const changed = {
       ...ctx,
       exams: ctx.exams.map((exam) => (exam.id === 'saa' ? { ...exam, status } : exam)),
-      services: { ...ctx.services, s3: { ...ctx.services.s3, status } },
+      services: {
+        ...ctx.services,
+        s3: {
+          ...ctx.services.s3,
+          notices: [{ closed: '2026-07-30', instead: 'Something newer', url: status.url, checked: '2026-12-27' }],
+        },
+        ddb: {
+          ...ctx.services.ddb,
+          notices: [{ what: 'Streams', ends: '2027-03-31', url: status.url, checked: '2026-12-27' }],
+        },
+      },
     };
     const view = createPanelView(root, changed, env.callbacks);
     view.render(baseState({ exam: 'saa' }));
     expect(root.querySelector('.callout--warning')?.textContent).toContain('In beta');
     view.render(baseState({ selected: 's3' }));
     expect(root.querySelector<HTMLAnchorElement>('.callout--warning a')?.href).toBe('https://example.com/notice');
+    expect(root.textContent).toContain('Closed to new customers since July 30, 2026');
+    expect(root.textContent).toContain('AWS recommends Something newer');
+    expect(root.textContent).toContain('checked December 27, 2026');
+    view.render(baseState({ selected: 'ddb' }));
+    expect(root.querySelector('.notices')?.textContent).toContain('Streams: ');
     view.render(baseState({ exam: 'clf' }));
     expect(root.querySelector('.callout--warning')).toBeNull();
+    // DynamoDB is not on the CLF list here, so its closure is not listed for that exam.
+    expect(root.querySelector('.closing')).toBeNull();
   });
 
   it('asks, explains and scores questions', () => {

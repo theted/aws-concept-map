@@ -1,6 +1,6 @@
 # AWS Services Map
 
-An interactive map of 161 AWS services **and how they fit together**, drawn like a real architecture diagram. Built for preparing for eight AWS exams: both Foundational ones, all five Associate ones (Solutions Architect, Developer, CloudOps Engineer, Data Engineer and Machine Learning Engineer) and Solutions Architect Professional.
+An interactive map of 165 AWS services **and how they fit together**, drawn like a real architecture diagram. Built for preparing for eight AWS exams: both Foundational ones, all five Associate ones (Solutions Architect, Developer, CloudOps Engineer, Data Engineer and Machine Learning Engineer) and Solutions Architect Professional.
 
 Live: https://aws-concept-map.sundbergsolutions.se
 
@@ -16,6 +16,7 @@ Live: https://aws-concept-map.sundbergsolutions.se
   | Where it lives | Nested Global, Region, VPC and Availability Zone frames, plus what sits outside the Region |
   | What you manage | From "you run the servers" to "nothing to size" |
   | Exam level | What each certification level adds, with AI Practitioner as a branch of its own |
+- **See what AWS is closing.** Services closed to new customers or being shut down are drawn dashed, and a dot marks those that lose only a feature. Each notice says since when, what AWS recommends instead, where that comes from and when it was checked.
 - **Filter by exam.** Keeps the services the official guide names, and describes the exam: what it covers, who it is for, domain weights and the passing score.
 - **Learn concepts.** 87 pages on ideas that exams test apart from any one service, such as disaster recovery, loose coupling and RAG. Each has a diagram, a worked example (often with numbers or a piece of code), key terms, self-check questions and the tiles where the idea shows up. Together they touch every task statement of all eight exam guides. Browse them by theme, or by the domains of one exam.
 - **Follow stories.** 24 architectures drawn step by step, each ending with the trade-off to remember.
@@ -28,7 +29,7 @@ URLs are shareable: `#service=lambda`, `#tour=data-lake&step=3`, `#compare=cachi
 
 ### Relationships with meaning
 
-Each of the 414 relationships is directed, typed and reads as a sentence: _"API Gateway **invokes** Lambda"_.
+Each of the 421 relationships is directed, typed and reads as a sentence: _"API Gateway **invokes** Lambda"_.
 
 | Type | Color | Meaning |
 |------|-------|---------|
@@ -62,6 +63,7 @@ src/
 ├── data/
 │   ├── services/*.json     # Service content, one file per category
 │   ├── connections.json    # Typed, directed relationships
+│   ├── notices.json        # What AWS is closing, with sources and check dates
 │   ├── tours.json          # Stories
 │   ├── comparisons.json    # Similar services and the clues that separate them
 │   ├── concepts/*.json     # Ideas exams test apart from any one service, one file per theme
@@ -106,9 +108,18 @@ Rendering is plain DOM + SVG, with no framework and no canvas. `derive.ts` compu
 
 - `scope`: `global`, `regional`, `vpc`, `zonal` or `hybrid`
 - `management`: `self`, `managed`, `serverless` or `control`
-- `status` (optional): `{ "label", "note", "url" }` for services AWS has closed or is retiring
 
 Then give it an icon in `scripts/icon-map.json`, rebuild the sprite (commands are at the top of `scripts/build-icons.mjs`), and add its id to the exams that name it in `exams.json`.
+
+**Record a closure** in `src/data/notices.json`, under the service id:
+
+```json
+"sagemaker": [
+  { "what": "Clarify", "closed": "2026-07-30", "instead": "Bedrock Evaluations", "url": "https://docs.aws.amazon.com/...", "checked": "2026-12-27" }
+]
+```
+
+Leave out `what` when the whole service is closing. `closed` is the day new customers are turned away and `ends` the day AWS ends support; give at least one. Labels follow from the dates. `exams` in the same file holds closures of things a guide names that have no tile. Compare against the [AWS service lifecycle pages](https://docs.aws.amazon.com/general/latest/gr/service-lifecycle.html).
 
 **Add a relationship** to `src/data/connections.json`. It must read as `<from> <verb> <to>`:
 

@@ -4,6 +4,7 @@ import type { AppContext } from '../../state/context';
 import type { AppState, Exam } from '../../types';
 import { esc } from '../../utils/dom';
 import { legendItem, section, statusCallout, topbar } from './fragments';
+import { closuresSection } from './noticeView';
 
 const examRow = ({ id, name, code, focus }: Exam): string => `
   <li>
@@ -79,6 +80,7 @@ export const exploreView = (state: AppState, ctx: AppContext): string => {
     <div class="panel-body">
       ${topbar('Guide', 'Close guide')}
       ${exam ? examIntro(exam, ctx) : welcome(ctx)}
+      ${closuresSection(exam, ctx)}
       ${section(`Grouped by ${grouping.label.toLowerCase()}`, `<p class="prose">${esc(grouping.description)}</p>`)}
       ${section('How to use the map', HOW_TO)}
       ${section('What the lines mean', `<ul class="legend-list">${RELATION_TYPE_IDS.map(legendItem).join('')}</ul>`)}

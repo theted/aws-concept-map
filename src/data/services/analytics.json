@@ -129,7 +129,7 @@
       "Data Quality checks rules during a job",
       "Billed per DPU-hour: 4 virtual CPUs and 16 GB of memory"
     ],
-    "extendedDescription": "Glue Data Catalog is a central metadata repository (like Hive metastore) that stores table definitions, schema, and partition information. Athena, Redshift Spectrum, and EMR can query the catalog directly. Crawlers automatically scan data sources (S3, RDS, DynamoDB, JDBC) and populate the catalog with schema information. Glue ETL jobs run Apache Spark under the hood, using either auto-generated PySpark code or custom scripts. Glue Studio provides visual ETL job authoring. Job bookmarks track processed data for incremental ETL. Glue DataBrew is a visual data preparation tool for cleaning and normalizing data without code. Development endpoints allow interactive ETL development in notebooks.",
+    "extendedDescription": "Glue Data Catalog is a central metadata repository (like Hive metastore) that stores table definitions, schema, and partition information. Athena, Redshift Spectrum, and EMR can query the catalog directly. Crawlers automatically scan data sources (S3, RDS, DynamoDB, JDBC) and populate the catalog with schema information. Glue ETL jobs run Apache Spark under the hood, using either auto-generated PySpark code or custom scripts. Glue Studio provides visual ETL job authoring. Job bookmarks track processed data for incremental ETL. Glue DataBrew is a visual data preparation tool for cleaning and normalizing data without code. Interactive sessions let you develop jobs from a notebook.",
     "resources": [
       {
         "title": "Glue Documentation",
@@ -484,11 +484,6 @@
     "scope": "regional",
     "management": "serverless",
     "pickWhen": "You need licensed data from another organization, such as weather or market data.",
-    "status": {
-      "label": "Ending February 28, 2028",
-      "note": "New subscribers are accepted until January 15, 2027. AWS suggests Data as a Service on AWS Marketplace instead. The exam guides still list it.",
-      "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/data-exchange-end-of-support.html"
-    },
     "summary": "Data Exchange lets you subscribe to data sets from other organizations and use them in AWS.",
     "example": "An insurer subscribes to weather data. New files arrive in its S3 bucket every day, and the price is on its AWS bill.",
     "keyPoints": [
