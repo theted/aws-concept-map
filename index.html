@@ -16,12 +16,13 @@
             document.documentElement.dataset.theme = stored === 'light' || stored === 'dark' ? stored : system;
         })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- The font itself is named in styles/base.css: a stylesheet from Google would hold up the first paint. -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
 </head>
 <body>
     <a class="skip-link" href="#map-root">Skip to map</a>
+    <!-- Starts the download of the icon sprite now, not when the script draws the first tile. A preload would fetch it twice. -->
+    <svg class="sprite-loader" aria-hidden="true"><use href="/src/assets/aws-icons.svg#route53"></use></svg>
     <div class="app">
         <header class="app-header">
             <div class="brand">

@@ -4,6 +4,7 @@
  * The sprite is committed, so this only needs to run when icon-map.json changes:
  *   npm pack aws-icons@3.3.0 && tar xzf aws-icons-3.3.0.tgz
  *   node scripts/build-icons.mjs ./package/icons
+ *   npx svgo@4 --config scripts/svgo.config.mjs src/assets/aws-icons.svg
  */
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
