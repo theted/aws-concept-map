@@ -31,6 +31,39 @@
       }
     ]
   },
+  "migrationevaluator": {
+    "name": "Migration Evaluator",
+    "fullName": "AWS Migration Evaluator",
+    "tagline": "Business case for AWS",
+    "category": "migration",
+    "scope": "hybrid",
+    "management": "control",
+    "pickWhen": "Someone must decide about moving to AWS, and asks what it would cost.",
+    "summary": "Migration Evaluator measures the servers you have and estimates what they would cost on AWS.",
+    "example": "A director asks if moving 400 servers saves money. After measuring them, the report shows most are half empty, and what smaller ones would cost.",
+    "keyPoints": [
+      "Measures real use, so the estimate is not a guess",
+      "A collector finds servers without installing software on them",
+      "Or upload a list of servers you already have",
+      "Compares license options, such as bring your own license",
+      "Comes before the move: the numbers for a decision"
+    ],
+    "extendedDescription": "Use it at the very start, when the question is if you should move. Application Discovery Service also collects data about servers, but for planning the move itself. AWS Transform offers a newer assessment with AI agents. Migration Evaluator looks at x86 servers only. The exam clue is a business case or a cost comparison before a migration.",
+    "resources": [
+      {
+        "title": "Migration Evaluator",
+        "url": "https://aws.amazon.com/migration-evaluator/"
+      },
+      {
+        "title": "Migration Evaluator FAQs",
+        "url": "https://aws.amazon.com/migration-evaluator/faqs/"
+      },
+      {
+        "title": "AWS Transform assessments",
+        "url": "https://aws.amazon.com/transform/"
+      }
+    ]
+  },
   "dms": {
     "name": "DMS",
     "fullName": "AWS Database Migration Service",
@@ -71,6 +104,39 @@
       {
         "title": "Tutorials Dojo - DMS Cheat Sheet",
         "url": "https://tutorialsdojo.com/aws-database-migration-service/"
+      }
+    ]
+  },
+  "sct": {
+    "name": "SCT",
+    "fullName": "AWS Schema Conversion Tool",
+    "tagline": "Rewrites databases",
+    "category": "migration",
+    "scope": "hybrid",
+    "management": "self",
+    "pickWhen": "A database moves to a different engine, for example from Oracle to PostgreSQL.",
+    "summary": "The Schema Conversion Tool rewrites tables, views and code of a database so that they fit another engine.",
+    "example": "A company leaves Oracle. SCT converts 90% of the code by itself, and lists the 40 procedures that a person must rewrite. Then DMS moves the data.",
+    "keyPoints": [
+      "Converts the structure and the code, not the data",
+      "A report shows what needs manual work, before you start",
+      "Also converts data warehouses for Redshift",
+      "A free program for your own computer",
+      "DMS moves the data afterwards"
+    ],
+    "extendedDescription": "DMS Schema Conversion does the same job inside the DMS console, and builds on the same engine. SCT covers more cases, such as warehouses and scripts that load data. If the engine stays the same, for example MySQL to RDS for MySQL, you do not need it. The exam clue is a move between two different engines, called a heterogeneous migration: SCT first, then DMS.",
+    "resources": [
+      {
+        "title": "What is SCT?",
+        "url": "https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Welcome.html"
+      },
+      {
+        "title": "DMS Schema Conversion",
+        "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html"
+      },
+      {
+        "title": "DMS features",
+        "url": "https://aws.amazon.com/dms/features/"
       }
     ]
   },

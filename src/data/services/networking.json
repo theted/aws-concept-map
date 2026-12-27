@@ -14,7 +14,8 @@
       "Define IP address range (CIDR block)",
       "Contains subnets (public & private)",
       "Up to 5 VPCs per Region by default; the quota can be raised",
-      "Foundation for network security"
+      "Foundation for network security",
+      "IPAM plans and tracks IP addresses; Reachability Analyzer shows what blocks a path"
     ],
     "extendedDescription": "VPCs span all Availability Zones in a region. Key components include: Subnets (public with route to Internet Gateway, private without), Route Tables (control traffic routing), Internet Gateway (enable internet access), NAT Gateway (allow private subnets outbound internet), VPC Peering (connect VPCs), Transit Gateway (hub for multiple VPCs), VPC Endpoints (private access to AWS services without internet), and Flow Logs (capture network traffic for analysis). Security is enforced at multiple layers: Security Groups (stateful, instance-level), Network ACLs (stateless, subnet-level). Default VPC is created automatically in each region with public subnets.",
     "resources": [

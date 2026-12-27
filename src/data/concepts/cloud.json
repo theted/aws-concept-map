@@ -399,6 +399,18 @@
     ],
     "services": [
       {
+        "service": "console",
+        "role": "The website. For learning and looking around."
+      },
+      {
+        "service": "cli",
+        "role": "Commands and scripts from your own terminal."
+      },
+      {
+        "service": "cloudshell",
+        "role": "The same commands, in the browser."
+      },
+      {
         "service": "cloudformation",
         "role": "Creates resources from a template."
       },
@@ -593,19 +605,19 @@
       },
       {
         "term": "Business Support+",
-        "meaning": "Technical help at any hour, all Trusted Advisor checks and the Support API. The minimum AWS recommends for production."
+        "meaning": "From $29 a month. Technical help at any hour, all Trusted Advisor checks and the Support API. The minimum AWS recommends for production."
       },
       {
         "term": "Enterprise Support",
-        "meaning": "Adds a Technical Account Manager (TAM), who gives advice before problems happen."
+        "meaning": "From $5,000 a month. Adds a Technical Account Manager (TAM), who gives advice before problems happen."
       },
       {
         "term": "Unified Operations",
-        "meaning": "For critical systems. Adds engineers who know your application."
+        "meaning": "From $50,000 a month. For critical systems. Adds engineers who know your application."
       },
       {
         "term": "Old plan names",
-        "meaning": "Developer, Business and Enterprise On-Ramp end on January 1, 2027."
+        "meaning": "Developer, Business and Enterprise On-Ramp end on January 1, 2027. Prices and names here are as of December 2026."
       },
       {
         "term": "re:Post and Knowledge Center",
@@ -622,6 +634,10 @@
     ],
     "services": [
       {
+        "service": "support",
+        "role": "The plans themselves, from Basic to Unified Operations."
+      },
+      {
         "service": "trustedadvisor",
         "role": "Checks cost, security, performance and limits."
       },
@@ -636,6 +652,10 @@
       {
         "service": "artifact",
         "role": "Holds compliance reports."
+      },
+      {
+        "service": "marketplace",
+        "role": "Sells software from AWS Partners and others."
       }
     ],
     "checks": [

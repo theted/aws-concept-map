@@ -181,5 +181,17 @@
   "amazonq": "AmazonQ",
   "migrationhub": "AWSMigrationHub",
   "devopsagent": "AWSDevOpsAgent",
-  "securityagent": "AWSSecurityAgent"
+  "securityagent": "AWSSecurityAgent",
+  "support": "AWSSupport",
+  "marketplace": "AWSMarketplace",
+  "console": "AWSManagementConsole",
+  "adot": "AWSDistroforOpenTelemetry",
+  "cli": "AWSCommandLineInterface",
+  "cloudshell": "AWSCloudShell",
+  "devicefarm": "AWSDeviceFarm",
+  "sar": "AWSServerlessApplicationRepository",
+  "imagebuilder": "AmazonEC2ImageBuilder",
+  "privateca": "AWSPrivateCertificateAuthority",
+  "sct": "@resource/AWSDatabaseMigrationServiceDatabasemigrationworkfloworjob#01a88d",
+  "migrationevaluator": "AWSMigrationEvaluator"
 }

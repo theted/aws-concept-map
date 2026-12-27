@@ -766,5 +766,65 @@
     "goal": "performance",
     "prompt": "A Java service uses twice the CPU it used to. Nobody knows which part of the code causes it.",
     "why": "Its profiler shows where a running application spends its time."
+  },
+  {
+    "service": "support",
+    "goal": "operations",
+    "prompt": "When the production system of a hospital goes down, an AWS engineer must answer within 15 minutes, and a named person at AWS should know its setup.",
+    "why": "The Enterprise plan answers within 15 minutes and includes a Technical Account Manager."
+  },
+  {
+    "service": "marketplace",
+    "goal": "cost",
+    "prompt": "A company wants to run a firewall from another vendor on its servers, pay for it by the hour and get one bill.",
+    "why": "It sells software from other companies, and the charges appear on the AWS bill."
+  },
+  {
+    "service": "cloudshell",
+    "goal": "secure",
+    "prompt": "An administrator must run a few AWS commands from a borrowed computer, without installing tools or storing access keys.",
+    "why": "It is a terminal in the browser that is already signed in, with the tools installed."
+  },
+  {
+    "service": "devicefarm",
+    "goal": "operations",
+    "prompt": "An Android app must be tested on 30 phone models before each release. The team owns three phones.",
+    "why": "It runs automated tests on real phones that AWS hosts, many at the same time."
+  },
+  {
+    "service": "imagebuilder",
+    "goal": "operations",
+    "prompt": "Servers start from a base image that was last patched in spring. New images must be made and tested every week, without manual work.",
+    "why": "A scheduled pipeline builds the image, tests it, and shares it only if the tests pass."
+  },
+  {
+    "service": "privateca",
+    "goal": "secure",
+    "prompt": "Machines in a factory must prove who they are with certificates that only the company itself trusts.",
+    "why": "It issues private certificates from an authority that belongs to the company."
+  },
+  {
+    "service": "sct",
+    "goal": "operations",
+    "prompt": "A database with hundreds of stored procedures moves from Oracle to Aurora PostgreSQL. Which tool rewrites the procedures?",
+    "why": "It converts tables and code for another engine. DMS then moves the data."
+  },
+  {
+    "service": "migrationevaluator",
+    "goal": "cost",
+    "prompt": "Before it decides to move, a board wants to know what its 400 servers would cost on AWS, based on how much they are really used.",
+    "why": "It measures the servers in the data center and turns that into a business case."
+  },
+  {
+    "service": "adot",
+    "goal": "operations",
+    "prompt": "Developers want to add tracing code once, follow an open standard, and be free to change the monitoring tool later.",
+    "why": "It is the AWS version of OpenTelemetry, and it can send to X-Ray, Prometheus and others."
+  },
+  {
+    "service": "sar",
+    "goal": "operations",
+    "prompt": "Teams keep writing the same small Lambda apps. One team wants to publish its app so that others can deploy it with a few clicks.",
+    "why": "It is a library for sharing and deploying packaged serverless apps."
   }
 ]

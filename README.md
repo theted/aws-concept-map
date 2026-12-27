@@ -1,6 +1,6 @@
 # AWS Services Map
 
-An interactive map of 165 AWS services **and how they fit together**, drawn like a real architecture diagram. Built for preparing for eight AWS exams: both Foundational ones, all five Associate ones (Solutions Architect, Developer, CloudOps Engineer, Data Engineer and Machine Learning Engineer) and Solutions Architect Professional.
+An interactive map of 177 AWS services **and how they fit together**, drawn like a real architecture diagram. Built for preparing for eight AWS exams: both Foundational ones, all five Associate ones (Solutions Architect, Developer, CloudOps Engineer, Data Engineer and Machine Learning Engineer) and Solutions Architect Professional.
 
 Live: https://aws-concept-map.sundbergsolutions.se
 
@@ -22,7 +22,7 @@ Live: https://aws-concept-map.sundbergsolutions.se
 - **Learn concepts.** 87 pages on ideas that exams test apart from any one service, such as disaster recovery, loose coupling and RAG. Each has a diagram, a worked example (often with numbers or a piece of code), key terms, self-check questions and the tiles where the idea shows up. Together they touch every task statement of all eight exam guides. Browse them by theme, or by the domains of one exam.
 - **Follow stories.** 24 architectures drawn step by step, each ending with the trade-off to remember.
 - **Compare.** 27 sets of similar services with the clues that point to each one.
-- **Practice.** 128 scenarios, answered by selecting a tile on the map.
+- **Practice.** 138 scenarios, answered by selecting a tile on the map.
 
 Also: search (<kbd>/</kbd>), <kbd>Esc</kbd> to go back, <kbd>←</kbd>/<kbd>→</kbd> in stories, light and dark themes, a bottom sheet on small screens, full keyboard access and reduced-motion support.
 
@@ -30,7 +30,7 @@ URLs are shareable: `#service=lambda`, `#tour=data-lake&step=3`, `#compare=cachi
 
 ### Relationships with meaning
 
-Each of the 421 relationships is directed, typed and reads as a sentence: _"API Gateway **invokes** Lambda"_.
+Each of the 453 relationships is directed, typed and reads as a sentence: _"API Gateway **invokes** Lambda"_.
 
 | Type | Color | Meaning |
 |------|-------|---------|
