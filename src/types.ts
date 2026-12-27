@@ -173,6 +173,9 @@ export interface Quiz {
   missed: readonly number[];
 }
 
+/** How often each pair of services was mistaken for one another, keyed `a.b` */
+export type Mixups = Readonly<Record<string, number>>;
+
 export type ThemeName = 'light' | 'dark';
 
 /**
@@ -194,6 +197,8 @@ export interface AppState {
   comparison: string | null;
   concept: string | null;
   quiz: Quiz | null;
+  /** Saved between visits */
+  mixups: Mixups;
   hiddenTypes: readonly RelationType[];
   showAllEdges: boolean;
   /** Small screens: panel opened manually to show the current mode's list */

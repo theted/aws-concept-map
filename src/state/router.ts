@@ -1,5 +1,6 @@
 import { MODES } from '../config/facets';
 import { GROUPINGS } from '../config/groupings';
+import { findComparison } from '../data/comparisons';
 import { clampStep, findTour } from '../data/tours';
 import type { AppState } from '../types';
 import type { AppContext } from './context';
@@ -19,7 +20,7 @@ const routeOf = ({ selected, tour, comparison, concept, mode, grouping, exam }: 
 /** Drops unknown ids so a stale or hand-edited link falls back to the overview. */
 export const sanitizeRoute = (route: Route, ctx: AppContext): Route => {
   const tour = findTour(ctx.tours, route.tour?.id);
-  const comparison = ctx.comparisons.find(({ id }) => id === route.comparison);
+  const comparison = findComparison(ctx, route.comparison);
   const concept = ctx.concepts.find(({ id }) => id === route.concept);
   // A dropped tour, comparison or concept should not leave its mode behind.
   const lostContent = (route.tour && !tour) || (route.comparison && !comparison) || (route.concept && !concept);

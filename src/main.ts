@@ -2,10 +2,12 @@ import './styles/index.css';
 
 import { DOCKED_PANEL_MIN_WIDTH, QUIZ_LENGTH, SEARCH_SHORTCUT } from './config/constants';
 import * as content from './data';
+import { findComparison } from './data/comparisons';
 import { searchServices } from './data/search';
 import { currentStepService } from './data/tours';
 import * as actions from './state/actions';
 import { createContext } from './state/context';
+import { loadMixups, saveMixups } from './state/mixups';
 import { deriveMapView } from './state/derive';
 import { activeQuestion, firstOfCategory, questionPool, shuffle } from './state/quiz';
 import { connectRouter } from './state/router';
@@ -34,6 +36,7 @@ const store = createStore<AppState>({
   comparison: null,
   concept: null,
   quiz: null,
+  mixups: loadMixups(),
   hiddenTypes: [],
   showAllEdges: false,
   guideOpen: false,
@@ -46,8 +49,7 @@ const isDocked = (): boolean => window.matchMedia(`(min-width: ${DOCKED_PANEL_MI
 const anchorTile = (state: AppState): string | null => {
   if (state.selected) return state.selected;
   if (state.tour) return currentStepService(ctx.tours, state.tour);
-  const group =
-    ctx.comparisons.find(({ id }) => id === state.comparison) ?? ctx.concepts.find(({ id }) => id === state.concept);
+  const group = findComparison(ctx, state.comparison) ?? ctx.concepts.find(({ id }) => id === state.concept);
   if (group) return group.services[0].service;
   const question = activeQuestion(state, ctx);
   if (!question) return null;
@@ -115,6 +117,7 @@ const panel = createPanelView(qs(document, '#panel'), ctx, {
   onClose: () => store.set(actions.closeTop),
   onConcepts: () => store.set(actions.setMode('concepts')),
   onPractice: () => store.set(actions.setMode('practice')),
+  onForgetMixups: () => store.set(actions.forgetMixups),
   onStartQuiz: startRound,
   onHint: () => store.set(actions.showHint),
   onReveal: () => store.set(actions.answerQuiz(ctx, '')),
@@ -132,6 +135,7 @@ const render = (state: AppState, prev?: AppState): void => {
   document.body.classList.toggle('panel-open', panelMode(state) !== 'browse' || state.guideOpen);
 
   if (state.theme !== prev?.theme) applyTheme(state.theme, !!prev);
+  if (prev && state.mixups !== prev.mixups) saveMixups(state.mixups);
 
   if (anchorTile(state) !== (prev && anchorTile(prev))) revealAnchor();
 };

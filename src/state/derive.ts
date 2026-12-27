@@ -1,4 +1,5 @@
 import { GROUPINGS } from '../config/groupings';
+import { findComparison } from '../data/comparisons';
 import { describeConnection, edgeId } from '../data/graph';
 import { searchServices } from '../data/search';
 import { clampStep, findTour, tourLinks } from '../data/tours';
@@ -106,8 +107,7 @@ const tourScene = (tour: Tour, position: number): Scene => {
 
 /** What a comparison or concept is about: a set of tiles rather than a path through them. */
 const openGroup = (state: AppState, ctx: AppContext): string[] => {
-  const group =
-    ctx.comparisons.find(({ id }) => id === state.comparison) ?? ctx.concepts.find(({ id }) => id === state.concept);
+  const group = findComparison(ctx, state.comparison) ?? ctx.concepts.find(({ id }) => id === state.concept);
   return group?.services.map(({ service }) => service) ?? [];
 };
 

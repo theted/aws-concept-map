@@ -1,3 +1,4 @@
+import { findComparison } from '../../data/comparisons';
 import { clampStep, findTour } from '../../data/tours';
 import type { AppContext } from '../../state/context';
 import type { AppState, ExamId } from '../../types';
@@ -25,6 +26,7 @@ export interface PanelCallbacks {
   onClose: () => void;
   onConcepts: () => void;
   onPractice: () => void;
+  onForgetMixups: () => void;
   onStartQuiz: () => void;
   onHint: () => void;
   onReveal: () => void;
@@ -46,7 +48,7 @@ export const panelMode = ({ selected, tour, comparison, concept, quiz, mode }: A
 
 /** Identity of what the panel shows; it only re-renders when this changes. */
 const contentKey = (state: AppState): string => {
-  const { selected, tour, comparison, concept, quiz, mode, grouping, exam } = state;
+  const { selected, tour, comparison, concept, quiz, mode, grouping, exam, mixups } = state;
   switch (panelMode(state)) {
     case 'service':
       return `service:${selected}`;
@@ -59,14 +61,14 @@ const contentKey = (state: AppState): string => {
     case 'quiz':
       return `quiz:${quiz?.order.join()}:${quiz?.index}:${quiz?.picked}:${quiz?.hint}`;
     default:
-      return `browse:${mode}:${grouping}:${exam}`;
+      return `browse:${mode}:${grouping}:${exam}:${Object.keys(mixups).join()}`;
   }
 };
 
 const browseView = (state: AppState, ctx: AppContext): string => {
   if (state.mode === 'concepts') return conceptListView(state, ctx);
   if (state.mode === 'stories') return storiesView(ctx);
-  if (state.mode === 'compare') return compareListView(ctx);
+  if (state.mode === 'compare') return compareListView(state, ctx);
   return state.mode === 'practice' ? practiceView(state, ctx) : exploreView(state, ctx);
 };
 
@@ -74,7 +76,7 @@ const contentFor = (state: AppState, ctx: AppContext): string => {
   if (state.selected && ctx.services[state.selected]) return serviceView(state.selected, state, ctx);
   const tour = findTour(ctx.tours, state.tour?.id);
   if (tour && state.tour) return tourView(tour, clampStep(tour, state.tour.step), ctx);
-  const comparison = ctx.comparisons.find(({ id }) => id === state.comparison);
+  const comparison = findComparison(ctx, state.comparison);
   if (comparison) return comparisonView(comparison, ctx);
   const concept = ctx.concepts.find(({ id }) => id === state.concept);
   return concept ? conceptView(concept, state, ctx) : browseView(state, ctx);
@@ -121,6 +123,7 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
     prev: callbacks.onPrev,
     concepts: callbacks.onConcepts,
     practice: callbacks.onPractice,
+    'forget-mixups': callbacks.onForgetMixups,
     'start-quiz': callbacks.onStartQuiz,
     hint: callbacks.onHint,
     reveal: callbacks.onReveal,

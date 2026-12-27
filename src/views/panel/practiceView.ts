@@ -6,9 +6,10 @@ import { currentQuestion, isFinished, questionPool } from '../../state/quiz';
 import type { AppState, Question, Quiz } from '../../types';
 import { esc } from '../../utils/dom';
 import { serviceLink, serviceName, topbar } from './fragments';
+import { mixupsSection } from './mixupsView';
 import { serviceWarning } from './noticeView';
 
-const startView = ({ exam: examId }: AppState, ctx: AppContext): string => {
+const startView = ({ exam: examId, mixups }: AppState, ctx: AppContext): string => {
   const exam = ctx.exams.find(({ id }) => id === examId);
   const pool = questionPool(ctx, examId).length;
   return `
@@ -22,6 +23,7 @@ const startView = ({ exam: examId }: AppState, ctx: AppContext): string => {
           : `Drawn from ${pool} questions. Choose an exam above the map to narrow them down.`
       }</p>
       <div class="button-row"><button type="button" class="btn btn--primary" data-action="start-quiz">Start a round</button></div>
+      ${mixupsSection(mixups, ctx)}
     </div>`;
 };
 
@@ -65,7 +67,7 @@ const questionView = (question: Question, quiz: Quiz, ctx: AppContext): string =
     ${quiz.picked === null ? promptHtml(question, quiz, ctx) : answerHtml(question, quiz, ctx)}
   </div>`;
 
-const resultView = ({ order, missed }: Quiz, ctx: AppContext): string => {
+const resultView = ({ order, missed }: Quiz, { mixups }: AppState, ctx: AppContext): string => {
   const right = order.length - missed.length;
   const review = missed
     .map((index) => ctx.questions[index])
@@ -78,6 +80,7 @@ const resultView = ({ order, missed }: Quiz, ctx: AppContext): string => {
       <p class="lead">${missed.length ? 'Read up on the ones you missed. Selecting a service opens its page.' : 'A clean round. Try another, or switch to a harder exam.'}</p>
       ${review ? `<ul class="clues clues--review">${review}</ul>` : ''}
       <div class="button-row"><button type="button" class="btn btn--primary" data-action="start-quiz">Start another round</button></div>
+      ${mixupsSection(mixups, ctx)}
     </div>`;
 };
 
@@ -85,5 +88,5 @@ export const practiceView = (state: AppState, ctx: AppContext): string => {
   const { quiz } = state;
   if (!quiz) return startView(state, ctx);
   const question = currentQuestion(quiz, ctx.questions);
-  return isFinished(quiz) || !question ? resultView(quiz, ctx) : questionView(question, quiz, ctx);
+  return isFinished(quiz) || !question ? resultView(quiz, state, ctx) : questionView(question, quiz, ctx);
 };

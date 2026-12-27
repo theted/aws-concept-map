@@ -1,7 +1,8 @@
 import { clampStep, findTour } from '../data/tours';
 import type { AppState, ExamId, GroupingId, Mode, Tour } from '../types';
 import type { AppContext } from './context';
-import { activeQuestion, answer, createQuiz, nextQuestion } from './quiz';
+import { recordAnswer } from './mixups';
+import { activeQuestion, answer, createQuiz, currentQuestion, nextQuestion } from './quiz';
 
 /** State transitions as pure patch builders, so views stay free of business rules. */
 
@@ -68,8 +69,14 @@ export const startQuiz = (order: readonly number[]): Partial<AppState> => ({
 
 export const answerQuiz =
   (ctx: AppContext, picked: string): Transition =>
-  ({ quiz }) =>
-    quiz ? { quiz: answer(quiz, ctx.questions, picked) } : {};
+  ({ quiz, mixups }) => {
+    const question = currentQuestion(quiz, ctx.questions);
+    // Only the first pick counts, for the list of mix-ups as for the score.
+    if (!quiz || !question || quiz.picked !== null) return {};
+    return { quiz: answer(quiz, ctx.questions, picked), mixups: recordAnswer(mixups, question.service, picked) };
+  };
+
+export const forgetMixups: Partial<AppState> = { mixups: {} };
 
 export const showHint: Transition = ({ quiz }) => (quiz ? { quiz: { ...quiz, hint: true } } : {});
 

@@ -18,6 +18,7 @@ export const setupPanel = () => {
     onClose: vi.fn(),
     onConcepts: vi.fn(),
     onPractice: vi.fn(),
+    onForgetMixups: vi.fn(),
     onStartQuiz: vi.fn(),
     onHint: vi.fn(),
     onReveal: vi.fn(),

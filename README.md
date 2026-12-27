@@ -17,6 +17,7 @@ Live: https://aws-concept-map.sundbergsolutions.se
   | What you manage | From "you run the servers" to "nothing to size" |
   | Exam level | What each certification level adds, with AI Practitioner as a branch of its own |
 - **See what AWS is closing.** Services closed to new customers or being shut down are drawn dashed, and a dot marks those that lose only a feature. Each notice says since when, what AWS recommends instead, where that comes from and when it was checked.
+- **Work on what you mix up.** Wrong answers in practice collect into pairs, each with its own comparison: what sets the two apart and the questions that point to one or the other. It stays in your browser.
 - **Filter by exam.** Keeps the services the official guide names, and describes the exam: what it covers, who it is for, domain weights and the passing score.
 - **Learn concepts.** 87 pages on ideas that exams test apart from any one service, such as disaster recovery, loose coupling and RAG. Each has a diagram, a worked example (often with numbers or a piece of code), key terms, self-check questions and the tiles where the idea shows up. Together they touch every task statement of all eight exam guides. Browse them by theme, or by the domains of one exam.
 - **Follow stories.** 24 architectures drawn step by step, each ending with the trade-off to remember.

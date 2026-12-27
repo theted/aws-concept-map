@@ -17,6 +17,10 @@ export const HASH_KEYS = {
 } as const;
 
 export const THEME_STORAGE_KEY = 'aws-map-theme';
+export const MIXUPS_STORAGE_KEY = 'aws-map-mixups';
+
+/** Enough to work on in one sitting. */
+export const MAX_MIXUPS_SHOWN = 5;
 
 export const EDGE_GEOMETRY = {
   /** Sideways arc as a share of edge length — enough to separate overlapping lines */
