@@ -36,6 +36,33 @@ describe('edgePath', () => {
     expect(forward.x).toBeCloseTo(200);
   });
 
+  describe('between neighbors, where no line fits in the gap', () => {
+    const above = box(0, 0);
+    const below = box(0, 42);
+
+    it('goes around the side, so it can be seen', () => {
+      const [sx, sy, cx, , ex, ey] = parse(edgePath(above, below).d);
+      expect([sx, sy]).toEqual([-3, 20]);
+      expect([ex, ey]).toEqual([-3, 62]);
+      expect(cx).toBeLessThan(-20);
+      expect(edgePath(above, below).mid).toEqual({ x: -15, y: 41 });
+    });
+
+    it('uses the other side for the way back', () => {
+      expect(edgePath(below, above).mid.x).toBeGreaterThan(100);
+    });
+
+    it('passes below or above tiles that stand side by side', () => {
+      const [left, right] = [box(0, 0), box(103, 0)];
+      expect(edgePath(left, right).mid.y).toBeGreaterThan(43);
+      expect(edgePath(right, left).mid.y).toBeLessThan(-3);
+    });
+
+    it('leaves tiles alone that have room between them', () => {
+      expect(edgePath(above, box(0, 80)).mid.x).toBeGreaterThan(40);
+    });
+  });
+
   it('uses a quadratic curve', () => {
     expect(edgePath(box(0, 0), box(0, 200)).d).toMatch(/^M [\d. -]+ Q [\d. -]+ [\d. -]+$/);
   });

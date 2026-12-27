@@ -30,6 +30,10 @@ export const EDGE_GEOMETRY = {
   maxBend: 48,
   /** Space between a tile border and the line/arrow tip (px) */
   gap: 3,
+  /** Tiles closer together than this have no room for a line between them, so it goes around (px) */
+  near: 16,
+  /** How far such a line swings out (px) */
+  detour: 12,
 } as const;
 
 export const SEARCH_SHORTCUT = '/';
