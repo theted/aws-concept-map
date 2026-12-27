@@ -1,3 +1,5 @@
+import type { ConceptTheme } from './conceptTypes';
+
 /** Service categories. They decide a service's color, and its zone in the architecture layout. */
 export type CategoryId =
   | 'edge'
@@ -61,6 +63,7 @@ export interface Notice {
   checked: string;
 }
 
+/** What the map shows of a service. Its texts come with its page. */
 export interface Service {
   name: string;
   fullName: string;
@@ -69,9 +72,12 @@ export interface Service {
   category: CategoryId;
   scope: Scope;
   management: Management;
+  notices?: Notice[];
+}
+
+export interface ServicePage {
   /** The situation that calls for this service, in one sentence */
   pickWhen: string;
-  notices?: Notice[];
   summary: string;
   /** One concrete use, with a who and a what */
   example: string;
@@ -81,6 +87,7 @@ export interface Service {
 }
 
 export type ServiceMap = Readonly<Record<string, Service>>;
+export type PageMap = Readonly<Record<string, ServicePage>>;
 
 /** Directed relationship that reads as a sentence: `${from} ${verb} ${to}` */
 export interface Connection {
@@ -126,6 +133,15 @@ export interface Comparison {
 }
 
 export type * from './conceptTypes';
+
+/**
+ * Content that is loaded when a view needs it. The pages of the services, everything to browse
+ * (stories, comparisons and cards of the concepts), the practice questions, and concept texts by theme.
+ */
+export type PackId = 'pages' | 'learn' | 'questions' | ConceptTheme;
+
+/** Absent until a pack has been asked for and has arrived, or failed to. */
+export type Packs = Readonly<Partial<Record<PackId, 'ready' | 'failed'>>>;
 
 export interface Exam {
   id: ExamId;
@@ -205,5 +221,6 @@ export interface AppState {
   showAllEdges: boolean;
   /** Small screens: panel opened manually to show the current mode's list */
   guideOpen: boolean;
+  packs: Packs;
   theme: ThemeName;
 }

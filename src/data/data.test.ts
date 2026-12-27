@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORY_IDS } from '../config/categories';
 import { RELATION_TYPE_IDS } from '../config/relations';
 import { MANAGEMENT, QUESTION_GOALS, SCOPES, TOUR_GOALS } from '../config/facets';
-import { comparisons, concepts, connections, exams, questions, services, tours } from '.';
+import { comparisons, concepts, connections, exams, questions, services, tours } from '../test/content';
 import type { Notice } from '../types';
 import { examTask } from './concepts';
 import iconMap from '../../scripts/icon-map.json';
@@ -13,6 +13,21 @@ import sprite from '../assets/aws-icons.svg?raw';
 
 const ids = Object.keys(services);
 const MAX_TAGLINE = 22;
+
+describe('the parts of the content', () => {
+  const whole = import.meta.glob<object | object[]>('./{services,concepts}/*.json', { eager: true, import: 'default' });
+  const contents = Object.entries(whole);
+
+  it('put back together, are the services and concepts as written', () => {
+    const written = contents.filter(([path]) => path.includes('/services/')).flatMap(([, file]) => Object.entries(file));
+    expect(ids).toHaveLength(written.length);
+    written.forEach(([id, service]) => expect(services[id]).toMatchObject(service));
+
+    const entries = contents.filter(([path]) => path.includes('/concepts/')).flatMap(([, file]) => file as { id: string }[]);
+    expect(concepts).toHaveLength(entries.length);
+    entries.forEach((entry) => expect(concepts.find(({ id }) => id === entry.id)).toMatchObject(entry));
+  });
+});
 
 describe('services/*.json', () => {
   it('has a broad set of services', () => {

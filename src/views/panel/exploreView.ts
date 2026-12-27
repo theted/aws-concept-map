@@ -36,18 +36,16 @@ const domainRow = ({ title, weight }: Exam['domains'][number]): string => `
 
 const fact = (term: string, value: string): string => `<div><dt>${esc(term)}</dt><dd>${value}</dd></div>`;
 
-const examIntro = (exam: Exam, { concepts }: AppContext): string => {
+const examIntro = (exam: Exam): string => {
   const { name, code, level, about, experience, questions, scoredQuestions, minutes, passingScore, url, status, domains, services } = exam;
-  const hasConcepts = concepts.some(({ tasks }) => tasks[exam.id]);
-  const practice = `<button type="button" class="btn ${hasConcepts ? '' : 'btn--primary'}" data-action="practice">Practice</button>`;
   return `
     <p class="exam-code">${esc(code)}, ${esc(level.toLowerCase())}</p>
     <h2 class="panel-title">${esc(name)}</h2>
     ${statusCallout(status)}
     <p class="lead">${esc(about)}</p>
     <div class="button-row button-row--even">
-      ${hasConcepts ? '<button type="button" class="btn btn--primary" data-action="concepts">Learn the concepts</button>' : ''}
-      ${practice}
+      <button type="button" class="btn btn--primary" data-action="concepts">Learn the concepts</button>
+      <button type="button" class="btn" data-action="practice">Practice</button>
     </div>
     <dl class="facts">
       ${fact('Made for', esc(experience))}
@@ -79,7 +77,7 @@ export const exploreView = (state: AppState, ctx: AppContext): string => {
   return `
     <div class="panel-body">
       ${topbar('Guide', 'Close guide')}
-      ${exam ? examIntro(exam, ctx) : welcome(ctx)}
+      ${exam ? examIntro(exam) : welcome(ctx)}
       ${closuresSection(exam, ctx)}
       ${section(`Grouped by ${grouping.label.toLowerCase()}`, `<p class="prose">${esc(grouping.description)}</p>`)}
       ${section('How to use the map', HOW_TO)}

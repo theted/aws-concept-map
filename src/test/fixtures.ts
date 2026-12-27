@@ -1,9 +1,11 @@
 import { createContext } from '../state/context';
-import type { AppState, Comparison, Concept, Connection, Exam, Question, Service, ServiceMap, Tour } from '../types';
+import type { AppState, Comparison, Concept, Connection, Exam, PackId, Question, Service, ServicePage, Tour } from '../types';
 
 /** Small, hand-checkable dataset so state/view tests don't depend on the real content. */
 
-const service = (name: string, category: Service['category'], tagline = `${name} tagline`): Service => ({
+type FullService = Service & ServicePage;
+
+const service = (name: string, category: Service['category'], tagline = `${name} tagline`): FullService => ({
   name,
   fullName: `Amazon ${name}`,
   tagline,
@@ -18,7 +20,7 @@ const service = (name: string, category: Service['category'], tagline = `${name}
   resources: [{ title: `${name} docs`, url: `https://example.com/${name.toLowerCase()}` }],
 });
 
-export const fixtureServices: ServiceMap = {
+export const fixtureServices: Record<string, FullService> = {
   apigw: service('API Gateway', 'edge', 'Managed APIs'),
   lambda: service('Lambda', 'compute', 'Serverless code'),
   ddb: service('DynamoDB', 'database', 'Serverless NoSQL'),
@@ -129,13 +131,20 @@ export const fixtureQuestions: Question[] = [
 
 export const fixtureContext = createContext({
   services: fixtureServices,
+  pages: fixtureServices,
   connections: fixtureConnections,
   tours: fixtureTours,
   comparisons: fixtureComparisons,
   concepts: fixtureConcepts,
+  conceptBodies: Object.fromEntries(fixtureConcepts.map((concept) => [concept.id, concept])),
   exams: fixtureExams,
   questions: fixtureQuestions,
 });
+
+/** Everything has arrived, as it has a moment after the page opens. */
+export const allReady = Object.fromEntries(
+  (['pages', 'learn', 'questions', 'data', 'security'] satisfies PackId[]).map((id) => [id, 'ready' as const])
+);
 
 export const baseState = (overrides: Partial<AppState> = {}): AppState => ({
   mode: 'explore',
@@ -153,6 +162,7 @@ export const baseState = (overrides: Partial<AppState> = {}): AppState => ({
   hiddenTypes: [],
   showAllEdges: false,
   guideOpen: false,
+  packs: allReady,
   theme: 'dark',
   ...overrides,
 });

@@ -24,6 +24,7 @@ export const setupPanel = () => {
     onReveal: vi.fn(),
     onNextQuestion: vi.fn(),
     onFocusEdge: vi.fn(),
+    onReload: vi.fn(),
   };
   const view = createPanelView(root, ctx, callbacks);
   const click = (selector: string) =>

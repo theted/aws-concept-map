@@ -6,7 +6,7 @@ import { edgeId, groupByType, type Relation } from '../../data/graph';
 import { conceptsFeaturing } from '../../data/concepts';
 import { toursFeaturing } from '../../data/tours';
 import type { AppContext } from '../../state/context';
-import type { AppState, RelationType, Service } from '../../types';
+import type { AppState, RelationType, Service, ServicePage } from '../../types';
 import { esc } from '../../utils/dom';
 import { icon } from '../icon';
 import { bulletList, section, serviceName, swatch, topbar } from './fragments';
@@ -76,7 +76,7 @@ const toursSection = (id: string, ctx: AppContext): string => {
   return chips.length ? section('See it in a story', chipList(chips)) : '';
 };
 
-const resourcesSection = ({ resources }: Service): string =>
+const resourcesSection = ({ resources }: ServicePage): string =>
   resources.length === 0
     ? ''
     : section(
@@ -94,34 +94,41 @@ const closeLabel = ({ tour, comparison, concept, quiz, mode }: AppState): string
   return quiz && mode === 'practice' ? 'Back to practice' : 'Close';
 };
 
-export const serviceView = (id: string, state: AppState, ctx: AppContext): string => {
-  const service = ctx.services[id];
+/** What the map already knows about a service, so its page can open with this before the texts arrive. */
+export const serviceHead = (id: string, state: AppState, { services }: AppContext): string => {
+  const { name, fullName, category } = services[id];
   const back = closeLabel(state);
   const backLink =
     back === 'Close' ? '' : `<button type="button" class="text-btn back-link" data-action="close">${back}</button>`;
+  return `
+    ${topbar(backLink || esc(CATEGORIES[category].label), back)}
+    <div class="service-head">
+      ${icon(id, 'service-icon')}
+      <div>
+        <h2 class="panel-title">${esc(name)}</h2>
+        ${fullName !== name ? `<p class="full-name">${esc(fullName)}</p>` : ''}
+      </div>
+    </div>`;
+};
 
+export const serviceView = (id: string, state: AppState, ctx: AppContext): string => {
+  const service = ctx.services[id];
+  const page = ctx.pages[id];
   return `
     <div class="panel-body" style="--cat: var(--cat-${service.category})">
-      ${topbar(backLink || esc(CATEGORIES[service.category].label), back)}
-      <div class="service-head">
-        ${icon(id, 'service-icon')}
-        <div>
-          <h2 class="panel-title">${esc(service.name)}</h2>
-          ${service.fullName !== service.name ? `<p class="full-name">${esc(service.fullName)}</p>` : ''}
-        </div>
-      </div>
+      ${serviceHead(id, state, ctx)}
       ${serviceWarning(id, ctx)}
-      <p class="lead">${esc(service.summary)}</p>
-      <p class="callout callout--pick"><strong>Pick it when</strong> <span>${esc(service.pickWhen)}</span></p>
+      <p class="lead">${esc(page.summary)}</p>
+      <p class="callout callout--pick"><strong>Pick it when</strong> <span>${esc(page.pickWhen)}</span></p>
       ${factsHtml(id, service, ctx)}
       ${partsSection(id, ctx)}
-      ${section('For example', `<p class="prose">${esc(service.example)}</p>`)}
-      ${section('Know for the exam', bulletList(service.keyPoints))}
+      ${section('For example', `<p class="prose">${esc(page.example)}</p>`)}
+      ${section('Know for the exam', bulletList(page.keyPoints))}
       ${relationsSection(id, ctx)}
       ${comparisonsSection(id, ctx)}
       ${toursSection(id, ctx)}
       ${conceptsSection(id, ctx)}
-      ${service.extendedDescription ? section('In depth', `<p class="prose">${esc(service.extendedDescription)}</p>`) : ''}
-      ${resourcesSection(service)}
+      ${page.extendedDescription ? section('In depth', `<p class="prose">${esc(page.extendedDescription)}</p>`) : ''}
+      ${resourcesSection(page)}
     </div>`;
 };

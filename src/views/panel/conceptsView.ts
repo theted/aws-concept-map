@@ -1,12 +1,12 @@
 import { CONCEPT_THEMES } from '../../config/facets';
 import { conceptsFor, examTask, nextConcept } from '../../data/concepts';
 import type { AppContext } from '../../state/context';
-import type { AppState, Concept, ConceptTheme, Exam, Snippet } from '../../types';
+import type { AppState, Concept, ConceptCard, ConceptTheme, Exam, Snippet } from '../../types';
 import { esc } from '../../utils/dom';
 import { figureHtml } from './figures';
 import { card, section, serviceLink, topbar } from './fragments';
 
-const conceptCards = (concepts: readonly Concept[]): string =>
+const conceptCards = (concepts: readonly ConceptCard[]): string =>
   `<ul class="card-list">${concepts
     .map(({ id, title, summary, services }) =>
       card(`data-concept="${esc(id)}"`, title, summary, services.map(({ service }) => service))
@@ -35,7 +35,7 @@ const examList = (exam: Exam, ctx: AppContext): string => {
 };
 
 /** Closed by default: together the themes hold too many concepts to scan at once. */
-const themeItem = (theme: ConceptTheme, concepts: readonly Concept[]): string => {
+const themeItem = (theme: ConceptTheme, concepts: readonly ConceptCard[]): string => {
   const { label, blurb } = CONCEPT_THEMES[theme];
   return `
     <details class="theme" id="theme-${theme}">
@@ -81,21 +81,22 @@ const exampleHtml = ({ example: { situation, solution }, snippet }: Concept): st
   <p class="solution">${esc(solution)}</p>
   ${snippet ? snippetHtml(snippet) : ''}`;
 
-const guideTags = ({ tasks }: Concept, { exams }: AppContext): string =>
+const guideTags = ({ tasks }: ConceptCard, { exams }: AppContext): string =>
   exams
     .filter(({ id }) => tasks[id])
     .map(({ id, name, code }) => `<span class="exam-tag" title="${esc(name)}">${esc(code)} <span class="task">${esc(tasks[id]?.join(', ') ?? '')}</span></span>`)
     .join('');
 
-const nextButton = ({ id, title }: Concept): string => `
+const nextButton = ({ id, title }: ConceptCard): string => `
   <button type="button" class="next-link" data-concept="${esc(id)}">
     <span class="next-label">Next concept</span>
     <span class="next-title">${esc(title)}</span>
   </button>`;
 
-export const conceptView = (concept: Concept, { exam }: AppState, ctx: AppContext): string => {
+export const conceptView = (card: ConceptCard, { exam }: AppState, ctx: AppContext): string => {
+  const concept: Concept = { ...card, ...ctx.conceptBodies[card.id] };
   const { theme, title, summary, figure, terms, services, checks, remember } = concept;
-  const next = nextConcept(ctx.concepts, concept, exam);
+  const next = nextConcept(ctx.concepts, card, exam);
   const termRows = terms
     .map(({ term, meaning }) => `<div class="term"><dt>${esc(term)}</dt><dd>${esc(meaning)}</dd></div>`)
     .join('');

@@ -1,6 +1,7 @@
 import { findComparison } from '../../data/comparisons';
 import { clampStep, findTour } from '../../data/tours';
 import type { AppContext } from '../../state/context';
+import { viewStatus } from '../../state/packs';
 import type { AppState, ExamId } from '../../types';
 import { closestWithData } from '../../utils/dom';
 import { compareListView, comparisonView } from './compareView';
@@ -10,6 +11,7 @@ import { practiceView } from './practiceView';
 import { serviceView } from './serviceView';
 import { storiesView } from './storiesView';
 import { tourView } from './tourView';
+import { failedView, loadingView } from './waitingView';
 
 /** `browse` is a mode's start page; everything else is something the user opened. */
 export type PanelMode = 'browse' | 'service' | 'tour' | 'comparison' | 'concept' | 'quiz';
@@ -32,6 +34,7 @@ export interface PanelCallbacks {
   onReveal: () => void;
   onNextQuestion: () => void;
   onFocusEdge: (id: string | null) => void;
+  onReload: () => void;
 }
 
 export interface PanelView {
@@ -82,6 +85,8 @@ const contentFor = (state: AppState, ctx: AppContext): string => {
   return concept ? conceptView(concept, state, ctx) : browseView(state, ctx);
 };
 
+const VIEWS = { ready: contentFor, loading: loadingView, failed: failedView };
+
 /** Same story or same start page: keep the reader's scroll position. */
 const sameSubject = (a: string, b: string): boolean => {
   const subject = (key: string): string => key.split(':').slice(0, 2).join(':');
@@ -127,6 +132,7 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
     'start-quiz': callbacks.onStartQuiz,
     hint: callbacks.onHint,
     reveal: callbacks.onReveal,
+    reload: callbacks.onReload,
     'next-question': callbacks.onNextQuestion,
   };
 
@@ -159,7 +165,8 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
   });
 
   const render = (state: AppState): void => {
-    const key = contentKey(state);
+    const status = viewStatus(state, ctx);
+    const key = status === 'ready' ? contentKey(state) : `${status}:${contentKey(state)}`;
     root.dataset.mode = panelMode(state);
     if (key === renderedKey) return;
 
@@ -168,7 +175,7 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
     const scroll = sameSubject(renderedKey, key) ? root.scrollTop : (place?.scroll ?? 0);
     const focused = root.contains(document.activeElement) ? { ...(document.activeElement as HTMLElement).dataset } : null;
     renderedKey = key;
-    root.innerHTML = contentFor(state, ctx);
+    root.innerHTML = VIEWS[status](state, ctx);
     place?.open.forEach((id) => root.querySelector(`#${id}`)?.setAttribute('open', ''));
     root.scrollTop = scroll;
     if (focused) focusTarget(root, focused).focus({ preventScroll: true });

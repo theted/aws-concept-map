@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MIXUPS_STORAGE_KEY } from '../config/constants';
 import { findComparison, mixId } from '../data/comparisons';
-import { baseState, fixtureContext as ctx } from '../test/fixtures';
+import { allReady, baseState, fixtureContext as ctx } from '../test/fixtures';
 import { answerQuiz } from './actions';
 import { loadMixups, recordAnswer, saveMixups, topMixups } from './mixups';
 import { createQuiz } from './quiz';
@@ -50,7 +50,7 @@ describe('mix-ups', () => {
   it('turns a pair into a comparison with a link that opens again', () => {
     const id = mixId('ddb', 'lambda');
     expect(findComparison(ctx, id)?.clues.map(({ service }) => service)).toEqual(['lambda', 'ddb']);
-    expect(sanitizeRoute(parseHash(`#compare=${id}`), ctx).comparison).toBe(id);
+    expect(sanitizeRoute(parseHash(`#compare=${id}`), ctx, allReady).comparison).toBe(id);
     ['mix.ddb.nothing', 'mix.ddb.ddb', 'mix.constructor.ddb'].forEach((bad) =>
       expect(findComparison(ctx, bad)).toBeUndefined()
     );

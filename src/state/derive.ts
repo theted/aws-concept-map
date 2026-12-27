@@ -198,7 +198,7 @@ export const deriveMapView = (state: AppState, ctx: AppContext): MapViewModel =>
   const inScope = exam && new Set([...exam.services, ...pinnedServices(state, ctx)]);
   const isHidden = (id: string): boolean => !!inScope && !inScope.has(id);
 
-  const matches = new Set(searchServices(ctx.services, state.query));
+  const matches = new Set(searchServices(ctx.services, ctx.pages, state.query));
   const isFiltered = (id: string): boolean => state.query.trim() !== '' && !matches.has(id);
 
   const { zoneOf } = GROUPINGS[state.grouping];

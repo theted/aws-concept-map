@@ -5,12 +5,15 @@ import { MARK_WORDS, markOf } from '../data/notices';
 import { icon } from './icon';
 
 export interface SearchCallbacks {
+  /** The field is about to be used, so the pages it looks through are worth loading */
+  onOpen: () => void;
   onQuery: (query: string) => void;
   onPick: (id: string) => void;
 }
 
 export interface SearchView {
-  render: (query: string, matches: readonly string[]) => void;
+  /** `complete` is false while only names can match, because the pages are still on their way */
+  render: (query: string, matches: readonly string[], complete: boolean) => void;
   focus: () => void;
 }
 
@@ -26,6 +29,7 @@ export const createSearchView = (root: HTMLElement, services: ServiceMap, callba
   let active = 0;
   let isOpen = false;
   let renderedKey = '';
+  let renderedQuery = '';
 
   const optionHtml = (id: string, index: number): string => {
     const { name, tagline } = services[id];
@@ -75,7 +79,10 @@ export const createSearchView = (root: HTMLElement, services: ServiceMap, callba
   };
 
   input.addEventListener('input', () => callbacks.onQuery(input.value));
-  input.addEventListener('focus', () => setOpen(true));
+  input.addEventListener('focus', () => {
+    callbacks.onOpen();
+    setOpen(true);
+  });
   input.addEventListener('blur', () => setOpen(false));
   input.addEventListener('keydown', (event) => {
     const handle = keys[event.key];
@@ -88,15 +95,22 @@ export const createSearchView = (root: HTMLElement, services: ServiceMap, callba
   popup.addEventListener('pointerdown', (event) => event.preventDefault());
   popup.addEventListener('click', (event) => pick(closestWithData(event.target, 'result')?.dataset.result));
 
-  const render = (query: string, matches: readonly string[]): void => {
+  const statusText = (count: number, more: number, complete: boolean): string => {
+    if (count === 0) return complete ? 'No service matches. Try fewer words.' : 'Searching…';
+    return more > 0 ? `${more} more on the map` : '';
+  };
+
+  const render = (query: string, matches: readonly string[], complete: boolean): void => {
     if (input.value !== query) input.value = query;
-    const key = `${query}|${matches.join()}`;
+    const key = `${query}|${matches.join()}|${complete}`;
     if (key === renderedKey) return;
     renderedKey = key;
+    const chosen = results[active];
     results = matches.slice(0, MAX_SEARCH_RESULTS);
-    active = 0;
-    const more = matches.length - results.length;
-    status.textContent = matches.length === 0 ? 'No service matches. Try fewer words.' : more > 0 ? `${more} more on the map` : '';
+    // More results may arrive for the same words; keep the one the reader had moved to.
+    active = query === renderedQuery ? Math.max(results.indexOf(chosen), 0) : 0;
+    renderedQuery = query;
+    status.textContent = statusText(matches.length, matches.length - results.length, complete);
     setOpen(document.activeElement === input);
   };
 

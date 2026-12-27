@@ -170,3 +170,14 @@
     line-height: 1.8;
     color: var(--text-muted);
 }
+
+/* Most waits are too short to notice, so the word only appears once one is not. */
+.panel-wait {
+    margin-top: 16px;
+    color: var(--text-muted);
+    animation: wait-in var(--dur) 300ms both;
+}
+
+@keyframes wait-in {
+    from { opacity: 0; }
+}

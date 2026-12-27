@@ -1,19 +1,21 @@
 import './styles/index.css';
 
-import { DOCKED_PANEL_MIN_WIDTH, QUIZ_LENGTH, SEARCH_SHORTCUT } from './config/constants';
+import { DOCKED_PANEL_MIN_WIDTH, IDLE_FALLBACK_MS, QUIZ_LENGTH, SEARCH_SHORTCUT } from './config/constants';
 import * as content from './data';
 import { findComparison } from './data/comparisons';
+import { createLibrary } from './data/library';
 import { searchServices } from './data/search';
 import { currentStepService } from './data/tours';
 import * as actions from './state/actions';
-import { createContext } from './state/context';
+import { addContent, createContext } from './state/context';
 import { loadMixups, saveMixups } from './state/mixups';
 import { deriveMapView } from './state/derive';
+import { missingPacks, neededPacks } from './state/packs';
 import { activeQuestion, firstOfCategory, questionPool, shuffle } from './state/quiz';
 import { connectRouter } from './state/router';
 import { createStore } from './state/store';
 import { applyTheme, initialTheme } from './state/theme';
-import type { AppState, Mode } from './types';
+import type { AppState, Mode, PackId } from './types';
 import { isTypingTarget, qs } from './utils/dom';
 import { createHeaderView } from './views/header';
 import { createLegendView } from './views/legend';
@@ -40,8 +42,24 @@ const store = createStore<AppState>({
   hiddenTypes: [],
   showAllEdges: false,
   guideOpen: false,
+  packs: {},
   theme: initialTheme(),
 });
+
+const setPack = (id: PackId, status: 'ready' | 'failed'): void =>
+  store.set(({ packs }) => ({ packs: { ...packs, [id]: status } }));
+
+const library = createLibrary({
+  onReady: (id, content) => {
+    addContent(ctx, content);
+    setPack(id, 'ready');
+  },
+  onFailed: (id) => setPack(id, 'failed'),
+});
+
+/** Asks once per view: after a failure the panel offers to reload the page instead. */
+const loadFor = (state: AppState): void =>
+  library.need(missingPacks(neededPacks(state, ctx), state.packs).filter((id) => state.packs[id] !== 'failed'));
 
 const isDocked = (): boolean => window.matchMedia(`(min-width: ${DOCKED_PANEL_MIN_WIDTH}px)`).matches;
 
@@ -76,6 +94,7 @@ const switchMode = (mode: Mode): void => {
 };
 
 const search = createSearchView(qs(document, '.search'), ctx.services, {
+  onOpen: () => library.need(missingPacks(['pages'], store.get().packs)),
   onQuery: (query) => store.set({ query }),
   onPick: (id) => {
     store.set({ ...actions.selectService(id), query: '' });
@@ -123,19 +142,21 @@ const panel = createPanelView(qs(document, '#panel'), ctx, {
   onReveal: () => store.set(actions.answerQuiz(ctx, '')),
   onNextQuestion: () => store.set(actions.advanceQuiz),
   onFocusEdge: (focusedEdge) => store.set({ focusedEdge }),
+  onReload: () => window.location.reload(),
 });
 
 const render = (state: AppState, prev?: AppState): void => {
   map.render(deriveMapView(state, ctx));
   panel.render(state);
   header.render(state);
-  search.render(state.query, searchServices(ctx.services, state.query));
+  search.render(state.query, searchServices(ctx.services, ctx.pages, state.query), state.packs.pages !== undefined);
   toolbar.render(state);
   legend.render(state);
   document.body.classList.toggle('panel-open', panelMode(state) !== 'browse' || state.guideOpen);
 
   if (state.theme !== prev?.theme) applyTheme(state.theme, !!prev);
   if (prev && state.mixups !== prev.mixups) saveMixups(state.mixups);
+  loadFor(state);
 
   if (anchorTile(state) !== (prev && anchorTile(prev))) revealAnchor();
 };
@@ -164,3 +185,15 @@ document.fonts?.ready.then(() => {
   map.relayout();
   revealAnchor();
 });
+
+/** Fetches the rest while nobody waits, so later clicks are instant and the map keeps working offline. */
+const loadRestWhenIdle = (): void => {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+  if (connection?.saveData) return;
+  // Safari has no requestIdleCallback.
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(() => library.loadRest());
+  else setTimeout(library.loadRest, IDLE_FALLBACK_MS);
+};
+
+if (document.readyState === 'complete') loadRestWhenIdle();
+else window.addEventListener('load', loadRestWhenIdle, { once: true });

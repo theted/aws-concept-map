@@ -60,22 +60,30 @@ export interface Snippet {
   code: string;
 }
 
-/** An idea that exams test apart from any one service, such as RAG or recovery objectives. */
-export interface Concept {
+/** An idea that exams test apart from any one service, such as RAG or recovery objectives: enough to list it. */
+export interface ConceptCard {
   id: string;
   theme: ConceptTheme;
   /** Task statements it covers in each exam guide, main one first. "2.1" belongs to the second domain. */
   tasks: Partial<Record<ExamId, string[]>>;
   title: string;
   summary: string;
+  /** Tiles where the idea shows up in AWS, most important first */
+  services: { service: string }[];
+}
+
+export interface ConceptBody {
   figure: Figure;
   /** The idea applied to one situation, with numbers where they help */
   example: { situation: string; solution: string };
   snippet?: Snippet;
   terms: { term: string; meaning: string }[];
-  /** Tiles where the idea shows up in AWS, most important first */
+  /** The tiles of its card, and what each one does for the idea */
   services: { service: string; role: string }[];
   /** Questions to answer in your head before opening the answer */
   checks: { question: string; answer: string }[];
   remember: string;
 }
+
+/** Both parts together. The body lists the same tiles, with their roles. */
+export type Concept = Omit<ConceptCard, 'services'> & ConceptBody;
