@@ -51,7 +51,8 @@
       "Based on CloudWatch metrics or schedules",
       "Maintains application availability",
       "Works with ELB for health checks",
-      "No additional charge (pay for EC2)"
+      "No additional charge (pay for EC2)",
+      "Application Auto Scaling does the same for ECS services, DynamoDB tables, Aurora replicas and Lambda provisioned concurrency"
     ],
     "extendedDescription": "Auto Scaling Groups (ASGs) define minimum, maximum, and desired capacity. Launch templates specify instance settings; the older launch configurations are deprecated. Scaling policies: Target Tracking (maintain metric at target value), Step Scaling (scale based on threshold breaches), Simple Scaling (single adjustment), and Scheduled Scaling (time-based). Predictive scaling uses ML to forecast demand. Health checks can use EC2 status, ELB health, or custom checks. Instance refresh updates instances gradually. Lifecycle hooks allow custom actions during scale-out/in. Warm pools pre-initialize instances for faster scaling. ASGs can span multiple AZs for high availability.",
     "resources": [
@@ -132,7 +133,8 @@
       "Run containers on EC2 or Fargate",
       "Integrates with VPC networking",
       "Protected by Security Groups",
-      "Good for microservices"
+      "Good for microservices",
+      "ECS Anywhere runs tasks on your own servers"
     ],
     "extendedDescription": "ECS uses a cluster model where you define tasks (one or more containers) and services (desired count, load balancer config). Task Definitions are JSON blueprints specifying container images, CPU/memory, ports, and environment variables. Launch types: EC2 (you manage instances) or Fargate (serverless). ECS integrates with Application Load Balancer for dynamic port mapping and service discovery via Cloud Map. IAM roles can be assigned at the task level for fine-grained permissions. Container Insights provides monitoring. ECS Exec allows interactive shell access to running containers for debugging.",
     "resources": [
@@ -174,7 +176,8 @@
       "Integrates with VPC networking",
       "IAM for authentication",
       "Automatic version upgrades available",
-      "Pay for control plane + worker nodes"
+      "Pay for control plane + worker nodes",
+      "EKS Distro: the same Kubernetes as open source, to run yourself"
     ],
     "extendedDescription": "EKS runs Kubernetes control plane across multiple AZs (etcd, API server). Node types: Managed node groups (AWS manages scaling, updates), Self-managed nodes (you manage EC2), and Fargate (serverless pods). EKS add-ons: CoreDNS, kube-proxy, VPC CNI, EBS CSI driver, and more. EKS Pod Identity, or IAM Roles for Service Accounts (IRSA), gives pods their own AWS permissions. AWS Load Balancer Controller creates ALB/NLB for Services and Ingress. Amazon VPC CNI assigns VPC IPs to pods. EKS Anywhere extends EKS to on-premises. Each Kubernetes version gets 14 months of standard support, followed by 12 months of paid extended support. Logging to CloudWatch for control plane. Pricing: $0.10/hour per cluster + node/Fargate costs.",
     "resources": [
@@ -271,6 +274,39 @@
       {
         "title": "Tutorials Dojo - ECR Cheat Sheet",
         "url": "https://tutorialsdojo.com/amazon-elastic-container-registry-amazon-ecr/"
+      }
+    ]
+  },
+  "imagebuilder": {
+    "name": "Image Builder",
+    "fullName": "EC2 Image Builder",
+    "tagline": "Golden machine images",
+    "category": "compute",
+    "scope": "regional",
+    "management": "managed",
+    "pickWhen": "Every server should start from the same patched and tested image.",
+    "summary": "EC2 Image Builder makes server and container images for you, tests them, and shares them.",
+    "example": "A bank rebuilds its base image every week. New patches go in, a test runs, and only an image that passes reaches the 20 accounts.",
+    "keyPoints": [
+      "A pipeline: build, test, share",
+      "Runs on a schedule, so images stay patched",
+      "Makes machine images (AMIs) and container images",
+      "An image is shared only if its tests pass",
+      "No charge for the service itself, only for what it uses"
+    ],
+    "extendedDescription": "A recipe names the base image and the components to add, for example patches or STIG hardening. Image Builder starts a test instance, runs your checks, then copies the image to other Regions and accounts. Amazon Inspector can scan the image for known vulnerabilities. The exam clue is a golden image that must be kept up to date without manual work. Use Systems Manager Patch Manager to patch servers that already run.",
+    "resources": [
+      {
+        "title": "What is Image Builder?",
+        "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html"
+      },
+      {
+        "title": "Scans with Amazon Inspector",
+        "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-inspector.html"
+      },
+      {
+        "title": "Image Builder product page",
+        "url": "https://aws.amazon.com/image-builder/"
       }
     ]
   },

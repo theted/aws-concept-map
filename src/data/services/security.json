@@ -497,6 +497,39 @@
       }
     ]
   },
+  "privateca": {
+    "name": "Private CA",
+    "fullName": "AWS Private Certificate Authority",
+    "tagline": "Internal certificates",
+    "category": "security",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Internal servers, devices or users need certificates that only your company trusts.",
+    "summary": "AWS Private CA lets you run your own certificate authority without servers. It issues certificates for internal use.",
+    "example": "A factory has 5,000 sensors. Each one gets a certificate from the company, so the servers only listen to sensors that belong there.",
+    "keyPoints": [
+      "Certificates for internal servers, users, devices and code signing",
+      "Browsers outside your company do not trust them",
+      "Build a hierarchy: a root and authorities below it",
+      "ACM can request its certificates and renew them",
+      "You pay per authority each month, and per certificate"
+    ],
+    "extendedDescription": "As of December 2026, a general-purpose authority costs $400 a month, and one for short-lived certificates (up to 7 days) costs $50. An authority belongs to one Region and cannot be copied to another. Use ACM with public certificates for a website that anyone can open. Use Private CA for names and devices inside your company, and for mutual TLS.",
+    "resources": [
+      {
+        "title": "What is AWS Private CA?",
+        "url": "https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html"
+      },
+      {
+        "title": "Choosing how to issue certificates",
+        "url": "https://docs.aws.amazon.com/acm/latest/userguide/service-options.html"
+      },
+      {
+        "title": "Private CA pricing",
+        "url": "https://aws.amazon.com/private-ca/pricing/"
+      }
+    ]
+  },
   "cloudhsm": {
     "name": "CloudHSM",
     "fullName": "AWS CloudHSM",

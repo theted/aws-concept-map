@@ -1,5 +1,6 @@
 import type { AppContext } from '../../state/context';
-import type { MapViewModel, TileStatus } from '../../state/derive';
+import type { MapViewModel } from '../../state/derive';
+import type { TileStatus } from '../../state/scenes';
 import { closestWithData, prefersReducedMotion, qs } from '../../utils/dom';
 import { createArrange } from './arrange';
 import { createEdgesView } from './edgesView';
@@ -15,6 +16,8 @@ export interface MapCallbacks {
 export interface MapView {
   render: (model: MapViewModel) => void;
   reveal: (id: string, block: ScrollLogicalPosition) => void;
+  /** Scrolls to the start of the map, for when it is small enough to see whole */
+  revealStart: () => void;
   relayout: () => void;
   /** Moves keyboard focus to a tile, without scrolling to it */
   focus: (id: string) => void;
@@ -76,6 +79,7 @@ export const createMapView = (root: HTMLElement, ctx: AppContext, callbacks: Map
   });
 
   const render = (model: MapViewModel): void => {
+    container.classList.toggle('is-folded', model.folded);
     container.classList.toggle('has-spotlight', model.edges.some(({ emphasis }) => emphasis === 'focus'));
     arrange(model);
     model.tiles.forEach((status, id) => {
@@ -85,10 +89,14 @@ export const createMapView = (root: HTMLElement, ctx: AppContext, callbacks: Map
     edges.update(model.edges);
   };
 
-  const reveal = (id: string, block: ScrollLogicalPosition): void =>
-    tiles.get(id)?.scrollIntoView({ block, inline: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  const scrollTo = (el: HTMLElement | undefined, block: ScrollLogicalPosition): void =>
+    el?.scrollIntoView({ block, inline: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+
+  const reveal = (id: string, block: ScrollLogicalPosition): void => scrollTo(tiles.get(id), block);
+
+  const revealStart = (): void => scrollTo(container, 'start');
 
   const focus = (id: string): void => tiles.get(id)?.focus({ preventScroll: true });
 
-  return { render, reveal, relayout: edges.relayout, focus };
+  return { render, reveal, revealStart, relayout: edges.relayout, focus };
 };

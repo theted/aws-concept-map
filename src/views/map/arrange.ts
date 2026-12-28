@@ -16,8 +16,11 @@ type Rects = Map<string, DOMRect>;
 
 const EASING = 'cubic-bezier(0.3, 0.7, 0.1, 1)';
 
-const layoutKey = ({ grouping, tiles }: MapViewModel): string =>
-  `${grouping}|${[...tiles].filter(([, { hidden }]) => hidden).map(([id]) => id).join()}`;
+/** On its own, a trip stands in the order of travel. In the whole map tiles never change places. */
+const orderOf = ({ folded, tiles }: MapViewModel, id: string): string => String((folded && tiles.get(id)?.step) || '');
+
+const layoutKey = (model: MapViewModel): string =>
+  `${model.grouping}|${[...model.tiles.keys()].map((id) => (model.tiles.get(id)?.hidden ? id : orderOf(model, id))).join()}`;
 
 /**
  * Puts tiles into the zones of the current grouping. Tiles keep their DOM nodes, so each one can
@@ -35,7 +38,8 @@ export const createArrange = (
   const measure = (): Rects =>
     new Map([...slots].filter(([, slot]) => slot.isConnected && !slot.hidden).map(([id, slot]) => [id, slot.getBoundingClientRect()]));
 
-  const place = ({ grouping, zones, tiles }: MapViewModel): void => {
+  const place = (model: MapViewModel): void => {
+    const { grouping, zones, tiles } = model;
     if (grouping !== currentGrouping) {
       frames.innerHTML = framesHtml(GROUPINGS[grouping]);
       frames.dataset.layout = GROUPINGS[grouping].layout;
@@ -44,6 +48,7 @@ export const createArrange = (
     const lists = new Map([...frames.querySelectorAll<HTMLElement>('[data-tiles]')].map((el) => [el.dataset.tiles, el]));
     slots.forEach((slot, id) => {
       slot.hidden = tiles.get(id)?.hidden ?? false;
+      slot.style.order = orderOf(model, id);
       const list = lists.get(zones.get(id));
       if (slot.parentElement !== list) list?.append(slot);
     });

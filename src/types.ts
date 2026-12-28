@@ -1,3 +1,5 @@
+import type { ConceptTheme } from './conceptTypes';
+
 /** Service categories. They decide a service's color, and its zone in the architecture layout. */
 export type CategoryId =
   | 'edge'
@@ -61,6 +63,7 @@ export interface Notice {
   checked: string;
 }
 
+/** What the map shows of a service. Its texts come with its page. */
 export interface Service {
   name: string;
   fullName: string;
@@ -69,9 +72,12 @@ export interface Service {
   category: CategoryId;
   scope: Scope;
   management: Management;
+  notices?: Notice[];
+}
+
+export interface ServicePage {
   /** The situation that calls for this service, in one sentence */
   pickWhen: string;
-  notices?: Notice[];
   summary: string;
   /** One concrete use, with a who and a what */
   example: string;
@@ -81,6 +87,7 @@ export interface Service {
 }
 
 export type ServiceMap = Readonly<Record<string, Service>>;
+export type PageMap = Readonly<Record<string, ServicePage>>;
 
 /** Directed relationship that reads as a sentence: `${from} ${verb} ${to}` */
 export interface Connection {
@@ -126,6 +133,15 @@ export interface Comparison {
 }
 
 export type * from './conceptTypes';
+
+/**
+ * Content that is loaded when a view needs it. The pages of the services, everything to browse
+ * (stories, comparisons and cards of the concepts), the practice questions, and concept texts by theme.
+ */
+export type PackId = 'pages' | 'learn' | 'questions' | ConceptTheme;
+
+/** Absent until a pack has been asked for and has arrived, or failed to. */
+export type Packs = Readonly<Partial<Record<PackId, 'ready' | 'failed'>>>;
 
 export interface Exam {
   id: ExamId;
@@ -175,13 +191,21 @@ export interface Quiz {
   missed: readonly number[];
 }
 
+/** A walk over the map from one service to another. An end is null until the user has picked it. */
+export interface Trip {
+  from: string | null;
+  to: string | null;
+  /** Which of the possible ways is shown, best first */
+  way: number;
+}
+
 /** How often each pair of services was mistaken for one another, keyed `a.b` */
 export type Mixups = Readonly<Record<string, number>>;
 
 export type ThemeName = 'light' | 'dark';
 
 /**
- * Panel layers stack: an open service covers a concept, tour, comparison or quiz without ending it,
+ * Panel layers stack: an open service covers a concept, tour, comparison, trip or quiz without ending it,
  * so closing the service returns to where the user was.
  */
 export interface AppState {
@@ -198,6 +222,9 @@ export interface AppState {
   tour: TourPosition | null;
   comparison: string | null;
   concept: string | null;
+  trip: Trip | null;
+  /** Keeps every tile in place while a trip is shown, instead of only its stops */
+  wholeMap: boolean;
   quiz: Quiz | null;
   /** Saved between visits */
   mixups: Mixups;
@@ -205,5 +232,6 @@ export interface AppState {
   showAllEdges: boolean;
   /** Small screens: panel opened manually to show the current mode's list */
   guideOpen: boolean;
+  packs: Packs;
   theme: ThemeName;
 }

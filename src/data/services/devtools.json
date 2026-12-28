@@ -50,7 +50,7 @@
       "Manual approval actions",
       "V1 bills per active pipeline, V2 per minute of execution"
     ],
-    "extendedDescription": "Pipelines consist of stages (Source, Build, Test, Deploy, etc.) containing actions. Source actions: CodeCommit, S3, GitHub, Bitbucket, ECR. Build/Test actions: CodeBuild, Jenkins, third-party tools. Deploy actions: CodeDeploy, ECS, S3, CloudFormation, Elastic Beanstalk, Lambda. Manual approval actions gate deployments. Parallel actions run concurrently within a stage. Artifacts pass between stages via S3. Variables enable dynamic configuration. Triggers: webhooks and events, filtered by branch, tag or file path in V2 pipelines. Cross-account/cross-region deployment supported. Pipeline execution history tracks all runs. EventBridge integration enables custom notifications.",
+    "extendedDescription": "Pipelines consist of stages (Source, Build, Test, Deploy, etc.) containing actions. Source actions: CodeCommit, S3, ECR, and GitHub, GitLab or Bitbucket through AWS CodeConnections (earlier called CodeStar Connections). Build/Test actions: CodeBuild, Jenkins, third-party tools. Deploy actions: CodeDeploy, ECS, S3, CloudFormation, Elastic Beanstalk, Lambda. Manual approval actions gate deployments. Parallel actions run concurrently within a stage. Artifacts pass between stages via S3. Variables enable dynamic configuration. Triggers: webhooks and events, filtered by branch, tag or file path in V2 pipelines. Cross-account/cross-region deployment supported. Pipeline execution history tracks all runs. EventBridge integration enables custom notifications.",
     "resources": [
       {
         "title": "CodePipeline Documentation",
@@ -369,6 +369,138 @@
       {
         "title": "Introducing Strands Agents",
         "url": "https://strandsagents.com/blog/introducing-strands-agents/"
+      }
+    ]
+  },
+  "cli": {
+    "name": "CLI",
+    "fullName": "AWS Command Line Interface",
+    "tagline": "AWS in the terminal",
+    "category": "devtools",
+    "scope": "global",
+    "management": "control",
+    "pickWhen": "You repeat the same steps, or want to call AWS from a script.",
+    "summary": "The AWS CLI is a program that lets you control AWS by typing commands.",
+    "example": "Every Friday someone copies 300 reports to S3 by hand. One line in a script now does it: aws s3 sync.",
+    "keyPoints": [
+      "One tool for all AWS services",
+      "Works on Windows, macOS and Linux",
+      "Commands can go in scripts, unlike clicks",
+      "Uses the same API as the console and the SDKs",
+      "Version 2 is the current one"
+    ],
+    "extendedDescription": "New AWS features reach the CLI at launch, or within 180 days. Sign in with short-lived credentials, for example through IAM Identity Center, instead of storing access keys. Profiles let you switch between accounts and Regions. A script says how to do something, step by step. A CloudFormation template says what should exist, so it is the better choice for whole environments.",
+    "resources": [
+      {
+        "title": "What is the AWS CLI?",
+        "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html"
+      },
+      {
+        "title": "Sign in and credentials",
+        "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-authentication.html"
+      },
+      {
+        "title": "AWS CLI product page",
+        "url": "https://aws.amazon.com/cli/"
+      }
+    ]
+  },
+  "cloudshell": {
+    "name": "CloudShell",
+    "fullName": "AWS CloudShell",
+    "tagline": "Terminal in a browser",
+    "category": "devtools",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "You want to run a few AWS commands now, without installing anything.",
+    "summary": "CloudShell is a terminal in your browser. It is already signed in to AWS and has the CLI installed.",
+    "example": "You are on a borrowed laptop and must check a server. You open CloudShell, type one command, and leave no keys behind.",
+    "keyPoints": [
+      "Signed in as you, with your console permissions",
+      "AWS CLI and common tools are installed",
+      "No extra charge",
+      "1 GB of storage per Region that stays between sessions",
+      "Stops after 20 to 30 minutes without use"
+    ],
+    "extendedDescription": "CloudShell runs Amazon Linux 2023. Files in the home folder stay, but AWS deletes them after 120 days without use. A shell can also run inside your VPC to reach private resources, and then it keeps no files. It is made for short tasks: a session ends after about 12 hours, and nothing can connect to it from outside. The exam clue is running commands without installing tools or storing keys.",
+    "resources": [
+      {
+        "title": "What is CloudShell?",
+        "url": "https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html"
+      },
+      {
+        "title": "Limits",
+        "url": "https://docs.aws.amazon.com/cloudshell/latest/userguide/limits.html"
+      },
+      {
+        "title": "CloudShell product page",
+        "url": "https://aws.amazon.com/cloudshell/"
+      }
+    ]
+  },
+  "devicefarm": {
+    "name": "Device Farm",
+    "fullName": "AWS Device Farm",
+    "tagline": "Tests on real phones",
+    "category": "devtools",
+    "scope": "regional",
+    "management": "serverless",
+    "pickWhen": "Your app must work on many phones and browsers that you do not own.",
+    "summary": "Device Farm tests your app on real phones and tablets, and on desktop browsers, that AWS hosts.",
+    "example": "An app crashes on one phone model only. The team opens that phone in the browser, repeats the steps, and reads the log.",
+    "keyPoints": [
+      "Real Android and iOS devices",
+      "Runs automated tests on many devices at once",
+      "Remote access: use a device yourself from the browser",
+      "Videos, screenshots and logs of each test",
+      "Can be a test step in CodePipeline"
+    ],
+    "extendedDescription": "Device Farm runs in one Region, US West (Oregon), as of December 2026. Bring your own tests, for example with Appium, or Selenium for desktop browsers. It can connect to a VPC to test an app that is not public yet. The exam clue is a mobile app and many device types. CodeBuild also runs tests, but not on phones.",
+    "resources": [
+      {
+        "title": "What is Device Farm?",
+        "url": "https://docs.aws.amazon.com/devicefarm/latest/developerguide/welcome.html"
+      },
+      {
+        "title": "Desktop browser testing",
+        "url": "https://docs.aws.amazon.com/devicefarm/latest/testgrid/what-is-testgrid.html"
+      },
+      {
+        "title": "Device Farm product page",
+        "url": "https://aws.amazon.com/device-farm/"
+      }
+    ]
+  },
+  "sar": {
+    "name": "Serverless App Repository",
+    "fullName": "AWS Serverless Application Repository",
+    "tagline": "Ready-made functions",
+    "category": "devtools",
+    "scope": "regional",
+    "management": "control",
+    "pickWhen": "Someone has probably built this small serverless app already, or you want to share yours.",
+    "summary": "The Serverless Application Repository is a library of ready-made serverless apps that you can deploy to your account.",
+    "example": "A team wants a message in its chat when an alarm goes off. It finds an app that does this, fills in two fields and deploys it.",
+    "keyPoints": [
+      "Find, deploy and publish serverless apps",
+      "Each app is packaged as a SAM template",
+      "Share with everyone, or only with accounts you choose",
+      "Opens from the Lambda console",
+      "No charge for the library, only for what the app uses"
+    ],
+    "extendedDescription": "An app contains functions and the resources around them, such as tables and roles, and CloudFormation creates them all. Read which permissions an app asks for before you deploy it. The exam clue is sharing or reusing serverless apps between teams. Use Service Catalog for approved products of any kind, and Marketplace for software you buy.",
+    "resources": [
+      {
+        "title": "What is the Serverless Application Repository?",
+        "url": "https://docs.aws.amazon.com/serverlessrepo/latest/devguide/what-is-serverlessrepo.html"
+      },
+      {
+        "title": "Deploy an application",
+        "url": "https://docs.aws.amazon.com/serverlessrepo/latest/devguide/serverlessrepo-how-to-consume.html"
+      },
+      {
+        "title": "Product page",
+        "url": "https://aws.amazon.com/serverless/serverlessrepo/"
       }
     ]
   }

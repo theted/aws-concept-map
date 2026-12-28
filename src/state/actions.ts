@@ -1,5 +1,5 @@
 import { clampStep, findTour } from '../data/tours';
-import type { AppState, ExamId, GroupingId, Mode, Tour } from '../types';
+import type { AppState, ExamId, GroupingId, Mode, Tour, Trip } from '../types';
 import type { AppContext } from './context';
 import { recordAnswer } from './mixups';
 import { activeQuestion, answer, createQuiz, currentQuestion, nextQuestion } from './quiz';
@@ -15,7 +15,7 @@ export const selectService = (id: string | null): Partial<AppState> => ({
   guideOpen: false,
 });
 
-const LAYERS_CLOSED: Partial<AppState> = { selected: null, tour: null, comparison: null, concept: null, focusedEdge: null };
+const LAYERS_CLOSED: Partial<AppState> = { selected: null, tour: null, comparison: null, concept: null, trip: null, focusedEdge: null };
 
 export const startTour = (id: string, step = 0): Partial<AppState> => ({
   ...LAYERS_CLOSED,
@@ -38,13 +38,25 @@ export const openConcept = (id: string): Partial<AppState> => ({
   guideOpen: false,
 });
 
+/** Starts a trip. A missing end is picked on the map. */
+export const openTrip = ({ from, to }: Pick<Trip, 'from' | 'to'>): Partial<AppState> => ({
+  ...LAYERS_CLOSED,
+  mode: 'explore',
+  trip: { from, to: to === from ? null : to, way: 0 },
+  guideOpen: false,
+});
+
+export const chooseWay =
+  (way: number): Transition =>
+  ({ trip }) => (trip ? { trip: { ...trip, way }, focusedEdge: null } : {});
+
 /** Switches the panel to a mode's start page. A quiz in progress survives a visit elsewhere. */
 export const setMode = (mode: Mode): Partial<AppState> => ({ ...LAYERS_CLOSED, mode, guideOpen: true });
 
-/** Closes the top layer only: a service first, then the concept, tour, comparison or quiz below it. */
+/** Closes the top layer only: a service first, then the concept, tour, comparison, trip or quiz below it. */
 export const closeTop: Transition = (state) => {
   if (state.selected) return selectService(null);
-  if (state.tour || state.comparison || state.concept) return { ...LAYERS_CLOSED, guideOpen: false };
+  if (state.tour || state.comparison || state.concept || state.trip) return { ...LAYERS_CLOSED, guideOpen: false };
   return { ...(state.mode === 'practice' && { quiz: null }), guideOpen: false };
 };
 
@@ -82,6 +94,15 @@ export const showHint: Transition = ({ quiz }) => (quiz ? { quiz: { ...quiz, hin
 
 export const advanceQuiz: Transition = ({ quiz }) => (quiz ? { quiz: nextQuestion(quiz) } : {});
 
+/** Fills the missing end of a trip, or opens the service. */
+export const pickService =
+  (id: string): Transition =>
+  ({ trip, selected }) => {
+    if (!trip || selected || (trip.from && trip.to)) return selectService(id);
+    if (id === trip.from || id === trip.to) return {};
+    return { trip: trip.from ? { ...trip, to: id } : { ...trip, from: id } };
+  };
+
 /** What a click on a tile means depends on what the user is doing. */
 export const activateTile =
   (ctx: AppContext, id: string): Transition =>
@@ -92,7 +113,7 @@ export const activateTile =
     const step = tour?.steps.findIndex(({ service }) => service === id) ?? -1;
     if (tour && step >= 0) return { tour: { id: tour.id, step } };
 
-    return selectService(state.selected === id ? null : id);
+    return state.selected === id ? selectService(null) : pickService(id)(state);
   };
 
 export const setGrouping = (grouping: GroupingId): Partial<AppState> => ({ grouping });
@@ -107,3 +128,7 @@ export const toggleRelationType =
       ? state.hiddenTypes.filter((t) => t !== type)
       : [...state.hiddenTypes, type],
   });
+
+export const showAllTypes: Partial<AppState> = { hiddenTypes: [] };
+
+export const toggleWholeMap: Transition = ({ wholeMap }) => ({ wholeMap: !wholeMap });

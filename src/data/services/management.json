@@ -119,6 +119,39 @@
       }
     ]
   },
+  "adot": {
+    "name": "ADOT",
+    "fullName": "AWS Distro for OpenTelemetry",
+    "tagline": "OpenTelemetry by AWS",
+    "category": "management",
+    "scope": "regional",
+    "management": "self",
+    "pickWhen": "Your traces and metrics should work with several tools, not only with AWS.",
+    "summary": "ADOT is a version of OpenTelemetry that AWS tests and supports. It collects traces and metrics from your apps.",
+    "example": "A company sends traces to X-Ray and metrics to Prometheus. It adds the libraries to its code once, and later changes the tool without touching the code.",
+    "keyPoints": [
+      "OpenTelemetry is an open standard, so your code is not tied to one tool",
+      "Libraries collect data, and a collector sends it on",
+      "Sends to X-Ray, CloudWatch, Managed Prometheus and OpenSearch",
+      "Can add tracing to several languages without code changes",
+      "Runs with EC2, ECS, EKS and Lambda"
+    ],
+    "extendedDescription": "Instrument an app once, then choose where its data goes. The collector is a small program that receives, filters and exports the data. It can run next to a container or on a server, and there is a Lambda layer for functions. AWS recommends OpenTelemetry for new X-Ray tracing. The exam clue is an open standard, or one way to collect data for several monitoring tools.",
+    "resources": [
+      {
+        "title": "ADOT and X-Ray",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html"
+      },
+      {
+        "title": "AWS Distro for OpenTelemetry",
+        "url": "https://aws.amazon.com/otel/"
+      },
+      {
+        "title": "ADOT documentation",
+        "url": "https://aws-otel.github.io/docs/introduction/"
+      }
+    ]
+  },
   "config": {
     "name": "AWS Config",
     "fullName": "AWS Config",
@@ -532,6 +565,39 @@
       {
         "title": "SOA-C03 services in scope",
         "url": "https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/soa-03-in-scope-services.html"
+      }
+    ]
+  },
+  "console": {
+    "name": "Management Console",
+    "fullName": "AWS Management Console",
+    "tagline": "AWS in the browser",
+    "category": "management",
+    "scope": "global",
+    "management": "control",
+    "pickWhen": "You want to look around, learn a service or change one thing by hand.",
+    "summary": "The Management Console is the website where you see and change everything in your AWS account.",
+    "example": "A new colleague opens the console, searches for S3, and creates a first bucket without writing a command.",
+    "keyPoints": [
+      "One website with a console for every service",
+      "Search finds services, features and documentation",
+      "Shows one Region at a time for most services",
+      "CloudShell opens a terminal inside it",
+      "A mobile app shows alarms and resources on your phone"
+    ],
+    "extendedDescription": "Clicking is good for learning, but a colleague cannot repeat it exactly. Use the CLI for scripts and CloudFormation for setups you need more than once. Management Console Private Access limits which accounts people can open from your network. The exam clue is a person without technical experience, or something done only once.",
+    "resources": [
+      {
+        "title": "What is the Management Console?",
+        "url": "https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/what-is.html"
+      },
+      {
+        "title": "Management Console",
+        "url": "https://aws.amazon.com/console/"
+      },
+      {
+        "title": "AWS Console mobile app",
+        "url": "https://aws.amazon.com/console/mobile/"
       }
     ]
   }

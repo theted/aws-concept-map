@@ -1,17 +1,20 @@
 /* Order matters: tokens first, then generic → specific. */
 @import './tokens.css';
+@import './fonts.css';
 @import './base.css';
 @import './layout.css';
 @import './search.css';
 @import './header.css';
 @import './toolbar.css';
 @import './map.css';
+@import './map-folded.css';
 @import './tiles.css';
 @import './edges.css';
 @import './panel.css';
 @import './panel-service.css';
 @import './panel-lists.css';
 @import './panel-tour.css';
+@import './panel-trip.css';
 @import './panel-practice.css';
 @import './panel-concept.css';
 @import './panel-figures.css';

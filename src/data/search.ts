@@ -1,9 +1,11 @@
-import type { Service, ServiceMap } from '../types';
+import type { PageMap, Service, ServiceMap, ServicePage } from '../types';
 
 const normalize = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-const haystack = (id: string, { name, fullName, tagline, summary, pickWhen, notices = [] }: Service): string =>
-  normalize([id, name, fullName, tagline, summary, pickWhen, ...notices.map(({ what }) => what ?? '')].join(' '));
+const haystack = (id: string, { name, fullName, tagline, notices = [] }: Service, page?: ServicePage): string =>
+  normalize(
+    [id, name, fullName, tagline, page?.summary ?? '', page?.pickWhen ?? '', ...notices.map(({ what }) => what ?? '')].join(' ')
+  );
 
 /**
  * The exam notes mention many features (Parameter Store, Guardrails) that are no tile of their own.
@@ -14,8 +16,8 @@ const MIN_PHRASE_LENGTH = 3;
 /** Below every match in the names and summaries. */
 const NOTES_RANK = 5;
 
-const notes = ({ keyPoints, extendedDescription }: Service): string =>
-  ` ${normalize([...keyPoints, extendedDescription].join(' . '))}`;
+const notes = (page?: ServicePage): string =>
+  page ? ` ${normalize([...page.keyPoints, page.extendedDescription].join(' . '))}` : '';
 
 /** Name matches rank above matches in the full name or tagline, and those above body text. */
 const score = (id: string, service: Service, needle: string): number => {
@@ -28,9 +30,10 @@ const score = (id: string, service: Service, needle: string): number => {
 
 /**
  * Returns ids of services matching every word of the query, best match first.
- * An empty query matches nothing (callers treat that as "no filter").
+ * An empty query matches nothing (callers treat that as "no filter"). Until the pages have arrived,
+ * only names and taglines can match.
  */
-export const searchServices = (services: ServiceMap, query: string): string[] => {
+export const searchServices = (services: ServiceMap, pages: PageMap, query: string): string[] => {
   const needle = normalize(query);
   if (!needle) return [];
   const words = needle.split(' ');
@@ -40,9 +43,9 @@ export const searchServices = (services: ServiceMap, query: string): string[] =>
 
   return Object.entries(services)
     .flatMap(([id, service]) => {
-      const text = haystack(id, service);
+      const text = haystack(id, service, pages[id]);
       if (words.every((word) => text.includes(word))) return [{ id, rank: score(id, service, needle) }];
-      return searchNotes && notes(service).includes(` ${needle}`) ? [{ id, rank: NOTES_RANK }] : [];
+      return searchNotes && notes(pages[id]).includes(` ${needle}`) ? [{ id, rank: NOTES_RANK }] : [];
     })
     .sort((a, b) => a.rank - b.rank)
     .map(({ id }) => id);

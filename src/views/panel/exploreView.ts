@@ -36,18 +36,16 @@ const domainRow = ({ title, weight }: Exam['domains'][number]): string => `
 
 const fact = (term: string, value: string): string => `<div><dt>${esc(term)}</dt><dd>${value}</dd></div>`;
 
-const examIntro = (exam: Exam, { concepts }: AppContext): string => {
+const examIntro = (exam: Exam): string => {
   const { name, code, level, about, experience, questions, scoredQuestions, minutes, passingScore, url, status, domains, services } = exam;
-  const hasConcepts = concepts.some(({ tasks }) => tasks[exam.id]);
-  const practice = `<button type="button" class="btn ${hasConcepts ? '' : 'btn--primary'}" data-action="practice">Practice</button>`;
   return `
     <p class="exam-code">${esc(code)}, ${esc(level.toLowerCase())}</p>
     <h2 class="panel-title">${esc(name)}</h2>
     ${statusCallout(status)}
     <p class="lead">${esc(about)}</p>
     <div class="button-row button-row--even">
-      ${hasConcepts ? '<button type="button" class="btn btn--primary" data-action="concepts">Learn the concepts</button>' : ''}
-      ${practice}
+      <button type="button" class="btn btn--primary" data-action="concepts">Learn the concepts</button>
+      <button type="button" class="btn" data-action="practice">Practice</button>
     </div>
     <dl class="facts">
       ${fact('Made for', esc(experience))}
@@ -57,18 +55,26 @@ const examIntro = (exam: Exam, { concepts }: AppContext): string => {
     </dl>
     ${section('What it tests', `<ul class="domains">${domains.map(domainRow).join('')}</ul>
       <p class="prose domains-note">${questions - scoredQuestions} of the ${questions} questions do not count. AWS tries them out, and does not say which ones they are.</p>`)}
-    ${section('On the map', `<p class="prose">You now see the ${services.length} services from this site that the exam guide names. AWS says its own list is not complete.</p>`)}`;
+    ${section('On the map', `<p class="prose">You now see the ${services.length} services from this site that the exam guide names. AWS says its own list is not complete.</p>${TRIP_BUTTON}`)}`;
 };
+
+const TRIP_BUTTON = `
+  <button type="button" class="btn trip-start" data-trip=".">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18.500" r="2.500" /><circle cx="18" cy="5.500" r="2.500" /><path d="M8.500 18.500H15a3.250 3.250 0 000-6.500H9a3.250 3.250 0 010-6.500h6.500" /></svg>
+    Find a route between two services
+  </button>`;
 
 const welcome = (ctx: AppContext): string => `
   <h2 class="panel-title">See how AWS fits together</h2>
   <p class="lead">${Object.keys(ctx.services).length} services and ${ctx.connections.length} relationships on one map. Colors match the official AWS diagrams.</p>
+  ${TRIP_BUTTON}
   ${examPicker(ctx)}`;
 
 const HOW_TO = `
   <ul class="howto">
     <li><strong>Hover a tile</strong> to see what it connects to.</li>
     <li><strong>Select it</strong> to read when to pick it and what the exam asks.</li>
+    <li><strong>Find a route</strong> to see how one service reaches another.</li>
     <li><strong>Regroup the map</strong> to see the same services by where they live, what you manage or exam level.</li>
   </ul>`;
 
@@ -79,7 +85,7 @@ export const exploreView = (state: AppState, ctx: AppContext): string => {
   return `
     <div class="panel-body">
       ${topbar('Guide', 'Close guide')}
-      ${exam ? examIntro(exam, ctx) : welcome(ctx)}
+      ${exam ? examIntro(exam) : welcome(ctx)}
       ${closuresSection(exam, ctx)}
       ${section(`Grouped by ${grouping.label.toLowerCase()}`, `<p class="prose">${esc(grouping.description)}</p>`)}
       ${section('How to use the map', HOW_TO)}

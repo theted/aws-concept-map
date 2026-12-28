@@ -71,9 +71,26 @@ describe('createPanelView', () => {
     expect(env.callbacks.onConcepts).toHaveBeenCalled();
     env.click('[data-action="practice"]');
     expect(env.callbacks.onPractice).toHaveBeenCalled();
+  });
 
-    env.view.render(baseState({ exam: 'saa' }));
-    expect(env.root.querySelector('[data-action="concepts"]')).toBeNull();
+  describe('while content is on its way', () => {
+    it('opens a service with what the map knows, and fills in the rest when it is here', () => {
+      env.view.render(baseState({ selected: 'lambda', packs: {} }));
+      expect(env.root.querySelector('.panel-title')?.textContent).toBe('Lambda');
+      expect(env.root.querySelector('[role="status"]')?.textContent).toBe('Loading…');
+      expect(env.root.querySelector('[data-action="close"]')).not.toBeNull();
+
+      env.view.render(baseState({ selected: 'lambda' }));
+      expect(env.root.querySelector('[role="status"]')).toBeNull();
+      expect(env.root.querySelector('.lead')?.textContent).toBe('Lambda summary');
+    });
+
+    it('says so when it did not arrive, and offers to reload', () => {
+      env.view.render(baseState({ mode: 'stories', packs: { learn: 'failed' } }));
+      expect(env.root.querySelector('[role="alert"]')?.textContent).toContain('did not load');
+      env.click('[data-action="reload"]');
+      expect(env.callbacks.onReload).toHaveBeenCalled();
+    });
   });
 
   it('returns to the same place in a long list', () => {
@@ -173,7 +190,11 @@ describe('createPanelView', () => {
 
   it('escapes content', () => {
     const root = document.createElement('div');
-    const evil = { ...ctx, services: { ...ctx.services, x: { ...ctx.services.s3, name: '<img src=x onerror=alert(1)>' } } };
+    const evil = {
+      ...ctx,
+      services: { ...ctx.services, x: { ...ctx.services.s3, name: '<img src=x onerror=alert(1)>' } },
+      pages: { ...ctx.pages, x: ctx.pages.s3 },
+    };
     createPanelView(root, evil, env.callbacks).render(baseState({ selected: 'x' }));
     expect(root.querySelector('img')).toBeNull();
     expect(root.querySelector('.panel-title')?.textContent).toBe('<img src=x onerror=alert(1)>');

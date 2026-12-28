@@ -77,6 +77,39 @@
       }
     ]
   },
+  "support": {
+    "name": "Support",
+    "fullName": "AWS Support",
+    "tagline": "Help from AWS",
+    "category": "governance",
+    "scope": "global",
+    "management": "control",
+    "pickWhen": "You want an AWS engineer to answer within minutes when production is down.",
+    "summary": "AWS Support gives every account basic help. Paid plans add engineers at any hour and faster answers.",
+    "example": "The checkout of a web shop breaks on a Friday night. With Business Support+, an AWS engineer answers within 30 minutes.",
+    "keyPoints": [
+      "Basic is free: billing help, the Health Dashboard and core Trusted Advisor checks",
+      "Business Support+: engineers at any hour, 30 minutes when a critical system is down",
+      "Enterprise: 15 minutes, and a Technical Account Manager who knows your setup",
+      "Unified Operations: 5 minutes, and AWS watches your most important workloads",
+      "Business Support+ and higher unlock all Trusted Advisor checks and the Support API"
+    ],
+    "extendedDescription": "As of December 2026, paid plans start at $29 a month per account for Business Support+, $5,000 for Enterprise and $50,000 for Unified Operations. Above that minimum, the price is a share of your AWS bill. Older study material names Developer, Business and Enterprise On-Ramp. Those plans end on January 1, 2027, except in AWS GovCloud (US). The exam clue for Enterprise is a named contact, the Technical Account Manager (TAM). On every paid plan, a production system that is down gets an answer within an hour.",
+    "resources": [
+      {
+        "title": "Compare Support plans",
+        "url": "https://aws.amazon.com/premiumsupport/plans/"
+      },
+      {
+        "title": "Support plans and response times",
+        "url": "https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+      },
+      {
+        "title": "Support plan pricing",
+        "url": "https://aws.amazon.com/premiumsupport/pricing/"
+      }
+    ]
+  },
   "costexplorer": {
     "name": "Cost Explorer",
     "fullName": "AWS Cost Explorer",
@@ -310,6 +343,39 @@
       {
         "title": "License Manager product page",
         "url": "https://aws.amazon.com/license-manager/"
+      }
+    ]
+  },
+  "marketplace": {
+    "name": "Marketplace",
+    "fullName": "AWS Marketplace",
+    "tagline": "Software from others",
+    "category": "governance",
+    "scope": "global",
+    "management": "control",
+    "pickWhen": "You need software from another company, and want it on your AWS bill.",
+    "summary": "AWS Marketplace is a catalog where other companies sell software, data and services that run on AWS or work with it.",
+    "example": "A team needs a firewall from a brand it already knows. It subscribes, starts the ready-made server image, and pays by the hour on the AWS bill.",
+    "keyPoints": [
+      "Server images, containers, SaaS, data and professional services",
+      "Pay by the hour, month or year, or bring your own license",
+      "Charges appear on your AWS bill",
+      "Private offers: a price agreed between you and the seller",
+      "Private Marketplace limits accounts to products you have approved"
+    ],
+    "extendedDescription": "Many products have a free trial. With server images, you pay for the software and also for the EC2 instances it runs on. Private Marketplace works with AWS Organizations: administrators make a list of approved products per group of accounts, and users can request others. The exam clue is third-party software, or one bill for AWS and software from others.",
+    "resources": [
+      {
+        "title": "What is AWS Marketplace?",
+        "url": "https://docs.aws.amazon.com/marketplace/latest/buyerguide/what-is-marketplace.html"
+      },
+      {
+        "title": "Private Marketplace",
+        "url": "https://docs.aws.amazon.com/marketplace/latest/buyerguide/private-marketplace-current.html"
+      },
+      {
+        "title": "AWS Marketplace",
+        "url": "https://aws.amazon.com/marketplace"
       }
     ]
   },

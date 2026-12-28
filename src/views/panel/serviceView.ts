@@ -3,10 +3,11 @@ import { MAX_CONCEPT_LINKS } from '../../config/constants';
 import { MANAGEMENT, SCOPES } from '../../config/facets';
 import { RELATION_TYPES, RELATION_TYPE_IDS } from '../../config/relations';
 import { edgeId, groupByType, type Relation } from '../../data/graph';
+import { tripEnds } from '../../state/url';
 import { conceptsFeaturing } from '../../data/concepts';
 import { toursFeaturing } from '../../data/tours';
 import type { AppContext } from '../../state/context';
-import type { AppState, RelationType, Service } from '../../types';
+import type { AppState, RelationType, Service, ServicePage } from '../../types';
 import { esc } from '../../utils/dom';
 import { icon } from '../icon';
 import { bulletList, section, serviceName, swatch, topbar } from './fragments';
@@ -36,7 +37,8 @@ const relationsSection = (id: string, ctx: AppContext): string => {
   const relations = ctx.graph.relationsOf(id);
   if (relations.length === 0) return '';
   const groups = groupByType(relations, RELATION_TYPE_IDS).map((group) => relationGroup(group, ctx)).join('');
-  return section('How it connects', groups, `<span class="count">${relations.length}</span>`);
+  const start = `<button type="button" class="btn trip-start" data-trip="${esc(tripEnds({ from: id, to: null }))}">Find a route from here</button>`;
+  return section('How it connects', `${start}${groups}`, `<span class="count">${relations.length}</span>`);
 };
 
 const factsHtml = (id: string, { scope, management }: Service, { exams }: AppContext): string => {
@@ -76,7 +78,7 @@ const toursSection = (id: string, ctx: AppContext): string => {
   return chips.length ? section('See it in a story', chipList(chips)) : '';
 };
 
-const resourcesSection = ({ resources }: Service): string =>
+const resourcesSection = ({ resources }: ServicePage): string =>
   resources.length === 0
     ? ''
     : section(
@@ -87,41 +89,49 @@ const resourcesSection = ({ resources }: Service): string =>
       );
 
 /** Tells the user what closing this page returns to. */
-const closeLabel = ({ tour, comparison, concept, quiz, mode }: AppState): string => {
+const closeLabel = ({ tour, comparison, concept, trip, quiz, mode }: AppState): string => {
   if (tour) return 'Back to the story';
   if (comparison) return 'Back to the comparison';
   if (concept) return 'Back to the concept';
+  if (trip) return 'Back to the route';
   return quiz && mode === 'practice' ? 'Back to practice' : 'Close';
+};
+
+/** What the map already knows about a service, so its page can open with this before the texts arrive. */
+export const serviceHead = (id: string, state: AppState, { services }: AppContext): string => {
+  const { name, fullName, category } = services[id];
+  const back = closeLabel(state);
+  const backLink =
+    back === 'Close' ? '' : `<button type="button" class="text-btn back-link" data-action="close">${back}</button>`;
+  return `
+    ${topbar(backLink || esc(CATEGORIES[category].label), back)}
+    <div class="service-head">
+      ${icon(id, 'service-icon')}
+      <div>
+        <h2 class="panel-title">${esc(name)}</h2>
+        ${fullName !== name ? `<p class="full-name">${esc(fullName)}</p>` : ''}
+      </div>
+    </div>`;
 };
 
 export const serviceView = (id: string, state: AppState, ctx: AppContext): string => {
   const service = ctx.services[id];
-  const back = closeLabel(state);
-  const backLink =
-    back === 'Close' ? '' : `<button type="button" class="text-btn back-link" data-action="close">${back}</button>`;
-
+  const page = ctx.pages[id];
   return `
     <div class="panel-body" style="--cat: var(--cat-${service.category})">
-      ${topbar(backLink || esc(CATEGORIES[service.category].label), back)}
-      <div class="service-head">
-        ${icon(id, 'service-icon')}
-        <div>
-          <h2 class="panel-title">${esc(service.name)}</h2>
-          ${service.fullName !== service.name ? `<p class="full-name">${esc(service.fullName)}</p>` : ''}
-        </div>
-      </div>
+      ${serviceHead(id, state, ctx)}
       ${serviceWarning(id, ctx)}
-      <p class="lead">${esc(service.summary)}</p>
-      <p class="callout callout--pick"><strong>Pick it when</strong> <span>${esc(service.pickWhen)}</span></p>
+      <p class="lead">${esc(page.summary)}</p>
+      <p class="callout callout--pick"><strong>Pick it when</strong> <span>${esc(page.pickWhen)}</span></p>
       ${factsHtml(id, service, ctx)}
       ${partsSection(id, ctx)}
-      ${section('For example', `<p class="prose">${esc(service.example)}</p>`)}
-      ${section('Know for the exam', bulletList(service.keyPoints))}
+      ${section('For example', `<p class="prose">${esc(page.example)}</p>`)}
+      ${section('Know for the exam', bulletList(page.keyPoints))}
       ${relationsSection(id, ctx)}
       ${comparisonsSection(id, ctx)}
       ${toursSection(id, ctx)}
       ${conceptsSection(id, ctx)}
-      ${service.extendedDescription ? section('In depth', `<p class="prose">${esc(service.extendedDescription)}</p>`) : ''}
-      ${resourcesSection(service)}
+      ${page.extendedDescription ? section('In depth', `<p class="prose">${esc(page.extendedDescription)}</p>`) : ''}
+      ${resourcesSection(page)}
     </div>`;
 };

@@ -11,6 +11,8 @@ export const HASH_KEYS = {
   step: 'step',
   comparison: 'compare',
   concept: 'concept',
+  trip: 'route',
+  way: 'way',
   mode: 'view',
   grouping: 'group',
   exam: 'exam',
@@ -28,6 +30,10 @@ export const EDGE_GEOMETRY = {
   maxBend: 48,
   /** Space between a tile border and the line/arrow tip (px) */
   gap: 3,
+  /** Tiles closer together than this have no room for a line between them, so it goes around (px) */
+  near: 16,
+  /** How far such a line swings out (px) */
+  detour: 12,
 } as const;
 
 export const SEARCH_SHORTCUT = '/';
@@ -35,6 +41,9 @@ export const MAX_SEARCH_RESULTS = 8;
 
 /** Questions per practice round: short enough to finish in one sitting. */
 export const QUIZ_LENGTH = 10;
+
+/** How long to wait before loading the rest in browsers that cannot say when they are idle. */
+export const IDLE_FALLBACK_MS = 1500;
 
 /** Duration of the tiles' move when the grouping or exam filter changes. */
 export const REGROUP_MS = 520;

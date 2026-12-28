@@ -144,7 +144,13 @@
       "ses",
       "discovery",
       "amazonq",
-      "migrationhub"
+      "migrationhub",
+      "cli",
+      "console",
+      "support",
+      "marketplace",
+      "sct",
+      "migrationevaluator"
     ]
   },
   {
@@ -395,7 +401,11 @@
       "transferfamily",
       "dataexchange",
       "kinesisvideo",
-      "discovery"
+      "discovery",
+      "cli",
+      "console",
+      "devicefarm",
+      "sar"
     ]
   },
   {
@@ -493,7 +503,10 @@
       "sam",
       "codeartifact",
       "amplify",
-      "kiro"
+      "kiro",
+      "cli",
+      "cloudshell",
+      "privateca"
     ]
   },
   {
@@ -614,7 +627,8 @@
       "storagegateway",
       "ses",
       "devopsagent",
-      "securityagent"
+      "securityagent",
+      "imagebuilder"
     ]
   },
   {
@@ -732,7 +746,8 @@
       "efs",
       "s3",
       "glacier",
-      "amazonq"
+      "amazonq",
+      "cli"
     ]
   },
   {
@@ -1021,7 +1036,9 @@
       "datasync",
       "transferfamily",
       "dataterminal",
-      "codecommit"
+      "codecommit",
+      "adot",
+      "sct"
     ]
   }
 ]

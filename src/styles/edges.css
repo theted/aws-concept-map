@@ -36,6 +36,30 @@
     to { stroke-dasharray: 1; stroke-dashoffset: 0; }
 }
 
+/* A trip is the subject of the map, not a hint about it, and is drawn leg by leg from its start. */
+.edge.is-leg {
+    stroke-width: 3;
+    opacity: 1;
+}
+
+.edge.is-leg.is-new {
+    animation: leg-draw 420ms var(--ease) calc(var(--order) * 200ms) both;
+}
+
+.edge.is-leg.is-against.is-new {
+    --from: -1;
+}
+
+.is-moving .edge.is-new {
+    animation-play-state: paused;
+}
+
+@keyframes leg-draw {
+    0% { stroke-dasharray: 1; stroke-dashoffset: var(--from, 1); opacity: 0; }
+    1% { opacity: 1; }
+    100% { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+
 .arrow path { fill: var(--rel); }
 .arrow--network { --rel: var(--rel-network); }
 .arrow--invoke { --rel: var(--rel-invoke); }

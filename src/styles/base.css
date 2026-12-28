@@ -53,6 +53,12 @@ svg {
     display: block;
 }
 
+.sprite-loader {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
 :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
@@ -198,6 +204,7 @@ kbd {
     *::after {
         /* The map waits for `animationend`, so animations still have to run. */
         animation-duration: 1ms !important;
+        animation-delay: 0s !important;
         /* None, not 1ms: with a duration, inherited changes reach nested elements one level per frame. */
         transition: none !important;
     }

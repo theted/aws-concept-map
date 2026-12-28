@@ -20,6 +20,12 @@ describe('parseHash', () => {
     expect(parseHash('#tour=x&step=-4').tour?.step).toBe(0);
   });
 
+  it('reads a trip with either end still open', () => {
+    expect(parseHash('#route=lambda.iam&way=2')).toEqual(route({ trip: { from: 'lambda', to: 'iam', way: 1 } }));
+    expect(parseHash('#route=lambda.').trip).toEqual({ from: 'lambda', to: null, way: 0 });
+    expect(parseHash('#route=.').trip).toEqual({ from: null, to: null, way: 0 });
+  });
+
   it('returns the empty route for empty or unknown hashes', () => {
     expect(parseHash('')).toEqual(EMPTY_ROUTE);
     expect(parseHash('#foo=bar')).toEqual(EMPTY_ROUTE);
@@ -34,6 +40,8 @@ describe('toHash', () => {
       route({ mode: 'stories', tour: { id: 'three-tier', step: 4 }, exam: 'saa' }),
       route({ mode: 'compare', comparison: 'caching', grouping: 'scope' }),
       route({ mode: 'concepts', concept: 'rag', exam: 'aif' }),
+      route({ trip: { from: 'route53', to: 'dynamodb', way: 2 }, exam: 'saa' }),
+      route({ trip: { from: null, to: 'dynamodb', way: 0 } }),
       route({ mode: 'practice' }),
       EMPTY_ROUTE,
     ];
@@ -60,6 +68,13 @@ describe('route comparison', () => {
   it('treats steps within one tour and map rearrangements as minor', () => {
     expect(isMinorChange(tourStep(1), tourStep(2))).toBe(true);
     expect(isMinorChange(route({ service: 'iam' }), route({ service: 'iam', grouping: 'scope', exam: 'clf' }))).toBe(true);
+  });
+
+  it('treats every change to a trip as minor, but not opening one', () => {
+    const trip = (from: string, to: string | null) => route({ trip: { from, to, way: 0 } });
+    expect(isMinorChange(trip('iam', null), trip('s3', 'iam'))).toBe(true);
+    expect(isMinorChange(EMPTY_ROUTE, trip('iam', null))).toBe(false);
+    expect(isMinorChange(trip('iam', 's3'), route({ service: 'iam' }))).toBe(false);
   });
 
   it('gives new content its own history entry', () => {

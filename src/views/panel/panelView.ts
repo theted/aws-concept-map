@@ -1,6 +1,7 @@
 import { findComparison } from '../../data/comparisons';
 import { clampStep, findTour } from '../../data/tours';
 import type { AppContext } from '../../state/context';
+import { viewStatus } from '../../state/packs';
 import type { AppState, ExamId } from '../../types';
 import { closestWithData } from '../../utils/dom';
 import { compareListView, comparisonView } from './compareView';
@@ -10,15 +11,22 @@ import { practiceView } from './practiceView';
 import { serviceView } from './serviceView';
 import { storiesView } from './storiesView';
 import { tourView } from './tourView';
+import { tripView } from './tripView';
+import { failedView, loadingView } from './waitingView';
 
 /** `browse` is a mode's start page; everything else is something the user opened. */
-export type PanelMode = 'browse' | 'service' | 'tour' | 'comparison' | 'concept' | 'quiz';
+export type PanelMode = 'browse' | 'service' | 'tour' | 'comparison' | 'concept' | 'trip' | 'quiz';
 
 export interface PanelCallbacks {
   onSelect: (id: string) => void;
   onTour: (id: string, step: number) => void;
   onComparison: (id: string) => void;
   onConcept: (id: string) => void;
+  /** Both ends as in the URL, such as `lambda.dynamodb` */
+  onTrip: (ends: string) => void;
+  onWay: (way: number) => void;
+  onWholeMap: () => void;
+  onAllTypes: () => void;
   onExam: (id: ExamId) => void;
   onStep: (step: number) => void;
   onNext: () => void;
@@ -32,23 +40,25 @@ export interface PanelCallbacks {
   onReveal: () => void;
   onNextQuestion: () => void;
   onFocusEdge: (id: string | null) => void;
+  onReload: () => void;
 }
 
 export interface PanelView {
   render: (state: AppState) => void;
 }
 
-export const panelMode = ({ selected, tour, comparison, concept, quiz, mode }: AppState): PanelMode => {
+export const panelMode = ({ selected, tour, comparison, concept, trip, quiz, mode }: AppState): PanelMode => {
   if (selected) return 'service';
   if (tour) return 'tour';
   if (comparison) return 'comparison';
   if (concept) return 'concept';
+  if (trip) return 'trip';
   return quiz && mode === 'practice' ? 'quiz' : 'browse';
 };
 
 /** Identity of what the panel shows; it only re-renders when this changes. */
 const contentKey = (state: AppState): string => {
-  const { selected, tour, comparison, concept, quiz, mode, grouping, exam, mixups } = state;
+  const { selected, tour, comparison, concept, trip, quiz, mode, grouping, exam, mixups } = state;
   switch (panelMode(state)) {
     case 'service':
       return `service:${selected}`;
@@ -58,6 +68,8 @@ const contentKey = (state: AppState): string => {
       return `comparison:${comparison}`;
     case 'concept':
       return `concept:${concept}:${exam}`;
+    case 'trip':
+      return `trip:${trip?.from}.${trip?.to}:${trip?.way}:${state.wholeMap}:${exam}:${state.hiddenTypes.join()}`;
     case 'quiz':
       return `quiz:${quiz?.order.join()}:${quiz?.index}:${quiz?.picked}:${quiz?.hint}`;
     default:
@@ -79,8 +91,11 @@ const contentFor = (state: AppState, ctx: AppContext): string => {
   const comparison = findComparison(ctx, state.comparison);
   if (comparison) return comparisonView(comparison, ctx);
   const concept = ctx.concepts.find(({ id }) => id === state.concept);
-  return concept ? conceptView(concept, state, ctx) : browseView(state, ctx);
+  if (concept) return conceptView(concept, state, ctx);
+  return state.trip ? tripView(state.trip, state, ctx) : browseView(state, ctx);
 };
+
+const VIEWS = { ready: contentFor, loading: loadingView, failed: failedView };
 
 /** Same story or same start page: keep the reader's scroll position. */
 const sameSubject = (a: string, b: string): boolean => {
@@ -127,7 +142,10 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
     'start-quiz': callbacks.onStartQuiz,
     hint: callbacks.onHint,
     reveal: callbacks.onReveal,
+    reload: callbacks.onReload,
     'next-question': callbacks.onNextQuestion,
+    'whole-map': callbacks.onWholeMap,
+    'all-types': callbacks.onAllTypes,
   };
 
   /** Checked in order, so an element with both a tour and a step opens the tour at that step. */
@@ -136,6 +154,8 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
     ['tour', (value, el) => callbacks.onTour(value, Number(el.dataset.step ?? 0))],
     ['comparison', (value) => callbacks.onComparison(value)],
     ['concept', (value) => callbacks.onConcept(value)],
+    ['trip', (value) => callbacks.onTrip(value)],
+    ['way', (value) => callbacks.onWay(Number(value))],
     ['exam', (value) => callbacks.onExam(value as ExamId)],
     ['step', (value) => callbacks.onStep(Number(value))],
     ['service', (value) => callbacks.onSelect(value)],
@@ -159,7 +179,8 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
   });
 
   const render = (state: AppState): void => {
-    const key = contentKey(state);
+    const status = viewStatus(state, ctx);
+    const key = status === 'ready' ? contentKey(state) : `${status}:${contentKey(state)}`;
     root.dataset.mode = panelMode(state);
     if (key === renderedKey) return;
 
@@ -168,7 +189,7 @@ export const createPanelView = (root: HTMLElement, ctx: AppContext, callbacks: P
     const scroll = sameSubject(renderedKey, key) ? root.scrollTop : (place?.scroll ?? 0);
     const focused = root.contains(document.activeElement) ? { ...(document.activeElement as HTMLElement).dataset } : null;
     renderedKey = key;
-    root.innerHTML = contentFor(state, ctx);
+    root.innerHTML = VIEWS[status](state, ctx);
     place?.open.forEach((id) => root.querySelector(`#${id}`)?.setAttribute('open', ''));
     root.scrollTop = scroll;
     if (focused) focusTarget(root, focused).focus({ preventScroll: true });

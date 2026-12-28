@@ -1,4 +1,4 @@
-import type { EdgeSpec } from '../../state/derive';
+import type { EdgeSpec } from '../../state/scenes';
 import { esc, qs } from '../../utils/dom';
 import { edgePath, relativeBox } from './geometry';
 
@@ -20,7 +20,8 @@ interface Label {
   lines: string[];
 }
 
-const edgeClass = ({ kind, emphasis }: EdgeSpec): string => `edge edge--${kind} is-${emphasis}`;
+const edgeClass = ({ kind, emphasis, leg }: EdgeSpec): string =>
+  `edge edge--${kind} is-${emphasis}${leg ? ' is-leg' : ''}${leg?.againstArrow ? ' is-against' : ''}`;
 
 const labelHtml = ({ x, y, kind, lines }: Label): string =>
   `<span class="edge-label edge-label--${kind}" style="left:${x}px;top:${y}px">${lines.map(esc).join('<br>')}</span>`;
@@ -28,8 +29,9 @@ const labelHtml = ({ x, y, kind, lines }: Label): string =>
 const createPath = (spec: EdgeSpec): SVGPathElement => {
   const path = document.createElementNS(SVG_NS, 'path');
   path.setAttribute('pathLength', '1');
-  path.setAttribute('marker-end', `url(#arrow-${spec.kind})`);
+  path.setAttribute('marker-end', `url(#arrow-${spec.leg ? 'leg-' : ''}${spec.kind})`);
   path.dataset.edge = spec.id;
+  if (spec.leg) path.style.setProperty('--order', String(spec.leg.order));
   path.classList.add('is-new');
   path.addEventListener('animationend', () => path.classList.remove('is-new'), { once: true });
   return path;

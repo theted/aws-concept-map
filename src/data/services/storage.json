@@ -60,7 +60,8 @@
       "Attached to EC2 instances",
       "Automatically replicated in AZ",
       "Can create snapshots to S3",
-      "Different volume types (SSD, HDD)"
+      "Different volume types (SSD, HDD)",
+      "Data Lifecycle Manager makes and deletes snapshots on a schedule"
     ],
     "extendedDescription": "EBS volume types: gp3/gp2 (General Purpose SSD, balanced price/performance), io2/io1 (Provisioned IOPS SSD, high performance databases), st1 (Throughput Optimized HDD, big data), sc1 (Cold HDD, infrequent access). gp3 is the recommended default with baseline 3,000 IOPS. Volumes are AZ-locked but snapshots are regional and can be copied cross-region. Snapshots are incremental and stored in S3. EBS Multi-Attach allows io1/io2 volumes to attach to multiple instances in the same AZ. Encryption uses KMS keys and encrypts data at rest, in transit, and snapshots. EBS-optimized instances provide dedicated bandwidth to EBS.",
     "resources": [

@@ -11,6 +11,10 @@ export const setupPanel = () => {
     onTour: vi.fn(),
     onComparison: vi.fn(),
     onConcept: vi.fn(),
+    onTrip: vi.fn(),
+    onWay: vi.fn(),
+    onWholeMap: vi.fn(),
+    onAllTypes: vi.fn(),
     onExam: vi.fn(),
     onStep: vi.fn(),
     onNext: vi.fn(),
@@ -24,6 +28,7 @@ export const setupPanel = () => {
     onReveal: vi.fn(),
     onNextQuestion: vi.fn(),
     onFocusEdge: vi.fn(),
+    onReload: vi.fn(),
   };
   const view = createPanelView(root, ctx, callbacks);
   const click = (selector: string) =>

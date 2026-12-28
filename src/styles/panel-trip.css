@@ -1,0 +1,157 @@
+/* A trip reads like directions: numbered stops, and between them a line in the color it has on the map. */
+.trip-start {
+    margin-top: 16px;
+    color: var(--text);
+}
+
+.panel-section .trip-start {
+    margin: 4px 0 14px;
+}
+
+.trip {
+    margin-top: 18px;
+}
+
+.trip-stop,
+.trip-leg {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.trip-num {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    flex: none;
+    border-radius: 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+}
+
+.trip-service {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    padding: 4px 8px 4px 4px;
+    border-radius: var(--radius-sm);
+    text-align: left;
+    line-height: 1.3;
+}
+
+.trip-service:hover {
+    background: var(--surface-2);
+}
+
+.trip-service .icon {
+    width: 30px;
+    height: 30px;
+}
+
+.trip-name {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 620;
+}
+
+.trip-tag {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.trip-leg {
+    min-height: 40px;
+    padding: 9px 0 9px 36px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+/* The line itself, with its arrow pointing the way the relationship reads. */
+.trip-leg::before {
+    content: '';
+    position: absolute;
+    left: 9.5px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--rel);
+}
+
+.trip-leg::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    bottom: 0;
+    border: 5px solid transparent;
+    border-top: 7px solid var(--rel);
+    border-bottom: 0;
+}
+
+.trip-leg--back::after {
+    top: 0;
+    bottom: auto;
+    border-top: 0;
+    border-bottom: 7px solid var(--rel);
+}
+
+.trip-leg[data-edge]:hover {
+    color: var(--text);
+}
+
+/* An end that is still to be picked */
+.trip-stop--open .trip-num {
+    background: none;
+    border-style: dashed;
+}
+
+.trip-stop--open.is-next .trip-num {
+    border: 2px solid var(--accent);
+}
+
+.trip-hint {
+    padding: 8px 4px;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.trip-hint strong {
+    margin-right: 6px;
+    font-weight: 620;
+    color: var(--text);
+}
+
+.trip-leg--open {
+    min-height: 18px;
+    padding: 0;
+}
+
+.trip-leg--open::before {
+    background: none;
+    border-left: 2px dashed var(--border-strong);
+}
+
+.trip-leg--open::after {
+    display: none;
+}
+
+/* The kinds of lines on another way, at a glance */
+.trip-strip {
+    display: flex;
+    gap: 3px;
+    margin-top: 8px;
+}
+
+.trip-strip span {
+    width: 26px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--rel);
+}

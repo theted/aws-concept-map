@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baseState, fixtureContext as ctx, fixtureTours } from '../test/fixtures';
+import { allReady, baseState, fixtureContext as ctx, fixtureTours } from '../test/fixtures';
 import {
   activateTile,
   closeTop,
@@ -111,15 +111,15 @@ describe('sanitizeRoute', () => {
 
   it('keeps valid routes and clamps tour steps', () => {
     const valid = route({ service: 'lambda', grouping: 'scope', exam: 'saa', mode: 'stories' });
-    expect(sanitizeRoute(valid, ctx)).toEqual(valid);
-    expect(sanitizeRoute(route({ mode: 'stories', tour: { id: 'api', step: 40 } }), ctx).tour).toEqual({ id: 'api', step: 3 });
+    expect(sanitizeRoute(valid, ctx, allReady)).toEqual(valid);
+    expect(sanitizeRoute(route({ mode: 'stories', tour: { id: 'api', step: 40 } }), ctx, allReady).tour).toEqual({ id: 'api', step: 3 });
   });
 
   it('drops unknown ids, and inherited names such as "constructor"', () => {
     const bad = route({ service: 'constructor', grouping: 'toString', exam: 'nope', mode: 'valueOf' });
-    expect(sanitizeRoute(bad, ctx)).toEqual(EMPTY_ROUTE);
-    expect(sanitizeRoute(route({ mode: 'stories', tour: { id: 'nope', step: 0 } }), ctx)).toEqual(EMPTY_ROUTE);
-    expect(sanitizeRoute(route({ mode: 'compare', comparison: 'nope' }), ctx)).toEqual(EMPTY_ROUTE);
-    expect(sanitizeRoute(route({ mode: 'concepts', concept: 'nope' }), ctx)).toEqual(EMPTY_ROUTE);
+    expect(sanitizeRoute(bad, ctx, allReady)).toEqual(EMPTY_ROUTE);
+    expect(sanitizeRoute(route({ mode: 'stories', tour: { id: 'nope', step: 0 } }), ctx, allReady)).toEqual(EMPTY_ROUTE);
+    expect(sanitizeRoute(route({ mode: 'compare', comparison: 'nope' }), ctx, allReady)).toEqual(EMPTY_ROUTE);
+    expect(sanitizeRoute(route({ mode: 'concepts', concept: 'nope' }), ctx, allReady)).toEqual(EMPTY_ROUTE);
   });
 });
