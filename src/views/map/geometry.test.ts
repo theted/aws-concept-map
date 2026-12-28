@@ -58,6 +58,12 @@ describe('edgePath', () => {
       expect(edgePath(right, left).mid.y).toBeLessThan(-3);
     });
 
+    it('turns once to a tile across the corner, and arrives at its side', () => {
+      const [upperRight, lowerLeft] = [box(103, 0), box(0, 42)];
+      expect(parse(edgePath(upperRight, lowerLeft).d)).toEqual([128, 43, 128, 62, 103, 62]);
+      expect(parse(edgePath(lowerLeft, upperRight).d)).toEqual([75, 39, 75, 20, 100, 20]);
+    });
+
     it('leaves tiles alone that have room between them', () => {
       expect(edgePath(above, box(0, 80)).mid.x).toBeGreaterThan(40);
     });

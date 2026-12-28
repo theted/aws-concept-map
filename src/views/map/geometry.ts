@@ -48,6 +48,21 @@ const curve = (start: Point, mid: Point, end: Point): EdgeGeometry => {
 const spaceBetween = (a: number, aSize: number, b: number, bSize: number): number => Math.max(b - (a + aSize), a - (b + bSize));
 
 /**
+ * To a neighbor across the corner: out of the edge that faces its row, one turn, and in at its side.
+ * That crosses the tile between them, which lets lines through while it is dimmed. The way back crosses
+ * the tile on the other side of the corner.
+ */
+const aroundCorner = (a: Box, b: Box): EdgeGeometry => {
+  const [ca, cb] = [center(a), center(b)];
+  const { gap } = EDGE_GEOMETRY;
+  const [right, down] = [Math.sign(cb.x - ca.x), Math.sign(cb.y - ca.y)];
+  const start = { x: ca.x + (right * a.w) / 4, y: ca.y + down * (a.h / 2 + gap) };
+  const end = { x: cb.x - right * (b.w / 2 + gap), y: cb.y };
+  // Halfway along a quadratic whose control point is the corner of the turn.
+  return curve(start, { x: (3 * start.x + end.x) / 4, y: (start.y + 3 * end.y) / 4 }, end);
+};
+
+/**
  * Around the side of two neighboring boxes, from edge to edge. As with other edges, the way back takes
  * the other side: down passes on the left, up on the right, rightward below and leftward above.
  */
@@ -69,15 +84,21 @@ const detour = (a: Box, b: Box): EdgeGeometry => {
   return curve({ x: ca.x + reach, y: edge(a) }, { x: (ca.x + cb.x) / 2, y: y + side * swing }, { x: cb.x - reach, y: edge(b) });
 };
 
-const isNear = (a: Box, b: Box): boolean =>
-  Math.max(spaceBetween(a.x, a.w, b.x, b.w), spaceBetween(a.y, a.h, b.y, b.h)) < EDGE_GEOMETRY.near;
+/** The way around for boxes with no room for a line between them; `null` when there is room. */
+const neighborPath = (a: Box, b: Box): EdgeGeometry | null => {
+  const spaces = [spaceBetween(a.x, a.w, b.x, b.w), spaceBetween(a.y, a.h, b.y, b.h)];
+  if (Math.max(...spaces) >= EDGE_GEOMETRY.near) return null;
+  return Math.min(...spaces) < 0 ? detour(a, b) : aroundCorner(a, b);
+};
 
 /**
  * Gently arced quadratic curve between two boxes, plus its midpoint for a label.
  * The arc always bends to the same side of the travel direction, so A→B and B→A separate.
  */
 export const edgePath = (a: Box, b: Box): EdgeGeometry => {
-  if (isNear(a, b)) return detour(a, b);
+  const around = neighborPath(a, b);
+  if (around) return around;
+
   const ca = center(a);
   const cb = center(b);
   const dx = cb.x - ca.x;
