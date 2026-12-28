@@ -69,24 +69,32 @@ interface Found {
   way: Way;
 }
 
-/** The cheapest way that uses none of the `banned` legs and stops. Dijkstra; the map is far too small for a heap. */
+/** What to leave out, and when to give up. */
+interface Search {
+  /** Legs and stops not to use */
+  banned?: ReadonlySet<string>;
+  maxCost?: number;
+}
+
+/** The cheapest way, if there is one within the limits. Dijkstra; the map is far too small for a heap. */
 const cheapestWay = (
   from: string,
   to: string,
   ctx: AppContext,
   { hiddenTypes, inScope }: WayOptions,
-  banned: ReadonlySet<string> = new Set()
+  { banned = new Set(), maxCost = Infinity }: Search = {}
 ): Way | null => {
   // Keyed by stop and direction of arrival, since that decides what a turn there costs.
-  const best = new Map<string, Found>([[from, { cost: 0, way: [] }]]);
+  const open = new Map<string, Found>([[from, { cost: 0, way: [] }]]);
   const done = new Set<string>();
 
   for (;;) {
-    const open = [...best].filter(([key]) => !done.has(key));
-    if (open.length === 0) return null;
-    const [key, { cost, way }] = open.reduce((a, b) => (b[1].cost < a[1].cost ? b : a));
+    if (open.size === 0) return null;
+    const [key, { cost, way }] = [...open].reduce((a, b) => (b[1].cost < a[1].cost ? b : a));
+    if (cost > maxCost) return null;
     const last = way.at(-1) ?? null;
     if (last?.to === to) return way;
+    open.delete(key);
     done.add(key);
 
     const visited = new Set([from, ...way.map((leg) => leg.to)]);
@@ -98,7 +106,7 @@ const cheapestWay = (
       .forEach((leg) => {
         const total = cost + stepCost(last, leg, ctx, inScope);
         const place = `${leg.to}|${leg.forward}`;
-        if (total < (best.get(place)?.cost ?? Infinity)) best.set(place, { cost: total, way: [...way, leg] });
+        if (!done.has(place) && total < (open.get(place)?.cost ?? Infinity)) open.set(place, { cost: total, way: [...way, leg] });
       });
   }
 };
@@ -115,11 +123,13 @@ export const findWays = (from: string, to: string, ctx: AppContext, options: Way
   const first = cheapestWay(from, to, ctx, options);
   if (!first) return [];
 
+  // Searching on past this cost would be most of the work, for ways that are not shown.
+  const maxCost = costOf(first, ctx, options) + WAY_LIMITS.extraCost;
   const detours = [...stopsOf(first).slice(1, -1), ...first.map(legKey)];
-  const found = [first, ...detours.map((ban) => cheapestWay(from, to, ctx, options, new Set([ban])))].filter((way) => way !== null);
-  const ways = [...new Map(found.map((way) => [stopsOf(way).join(), { way, cost: costOf(way, ctx, options) }])).values()];
-  const [best, ...others] = ways.sort((a, b) => a.cost - b.cost);
-  return [best, ...others.filter(({ cost }) => cost <= best.cost + WAY_LIMITS.extraCost)]
+  const found = [first, ...detours.map((ban) => cheapestWay(from, to, ctx, options, { banned: new Set([ban]), maxCost }))];
+  const ways = new Map(found.filter((way) => way !== null).map((way) => [stopsOf(way).join(), { way, cost: costOf(way, ctx, options) }]));
+  return [...ways.values()]
+    .sort((a, b) => a.cost - b.cost)
     .slice(0, WAY_LIMITS.ways)
     .map(({ way }) => way);
 };
